@@ -4,36 +4,63 @@
 <meta charset="utf-8">
 <title>Ragra - Notifications</title>
 {% include "_theme.html" %}
+{% include "_ui.html" %}
+<style>
+  .nt-sum { display: flex; flex-wrap: wrap; gap: 10px; }
+  .nt-sum .s { flex: 1 1 140px; background: #fff; border-radius: 20px; padding: 14px 18px; box-shadow: 0 14px 30px -20px rgba(37,99,235,.4); }
+  .nt-sum .s b { display: block; font-size: 1.5rem; color: #0F1B4D; } .nt-sum .s span { font-size: .8rem; font-weight: 700; color: #5A6BA8; }
+  .nt-sum .s.ok b { color: #0F8F6E; } .nt-sum .s.bad b { color: #C2273B; }
+  .nt-ic { width: 40px; height: 40px; flex: none; border-radius: 13px; display: grid; place-items: center; background: #EEF2FD; color: #2563EB; }
+  .nt-ic svg { width: 20px; height: 20px; }
+  .nt-ic.bad { background: #FFE0E3; color: #C2273B; }
+  .nt-err { margin: 8px 0 0; padding: 8px 12px; border-radius: 12px; background: #FFF1F2; color: #9A3B3B; font-size: .8rem; overflow-wrap: anywhere; }
+</style>
 </head>
 <body class="pg-deliveries">
 {% include "_nav.html" %}
-<a class="back" href="/account">&larr; Back to profile</a>
-<div class="page-head">
-  <div><h1>Notifications</h1>
-    <p class="sub">Every reminder Ragra has sent you, and where it went.</p></div>
+
+<div class="ui">
+  <a class="ui-back" href="/account">&larr; Back to profile</a>
+  <div class="ui-head">
+    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg></span>
+    <div><h1>Notifications</h1><p>Every reminder Ragra has sent you, and where it went.</p></div>
+  </div>
+
   {% if deliveries %}
     {% set ns = namespace(ok=0, bad=0) %}
     {% for row in deliveries %}{% if row.ok %}{% set ns.ok = ns.ok + 1 %}{% else %}{% set ns.bad = ns.bad + 1 %}{% endif %}{% endfor %}
-    <div><span class="badge done">{{ ns.ok }} delivered</span>{% if ns.bad %}<span class="badge missed">{{ ns.bad }} failed</span>{% endif %}</div>
+    <div class="nt-sum">
+      <div class="s ok"><b>{{ ns.ok }}</b><span>delivered</span></div>
+      <div class="s bad"><b>{{ ns.bad }}</b><span>failed</span></div>
+      <div class="s"><b>{{ deliveries|length }}</b><span>total</span></div>
+    </div>
+
+    <div class="ui-list">
+      {% for row in deliveries %}
+      {% set p = (row.provider or '')|lower %}
+      {% set pname = 'Email' if 'email' in p else ('WhatsApp' if 'whatsapp' in p else ('Telegram' if 'telegram' in p else ('Hermes' if 'hermes' in p else (row.provider or 'Unknown')))) %}
+      <article class="ui-card">
+        <div class="ui-row">
+          <span class="nt-ic {{ '' if row.ok else 'bad' }}" aria-hidden="true">
+            {% if pname == 'Email' %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 8l9 6 9-6"/></svg>
+            {% else %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>{% endif %}
+          </span>
+          <div class="tx">
+            <span class="ui-title">{{ row.category or 'Reminder' }}</span>
+            <div class="ui-meta">
+              {% if row.ok %}<span class="chip green">&#10003; Delivered</span>{% else %}<span class="chip red">Failed</span>{% endif %}
+              <span class="chip">{{ pname }}</span>
+              <span>{{ row.attempted_at|when }}</span>
+            </div>
+            {% if row.error %}<p class="nt-err">{{ row.error }}</p>{% endif %}
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  {% else %}
+  <div class="ui-empty"><div class="e">&#128276;</div><b>No notifications yet</b>When Ragra sends you a reminder, it will be listed here.</div>
   {% endif %}
 </div>
-
-{% if deliveries %}
-<table>
-  <tr><th>When</th><th>Provider</th><th>Category</th><th>Result</th><th>Error</th></tr>
-  {% for row in deliveries %}
-    <tr>
-      <td>{{ row.attempted_at|when }}</td>
-      <td>{{ row.provider }}</td>
-      <td>{{ row.category or '—' }}</td>
-      <td>{% if row.ok %}<span class="ok">delivered</span>{% else %}<span class="failed">failed</span>{% endif %}</td>
-      <td class="error">{{ row.error or '' }}</td>
-    </tr>
-  {% endfor %}
-</table>
-{% else %}
-<p class="empty">No delivery attempts recorded yet.</p>
-{% endif %}
-
 </body>
 </html>

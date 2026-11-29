@@ -189,13 +189,42 @@ def _classroom_sync_problem(conn, user_id: int) -> dict | None:
         fix = "It will retry automatically. If this stays, reconnect Classroom on the Profile page."
     return {"text": text, "fix": fix, "detail": err[:300], "when": row["last_synced_at"]}
 
+def _back_to(request, default: str) -> str:
+    """Where to land after a button press: the page it was pressed on, when that
+    is a page of this same site; otherwise `default`. Only the path is kept, so
+    this can never redirect anywhere else."""
+    from urllib.parse import urlsplit
+
+    ref = urlsplit(request.headers.get("referer", ""))
+    if ref.netloc and ref.netloc == request.headers.get("host") and ref.path.startswith("/") and not ref.path.startswith("//"):
+        return ref.path + (f"?{ref.query}" if ref.query else "")
+    return default
+
+
+def _due_instant(value) -> datetime:
+    """A stored due value as an aware UTC instant. Rows saved before due dates were
+    normalised may hold a plain date: read that as the end of the day on campus
+    instead of crashing the page."""
+    from ragra.tz import campus_zone, parse_instant
+
+    text = str(value)
+    try:
+        return parse_instant(text)
+    except ValueError:
+        parsed = datetime.fromisoformat(text)
+        if "T" not in text and " " not in text:
+            parsed = parsed.replace(hour=23, minute=59)
+        return parsed.replace(tzinfo=campus_zone()).astimezone(timezone.utc)
+
+
 def _deadline_card(task, now: datetime) -> dict:
     """One task as a deadline card: campus-time date parts, a friendly
     relative day ("Today", "Tomorrow", a weekday) and a priority worked out
     from how soon it is due (tasks have no priority field of their own)."""
     from ragra.tz import parse_instant, to_local
 
-    when_local = to_local(parse_instant(str(task["actual_deadline"])))
+    due = _due_instant(task["actual_deadline"])
+    when_local = to_local(due)
     days = (when_local.date() - to_local(now).date()).days
     if days < 0:
         level, rel, group = "High", "Overdue", "overdue"
@@ -208,7 +237,7 @@ def _deadline_card(task, now: datetime) -> dict:
         rel = when_local.strftime("%A") if days < 7 else when_local.strftime("%a %d %b").replace(" 0", " ")
         group = "week" if days < 7 else "later"
     hour = when_local.strftime("%I").lstrip("0") or "12"
-    hours_left = (parse_instant(str(task["actual_deadline"])) - now).total_seconds() / 3600
+    hours_left = (due - now).total_seconds() / 3600
     if hours_left < 0:
         left = ""
     elif hours_left < 1:
@@ -1127,7 +1156,7 @@ def create_app(
             user_id = _acting_user(conn, request)
             repo.mark_completed(conn, user_id=user_id, task_id=task_id)
             repo.cancel_pending_reminders(conn, user_id=user_id, task_id=task_id)
-        return RedirectResponse("/", status_code=303)
+        return RedirectResponse(_back_to(request, "/"), status_code=303)
 
     @app.post("/tasks/{task_id}/personal-deadline")
     def set_personal_deadline(
@@ -1174,7 +1203,7 @@ def create_app(
                     user_id=_acting_user(conn, request),
                     title=title,
                     description=description or None,
-                    actual_deadline=_clean_deadline(actual_deadline),
+                    actual_deadline=_clean_due(actual_deadline),
                     personal_deadline=_clean_deadline(personal_deadline),
                 )
             except ValueError as exc:
@@ -1197,7 +1226,7 @@ def create_app(
                     task_id=task_id,
                     title=title,
                     description=description or None,
-                    actual_deadline=_clean_deadline(actual_deadline),
+                    actual_deadline=_clean_due(actual_deadline),
                 )
             except repo.TaskSourceViolation as exc:
                 raise HTTPException(status_code=403, detail=str(exc)) from exc
@@ -1243,7 +1272,7 @@ def create_app(
                     user_id=_acting_user(conn, request),
                     announcement_task_id=task_id,
                     title=title.strip() or None,
-                    actual_deadline=_clean_deadline(actual_deadline),
+                    actual_deadline=_clean_due(actual_deadline),
                     personal_deadline=_clean_deadline(personal_deadline),
                 )
             except ValueError as exc:
@@ -1721,6 +1750,23 @@ def _clean_deadline(value: str) -> str | None:
     except ValueError as exc:
         raise ValueError(f"{text!r} is not a valid date or date-time") from exc
     return text
+
+
+def _clean_due(value: str) -> str | None:
+    """A due time must be a real instant, because every deadline page and the
+    reminder engine compare it as one. A plain date (what the date picker sends)
+    means the end of that day on campus; a time without an offset is campus time."""
+    text = _clean_deadline(value)
+    if text is None:
+        return None
+    from ragra.tz import campus_zone
+
+    parsed = datetime.fromisoformat(text)
+    if "T" not in text and " " not in text:
+        parsed = parsed.replace(hour=23, minute=59)
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=campus_zone())
+    return parsed.astimezone(timezone.utc).isoformat()
 
 
 def _default_db_path() -> Path:

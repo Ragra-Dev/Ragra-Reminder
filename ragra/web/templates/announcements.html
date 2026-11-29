@@ -4,55 +4,55 @@
 <meta charset="utf-8">
 <title>Ragra - Announcements</title>
 {% include "_theme.html" %}
+{% include "_ui.html" %}
 </head>
 <body class="pg-announcements">
 {% include "_nav.html" %}
 
-<div class="page-head">
-  <div><h1>Announcements</h1><p class="sub">Messages from your classes, waiting to be triaged.</p></div>
-  {% if announcements %}<span class="cnt">{{ announcements|length }}</span>{% endif %}
-</div>
+<div class="ui">
+  <div class="ui-head">
+    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></span>
+    <div><h1>Announcements</h1><p>New messages from your classes. Archive them once read.</p></div>
+    {% if announcements %}<span class="n" title="Waiting">{{ announcements|length }}</span>{% endif %}
+  </div>
 
-{% if announcements %}
-  {% for item in announcements %}
-    <article class="item tone-yellow">
-      <div>
-        <span class="crs">{{ item.course_code or item.course_name }}</span>
-        <strong>{{ item.title }}</strong>
-        {% if item.child_task_id %}<span class="badge handled">task created</span>{% endif %}
+  {% if announcements %}
+  <div class="ui-list">
+    {% for item in announcements %}
+    <article class="ui-card">
+      <div class="ui-meta" style="margin-top:0">
+        {% if item.course_code or item.course_name %}<span class="chip blue">{{ item.course_code or item.course_name }}</span>{% endif %}
+        <span>{{ (item.source_published_at or item.created_at)|when }}</span>
+        {% if item.child_task_id %}<span class="chip green">&#10003; Task created</span>{% endif %}
       </div>
-      <div class="meta">{{ (item.source_published_at or item.created_at)|when }}</div>
-      {% if item.description %}
-      <details class="mini" open>
-        <summary>Message</summary>
-        <div class="body">{{ item.description }}</div>
-      </details>
-      {% endif %}
+      <span class="ui-title" style="margin-top:8px">{{ item.title }}</span>
+      {% if item.description %}<p class="ui-note">{{ item.description }}</p>{% endif %}
 
-      <div class="actions">
-        {% if item.link %}<a class="btn btn-secondary" href="{{ item.link }}">Open in Classroom</a>{% endif %}
+      <div class="ui-actions">
+        {% if item.link %}<a class="btn b-primary" href="{{ item.link }}" target="_blank" rel="noopener">Open in Classroom</a>{% endif %}
         <form class="inline" method="post" action="/announcements/{{ item.id }}/archive">
           <input type="hidden" name="csrf_token" value="{{ csrf_token_for(request) }}">
-          <button class="btn-ghost" type="submit">Archive</button>
+          <button class="b-soft" type="submit">Archive</button>
         </form>
       </div>
 
       {% if not item.child_task_id %}
-      <details class="mini">
-        <summary>Create a task from this</summary>
-        <form method="post" action="/announcements/{{ item.id }}/create-task">
+      <details class="more" style="margin-top:12px">
+        <summary>Turn into a task</summary>
+        <form method="post" action="/announcements/{{ item.id }}/create-task" class="stack">
           <input type="hidden" name="csrf_token" value="{{ csrf_token_for(request) }}">
-          <input type="text" name="title" placeholder="{{ item.title }}">
-          <input type="text" name="actual_deadline" placeholder="due (optional)">
-          <button class="btn-sun" type="submit">Create task</button>
+          <label class="f">Task title<input type="text" name="title" placeholder="{{ item.title }}"></label>
+          <label class="f">Due date (optional)<input type="date" name="actual_deadline"></label>
+          <div><button class="b-primary" type="submit">Create task</button></div>
         </form>
       </details>
       {% endif %}
     </article>
-  {% endfor %}
-{% else %}
-  <p class="empty">Nothing awaiting triage.</p>
-{% endif %}
-
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="ui-empty"><div class="e">&#128237;</div><b>All caught up</b>New Classroom announcements will appear here.</div>
+  {% endif %}
+</div>
 </body>
 </html>

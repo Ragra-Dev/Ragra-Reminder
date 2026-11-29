@@ -4,17 +4,38 @@
 <meta charset="utf-8">
 <title>Ragra - Profile</title>
 {% include "_theme.html" %}
+{% include "_ui.html" %}
 <style>
-  .pf { display: flex; flex-direction: column; gap: 16px; font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif; }
+  .pf { --ink: #0F1B4D; --ink-2: #5A6BA8; --blue: #2563EB; display: flex; flex-direction: column; gap: 16px; width: 100%; box-sizing: border-box; font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif; }
+  body.pg-account > .pf { max-width: none !important; margin: 0 !important; }
+  .pf > * { max-width: 920px; min-width: 0; box-sizing: border-box; }
+  @media (max-width: 980px) { .pf { margin-top: 10px; } }
   .pf h1 { margin: 0; }
   .pf-card { background: #fff; border-radius: 24px; padding: 20px 22px; box-shadow: 0 14px 30px -18px rgba(37,99,235,.38), 0 2px 6px rgba(15,30,69,.05); }
   .pf-card > h2 { margin: 0 0 4px; font-size: 1.05rem; color: #0F1B4D; }
   .pf-card > .sub { margin: 0 0 12px; color: #5A6BA8; font-size: .86rem; }
 
-  .pf-me { display: flex; align-items: center; gap: 16px; }
-  .pf-me .avatar.lg { width: 64px; height: 64px; font-size: 1.6rem; box-shadow: none; }
-  .pf-me .name { font-size: 1.2rem; font-weight: 800; color: #0F1B4D; }
-  .pf-me .email { color: #5A6BA8; font-size: .9rem; overflow-wrap: anywhere; }
+  .pf-me { position: relative; overflow: hidden; display: flex; align-items: center; gap: 18px; color: #fff;
+    background: linear-gradient(135deg, #2F6DF3 0%, #1D4ED8 60%, #1B3FB8 100%); box-shadow: 0 20px 36px -20px rgba(29,78,216,.8); }
+  .pf-me::after { content: ""; position: absolute; right: -40px; top: -60px; width: 200px; height: 200px; border-radius: 50%; background: rgba(255,255,255,.08); }
+  .pf-me .avatar.lg { width: 68px; height: 68px; font-size: 1.7rem; box-shadow: 0 0 0 4px rgba(255,255,255,.35); flex: none; }
+  .pf-me .name { font-size: 1.25rem; font-weight: 800; color: #fff; }
+  .pf-me .email { color: #D6E4FF; font-size: .9rem; overflow-wrap: anywhere; }
+  .pf-me .chip { margin-top: 8px; background: rgba(255,255,255,.18); color: #fff; }
+  .pf-me .chip::before { content: none; }
+  .pf-quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 10px; }
+  .pf-quick a { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 18px; background: #fff; color: #0F1B4D; text-decoration: none; font-weight: 700; font-size: .92rem;
+    box-shadow: 0 14px 30px -20px rgba(37,99,235,.4), 0 2px 6px rgba(15,30,69,.05); transition: transform .15s; }
+  .pf-quick a:hover { transform: translateY(-2px); }
+  .pf-quick .qi { width: 38px; height: 38px; flex: none; border-radius: 12px; display: grid; place-items: center; }
+  .pf-quick .qi svg { width: 20px; height: 20px; }
+  .pf-quick small { display: block; font-weight: 600; font-size: .76rem; color: #5A6BA8; }
+  @media (max-width: 560px) {
+    .pf-quick { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .pf-quick a { flex-direction: column; text-align: center; gap: 6px; padding: 12px 6px; font-size: .8rem; }
+    .pf-quick small { display: none; }
+    .pf-me { padding: 18px; gap: 14px; } .pf-me .avatar.lg { width: 56px; height: 56px; }
+  }
 
   .pf-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid #EEF2FD; }
   .pf-row:first-of-type { border-top: 0; }
@@ -90,7 +111,10 @@
 {% include "_nav.html" %}
 
 <div class="pf">
-<h1>Profile</h1>
+<div class="ui-head">
+  <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+  <div><h1>Profile</h1><p>Your account, Google connections and where alerts go.</p></div>
+</div>
 
 {# ---- who is signed in ---- #}
 <div class="pf-card pf-me">
@@ -101,6 +125,12 @@
     {% if account_email %}<div class="email">{{ account_email }}</div>{% endif %}
     <span class="chip">Signed in with Google</span>
   </div>
+</div>
+
+<div class="pf-quick">
+  <a href="#google"><span class="qi" style="background:#E3ECFF;color:#1D4ED8"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span><span>Google<small>Connections and permissions</small></span></a>
+  <a href="#notifications"><span class="qi" style="background:#FFF1D6;color:#B7791F"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span><span>Alerts<small>Where reminders go</small></span></a>
+  <a href="/deliveries"><span class="qi" style="background:#ECE7FF;color:#5B3FD6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg></span><span>Sent notifications<small>History of reminders</small></span></a>
 </div>
 
 {# ---- Google connections ---- #}

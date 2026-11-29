@@ -4,66 +4,75 @@
 <meta charset="utf-8">
 <title>Ragra - Tasks</title>
 {% include "_theme.html" %}
-<style>.task.stack { flex-direction: column; align-items: stretch; gap: var(--s2); }</style>
+{% include "_ui.html" %}
 </head>
 <body class="pg-tasks">
 {% include "_nav.html" %}
+{% set _status = {'PLANNED': ('Planned', 'violet'), 'IN_PROGRESS': ('In progress', 'blue'), 'COMPLETED': ('Done', 'green'), 'MISSED': ('Missed', 'red'), 'CANCELLED': ('Cancelled', '')} %}
 
-<div class="page-head">
-  <div><h1>Tasks</h1><p class="sub">Your own to-dos, kept next to your classes.</p></div>
-  <span class="cnt">{{ tasks|length }}</span>
-</div>
+<div class="ui">
+  <div class="ui-head">
+    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 12.5l2.8 2.8L16.5 9"/></svg></span>
+    <div><h1>Tasks</h1><p>Your own to-dos, kept next to your classes.</p></div>
+    <span class="n" title="Open tasks">{{ tasks|length }}</span>
+  </div>
 
-<details class="fold new-task tone-green" id="new" open>
-  <summary><span>New personal task</span></summary>
-  <form method="post" action="/tasks/new">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token_for(request) }}">
-    <label>Title <input type="text" name="title" required></label>
-    <label>Notes <textarea name="description" rows="2"></textarea></label>
-    <div class="grid-2">
-      <label>Due (YYYY-MM-DD or ISO date-time) <input type="text" name="actual_deadline" placeholder="2026-09-15"></label>
-      <label>I plan to do it by <input type="text" name="personal_deadline" placeholder="2026-09-14"></label>
-    </div>
-    <button type="submit">Add task</button>
-  </form>
-</details>
-
-<div class="sec-head"><h2>Your tasks ({{ tasks|length }})</h2></div>
-{% if tasks %}
-  {% for task in tasks %}
-    <article class="task stack tone-green">
-      <div>
-        <a href="/tasks/{{ task.id }}"><strong>{{ task.title }}</strong></a>
-        <span class="badge status-{{ task.status }}">{{ task.status }}</span>
-        {% if task.actual_deadline %}<span class="badge actual">due {{ task.actual_deadline|when }}</span>{% endif %}
-        {% if task.personal_deadline %}<span class="badge personal">plan {{ task.personal_deadline }}</span>{% endif %}
-        {% if task.description %}<div class="meta">{{ task.description }}</div>{% endif %}
+  <details class="ui-card add" id="new" {% if not tasks %}open{% endif %}>
+    <summary><span class="plus" aria-hidden="true">+</span>Add a task</summary>
+    <form method="post" action="/tasks/new" class="stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token_for(request) }}">
+      <label class="f">What do you need to do?<input type="text" name="title" required placeholder="e.g. Finish OOP lab report"></label>
+      <label class="f">Notes (optional)<textarea name="description" rows="2" placeholder="Anything to remember"></textarea></label>
+      <div class="grid2">
+        <label class="f">Due date<input type="date" name="actual_deadline"></label>
+        <label class="f">I plan to finish by<input type="date" name="personal_deadline"></label>
       </div>
-      <div class="actions">
+      <div><button type="submit" class="b-primary">Add task</button></div>
+    </form>
+  </details>
+
+  {% if tasks %}
+  <div class="ui-sec">Your tasks</div>
+  <div class="ui-list">
+    {% for task in tasks %}
+    <article class="ui-card">
+      <div class="ui-row">
         <form class="inline" method="post" action="/tasks/{{ task.id }}/complete">
           <input type="hidden" name="csrf_token" value="{{ csrf_token_for(request) }}">
-          <button type="submit">Complete</button>
+          <button type="submit" class="tick" title="Mark as done" aria-label="Mark {{ task.title }} as done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
         </form>
-        <form class="inline" method="post" action="/tasks/{{ task.id }}/cancel">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token_for(request) }}">
-          <button class="btn-ghost" type="submit">Cancel</button>
-        </form>
+        <div class="tx">
+          <a class="ui-title" href="/tasks/{{ task.id }}">{{ task.title }}</a>
+          <div class="ui-meta">
+            {% if task.status in _status %}<span class="chip {{ _status[task.status][1] }}">{{ _status[task.status][0] }}</span>{% endif %}
+            {% if task.actual_deadline %}<span class="chip amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Due {{ task.actual_deadline|when }}</span>{% endif %}
+            {% if task.personal_deadline %}<span class="chip green">Plan: {{ task.personal_deadline|when }}</span>{% endif %}
+          </div>
+          {% if task.description %}<p class="ui-note clamp">{{ task.description }}</p>{% endif %}
+          <div class="ui-actions">
+            <details class="more">
+              <summary>Edit</summary>
+              <form method="post" action="/tasks/{{ task.id }}/edit" class="stack">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token_for(request) }}">
+                <label class="f">Title<input type="text" name="title" value="{{ task.title }}"></label>
+                <label class="f">Notes<input type="text" name="description" value="{{ task.description or '' }}"></label>
+                <label class="f">Due (YYYY-MM-DD)<input type="text" name="actual_deadline" value="{{ task.actual_deadline or '' }}" placeholder="2026-12-15"></label>
+                <div><button class="b-soft" type="submit">Save changes</button></div>
+              </form>
+            </details>
+            <form class="inline" method="post" action="/tasks/{{ task.id }}/cancel" style="margin-left:auto">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token_for(request) }}">
+              <button class="b-ghost" type="submit">Remove</button>
+            </form>
+          </div>
+        </div>
       </div>
-      <details class="mini">
-        <summary>Edit</summary>
-        <form method="post" action="/tasks/{{ task.id }}/edit">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token_for(request) }}">
-          <input type="text" name="title" value="{{ task.title }}" aria-label="Title">
-          <input type="text" name="description" value="{{ task.description or '' }}" aria-label="Notes">
-          <input type="text" name="actual_deadline" value="{{ task.actual_deadline or '' }}" aria-label="Due">
-          <button class="btn-secondary" type="submit">Save</button>
-        </form>
-      </details>
     </article>
-  {% endfor %}
-{% else %}
-  <p class="empty">No personal tasks yet.</p>
-{% endif %}
-
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="ui-empty"><div class="e">&#128221;</div><b>No tasks yet</b>Add your first one above. Classroom work shows up under Deadlines.</div>
+  {% endif %}
+</div>
 </body>
 </html>

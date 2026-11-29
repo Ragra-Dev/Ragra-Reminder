@@ -277,3 +277,33 @@ def test_tasks_page_lists_only_manual_tasks(client, db_path):
 
     assert "My Own Task" in body
     assert "Real Classroom Assignment" not in body
+
+
+def test_a_plain_due_date_is_saved_as_the_end_of_that_day_and_pages_still_load(client, db_path):
+    """The date picker sends YYYY-MM-DD; that used to be stored as-is and crashed Home and Deadlines."""
+    client.post("/tasks/new", data={"title": "Date picker task", "actual_deadline": "2030-12-03"})
+    with connect_closing(db_path) as conn:
+        stored = conn.execute("SELECT actual_deadline FROM tasks WHERE title = 'Date picker task'").fetchone()[0]
+    assert stored.startswith("2030-12-03T") and stored.endswith("+00:00")
+    assert client.get("/").status_code == 200
+    deadlines = client.get("/deadlines")
+    assert deadlines.status_code == 200 and "Date picker task" in deadlines.text
+
+
+def test_an_old_plain_date_row_does_not_break_the_deadline_pages(client, db_path):
+    client.post("/tasks/new", data={"title": "Legacy row", "actual_deadline": "2030-01-05"})
+    with connect_closing(db_path) as conn:
+        conn.execute("UPDATE tasks SET actual_deadline = '2030-01-05' WHERE title = 'Legacy row'")
+        conn.commit()
+    assert client.get("/").status_code == 200 and client.get("/deadlines").status_code == 200
+
+
+def test_marking_done_returns_to_the_page_it_was_pressed_on(client, db_path):
+    client.post("/tasks/new", data={"title": "Back to me"})
+    with connect_closing(db_path) as conn:
+        tid = conn.execute("SELECT id FROM tasks WHERE title = 'Back to me'").fetchone()[0]
+    resp = client.post(f"/tasks/{tid}/complete", headers={"referer": "http://testserver/missed"})
+    assert resp.headers["location"] == "/missed"
+    # anything from another site is ignored
+    resp = client.post(f"/tasks/{tid}/complete", headers={"referer": "https://evil.example/phish"})
+    assert resp.headers["location"] == "/"
