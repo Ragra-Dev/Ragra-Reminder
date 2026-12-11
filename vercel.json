@@ -1,5 +1,5 @@
 {
   "rewrites": [
-    { "source": "/(.*)", "destination": "https://YOUR-AZURE-APP.azurewebsites.net/$1" }
+    { "source": "/(.*)", "destination": "https://ragra-reminder.swedencentral.cloudapp.azure.com/$1" }
   ]
 }
