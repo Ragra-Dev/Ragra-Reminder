@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/(.*)", "destination": "https://YOUR-AZURE-APP.azurewebsites.net/$1" }
+  ]
+}
