@@ -7,6 +7,11 @@ Last updated: 2026-12-12
 Oracle Cloud is NOT possible. Backend goes on **Azure**; a **Vercel** project (`vercel.json`, rewrites to Azure)
 gives a short, easy-to-search link. Use the Vercel URL for `RAGRA_WEB_BASE_URL` and Google redirect URIs.
 Steps: `docs/DEPLOY-AZURE.md`. (DEPLOY-ORACLE.md kept, not used.)
+**LIVE (2026-12-12):** backend on an Azure VM at `ragra-reminder.swedencentral.cloudapp.azure.com` (folder
+`~/Ragra-Reminder`, settings in `.env`, `RAGRA_DOMAIN` stays the Azure name). Public link: **https://ragraa.vercel.app**
+(Vercel project `ragra`, deployed from a clean folder with only `vercel.json`, NOT from the repo, because Vercel
+mistakes the repo for a FastAPI app). Google sign-in works on the Vercel address. SSH key was lost and replaced
+with `%USERPROFILE%\.ssh\azure_ragra` (keep it safe).
 
 ## Where things stand (2026-11-08)
 Everything below is committed and pushed to GitHub (2026-11-08).
@@ -97,7 +102,7 @@ Going with the **in-app chat bot** ("Ragra" in `/chat`) as the main path. WhatsA
 - The `/chat` page only updates while it is open (it polls `/chat/messages`).
 
 ## Next steps (start here)
-1. Deploy on Azure + Vercel (follow `docs/DEPLOY-AZURE.md`), then switch Railway off after the checks pass.
+1. Check Classroom sync + feedback email on the live link, then switch Railway off.
 2. Test the feedback email on the live site (both inboxes + `/contact/inbox` says "Sent to 2 of 2").
 3. Optional polish: real roles/taglines for the two team cards, a "Send test email" button for Brevo.
 4. Ask: Android or iPhone? (decides the install step for push)
