@@ -712,6 +712,31 @@ def cmd_telegram_set_webhook(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_generate_vapid_keys(args: argparse.Namespace) -> int:
+    """Print a new VAPID key pair for Web Push (never written to disk)."""
+    import base64
+
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric import ec
+
+    def b64(raw: bytes) -> str:
+        return base64.urlsafe_b64encode(raw).rstrip(b"=").decode()
+
+    key = ec.generate_private_key(ec.SECP256R1())
+    private = b64(key.private_numbers().private_value.to_bytes(32, "big"))
+    public = b64(
+        key.public_key().public_bytes(
+            serialization.Encoding.X962, serialization.PublicFormat.UncompressedPoint
+        )
+    )
+    print(f"RAGRA_VAPID_PUBLIC_KEY={public}")
+    print(f"RAGRA_VAPID_PRIVATE_KEY={private}")
+    print("RAGRA_VAPID_SUBJECT=mailto:you@example.com")
+    print()
+    print("Put these three lines in the server's .env file. Keep the private key secret.")
+    return 0
+
+
 def cmd_generate_credential_key(args: argparse.Namespace) -> int:
     """Mint an encryption key for stored Google credentials.
 
@@ -967,6 +992,10 @@ def build_parser() -> argparse.ArgumentParser:
         "generate-credential-key",
         help="Print a new encryption key for stored Google credentials (never written to disk)",
     ).set_defaults(func=cmd_generate_credential_key)
+    sub.add_parser(
+        "generate-vapid-keys",
+        help="Print a new key pair for Web Push notifications (never written to disk)",
+    ).set_defaults(func=cmd_generate_vapid_keys)
     sub.add_parser(
         "credentials-status",
         help="Show which Google services this account has authorized (no secrets printed)",

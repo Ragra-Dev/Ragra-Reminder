@@ -96,6 +96,10 @@ class Config:
     telegram_bot_username: str | None = None
     gemini_api_key: str | None = None
     gemini_model: str = "gemini-2.5-flash"
+    # Web Push (VAPID). Both keys come from `ragra generate-vapid-keys`.
+    vapid_public_key: str | None = None
+    vapid_private_key: str | None = None
+    vapid_subject: str = "mailto:admin@example.com"
 
 
 def load_config() -> Config:
@@ -180,4 +184,7 @@ def load_config() -> Config:
         telegram_bot_username=(os.environ.get("RAGRA_TELEGRAM_BOT_USERNAME") or "").strip().lstrip("@") or None,
         gemini_api_key=(os.environ.get("RAGRA_GEMINI_API_KEY") or "").strip() or None,
         gemini_model=(os.environ.get("RAGRA_GEMINI_MODEL") or "gemini-2.5-flash").strip(),
+        vapid_public_key=(os.environ.get("RAGRA_VAPID_PUBLIC_KEY") or "").strip() or None,
+        vapid_private_key=(os.environ.get("RAGRA_VAPID_PRIVATE_KEY") or "").strip() or None,
+        vapid_subject=(os.environ.get("RAGRA_VAPID_SUBJECT") or "mailto:admin@example.com").strip(),
     )

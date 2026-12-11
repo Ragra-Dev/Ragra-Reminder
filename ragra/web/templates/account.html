@@ -262,6 +262,73 @@
 })();
 </script>
 
+{# ---- phone / browser notifications (Web Push) ---- #}
+<div class="pf-card" id="push-card">
+  <h2>Phone notifications</h2>
+  <p class="sub">Get alerts on this device even when Ragra is closed.</p>
+  <p id="push-status" class="sub">Checking&hellip;</p>
+  <button type="button" id="push-on" class="btn-ghost" hidden>Turn on notifications</button>
+  <button type="button" id="push-off" class="btn-ghost" hidden>Turn off</button>
+  <button type="button" id="push-test" class="btn-ghost" hidden>Send a test</button>
+  <p class="sub" id="push-help" hidden>On iPhone: tap Share, then &ldquo;Add to Home Screen&rdquo;, open Ragra from the home screen, then turn this on.</p>
+</div>
+<script>
+(function () {
+  var TOKEN = {{ csrf_token_for(request)|tojson }};
+  var st = document.getElementById('push-status'), on = document.getElementById('push-on'),
+      off = document.getElementById('push-off'), test = document.getElementById('push-test'),
+      help = document.getElementById('push-help');
+  function api(url, body) {
+    return fetch(url, { method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': TOKEN, 'Accept': 'application/json' },
+      body: JSON.stringify(body || {}) }).then(function (r) { return r.json(); });
+  }
+  function b64ToU8(b) {
+    var p = '='.repeat((4 - b.length % 4) % 4), s = atob((b + p).replace(/-/g, '+').replace(/_/g, '/'));
+    return Uint8Array.from(s, function (c) { return c.charCodeAt(0); });
+  }
+  function show(msg, canOn, canOff) {
+    st.textContent = msg; on.hidden = !canOn; off.hidden = !canOff; test.hidden = !canOff;
+  }
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+    show('This browser cannot show notifications.', false, false); help.hidden = false; return;
+  }
+  function refresh() {
+    fetch('/push/key', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (k) {
+      if (!k.enabled) { show('Notifications are not set up on this server yet.', false, false); return; }
+      if (Notification.permission === 'denied') { show('Blocked. Allow notifications for this site in your browser settings.', false, false); return; }
+      navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (sub) {
+        if (sub) show('On for this device.', false, true); else { show('Off for this device.', true, false); help.hidden = false; }
+      });
+    });
+  }
+  on.addEventListener('click', function () {
+    on.disabled = true;
+    fetch('/push/key', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (k) {
+      return Notification.requestPermission().then(function (perm) {
+        if (perm !== 'granted') { show('Not allowed. Allow notifications to turn this on.', true, false); return; }
+        return navigator.serviceWorker.ready.then(function (reg) {
+          return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToU8(k.key) });
+        }).then(function (sub) { return api('/push/subscribe', sub.toJSON()); }).then(refresh);
+      });
+    }).catch(function () { show('Could not turn on. Try again.', true, false); })
+      .finally(function () { on.disabled = false; });
+  });
+  off.addEventListener('click', function () {
+    navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (sub) {
+      if (!sub) return;
+      return api('/push/unsubscribe', { endpoint: sub.endpoint }).then(function () { return sub.unsubscribe(); });
+    }).then(refresh);
+  });
+  test.addEventListener('click', function () {
+    test.disabled = true;
+    api('/push/test').then(function (r) { st.textContent = r.ok ? 'Test sent. Check your notifications.' : (r.error || 'Could not send.'); })
+      .finally(function () { test.disabled = false; });
+  });
+  refresh();
+})();
+</script>
+
 {# ---- where alerts go ---- #}
 <div class="pf-card" id="notifications">
   <h2>Where to send alerts</h2>

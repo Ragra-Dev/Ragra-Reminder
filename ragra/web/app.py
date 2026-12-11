@@ -1442,6 +1442,76 @@ def create_app(
             repo.disconnect_telegram_chat(conn, user_id=_acting_user(conn, request))
         return RedirectResponse("/account?saved=saved", status_code=303)
 
+    # --- Web Push (alerts while the app is closed) -------------------------
+
+    @app.get("/push/key")
+    def push_key(request: Request):
+        from fastapi.responses import JSONResponse
+        from ragra.config import load_config
+
+        config = load_config()
+        with connect_closing(db_path) as conn:
+            user_id = _acting_user(conn, request)
+            count = len(repo.push_subscriptions(conn, user_id=user_id))
+        if not (config.vapid_public_key and config.vapid_private_key):
+            return JSONResponse({"enabled": False, "devices": count})
+        return JSONResponse({"enabled": True, "key": config.vapid_public_key, "devices": count})
+
+    @app.post("/push/subscribe")
+    async def push_subscribe(request: Request):
+        from fastapi.responses import JSONResponse
+
+        try:
+            body = await request.json()
+            endpoint = str(body["endpoint"])
+            p256dh = str(body["keys"]["p256dh"])
+            auth_key = str(body["keys"]["auth"])
+        except Exception:  # noqa: BLE001
+            return JSONResponse({"ok": False, "error": "bad subscription"}, status_code=400)
+        if not endpoint.startswith("https://") or len(endpoint) > 1000:
+            return JSONResponse({"ok": False, "error": "bad subscription"}, status_code=400)
+        with connect_closing(db_path) as conn:
+            repo.save_push_subscription(
+                conn, user_id=_acting_user(conn, request),
+                endpoint=endpoint, p256dh=p256dh, auth=auth_key,
+            )
+        return JSONResponse({"ok": True})
+
+    @app.post("/push/unsubscribe")
+    async def push_unsubscribe(request: Request):
+        from fastapi.responses import JSONResponse
+
+        try:
+            endpoint = str((await request.json())["endpoint"])
+        except Exception:  # noqa: BLE001
+            return JSONResponse({"ok": False}, status_code=400)
+        with connect_closing(db_path) as conn:
+            repo.delete_push_subscription(conn, endpoint=endpoint, user_id=_acting_user(conn, request))
+        return JSONResponse({"ok": True})
+
+    @app.post("/push/test")
+    def push_test(request: Request):
+        from fastapi.responses import JSONResponse
+        from ragra.adapters.notify import Notification, WebPushProvider
+        from ragra.config import load_config
+
+        config = load_config()
+        if not (config.vapid_public_key and config.vapid_private_key):
+            return JSONResponse({"ok": False, "error": "Notifications are not set up on this server."})
+        with connect_closing(db_path) as conn:
+            user_id = _acting_user(conn, request)
+            subs = repo.push_subscriptions(conn, user_id=user_id)
+            provider = WebPushProvider(
+                private_key=config.vapid_private_key, subject=config.vapid_subject,
+                subscriptions=tuple((r["endpoint"], r["p256dh"], r["auth"]) for r in subs),
+                on_gone=lambda ep: repo.delete_push_subscription(conn, endpoint=ep, user_id=user_id),
+            )
+            result = provider.send(Notification(
+                text="Notifications are working. You will get your deadline alerts here.",
+                category="Test", link_path="/chat",
+            ))
+        return JSONResponse({"ok": result.ok, "error": None if result.ok else "Could not reach your device. Allow notifications again."})
+
     # --- Account settings --------------------------------------------------
     #
     # The roadmap's Phase 3 frontend work lists a profile editor, notification

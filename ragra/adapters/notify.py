@@ -45,6 +45,7 @@ HERMES_COMMAND_ERROR = "HERMES_COMMAND_ERROR"          # binary ran and rejected
 TELEGRAM_TRANSPORT_ERROR = "TELEGRAM_TRANSPORT_ERROR"  # Telegram Bot API refused or unreachable
 WHATSAPP_TRANSPORT_ERROR = "WHATSAPP_TRANSPORT_ERROR"  # Meta Cloud API refused or unreachable
 EMAIL_TRANSPORT_ERROR = "EMAIL_TRANSPORT_ERROR"        # SMTP refused or unreachable
+PUSH_TRANSPORT_ERROR = "PUSH_TRANSPORT_ERROR"          # Web Push service refused or unreachable
 
 
 def _platform_transport_error(target: str | None) -> str:
@@ -397,3 +398,58 @@ class TelegramProvider:
             detail = f"HTTP {response.status_code}: {response.text[:200]}"
             return _failure(TELEGRAM_TRANSPORT_ERROR, _redact(detail, self.bot_token))
         return NotifyResult(ok=True)
+
+
+@dataclass(frozen=True)
+class WebPushProvider:
+    """Phone/browser notifications that arrive while the app is closed.
+
+    `subscriptions` are (endpoint, p256dh, auth) triples for one user. A push
+    service answering 404/410 means that browser unsubscribed, so
+    `on_gone(endpoint)` is called and the dead row can be deleted. The
+    message succeeds if at least one device accepted it."""
+
+    private_key: str
+    subject: str
+    subscriptions: tuple[tuple[str, str, str], ...]
+    base_url: str | None = None
+    on_gone: Callable[[str], None] | None = None
+
+    def send(self, notification: Notification) -> NotifyResult:
+        import json
+
+        from pywebpush import WebPushException, webpush
+
+        if not self.subscriptions:
+            return _failure(NOT_CONFIGURED, "no device has allowed notifications")
+        title = f"Ragra: {notification.category}" if notification.category else "Ragra"
+        path = notification.link_path if notification.link_path and notification.link_path.startswith("/") else "/chat"
+        payload = json.dumps({"title": title, "body": notification.text[:300], "url": path})
+        sent = 0
+        errors: list[str] = []
+        for endpoint, p256dh, auth in self.subscriptions:
+            try:
+                webpush(
+                    subscription_info={"endpoint": endpoint, "keys": {"p256dh": p256dh, "auth": auth}},
+                    data=payload,
+                    vapid_private_key=self.private_key,
+                    vapid_claims={"sub": self.subject},
+                    ttl=86400,
+                    timeout=20,
+                )
+                sent += 1
+            except WebPushException as exc:
+                status = getattr(getattr(exc, "response", None), "status_code", None)
+                if status in (404, 410):
+                    if self.on_gone is not None:
+                        try:
+                            self.on_gone(endpoint)
+                        except Exception:  # noqa: BLE001
+                            pass
+                else:
+                    errors.append(_redact(f"HTTP {status}: {exc}"[:200], self.private_key))
+            except Exception as exc:  # noqa: BLE001 - network or key problems must not crash a tick
+                errors.append(_redact(str(exc)[:200], self.private_key))
+        if sent:
+            return NotifyResult(ok=True)
+        return _failure(PUSH_TRANSPORT_ERROR, "; ".join(errors) or "device is no longer subscribed")

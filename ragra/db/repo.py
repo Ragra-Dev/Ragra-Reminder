@@ -1999,3 +1999,37 @@ def mark_feedback_emailed(
         (now_iso() if emailed else None, note, feedback_id, user_id),
     )
     conn.commit()
+
+
+# --- Web Push subscriptions ------------------------------------------------
+
+def save_push_subscription(
+    conn: sqlite3.Connection, *, user_id: int, endpoint: str, p256dh: str, auth: str
+) -> None:
+    """Remember a browser that allowed notifications. Re-allowing from the same
+    browser (same endpoint) just refreshes the keys and reassigns the owner."""
+    conn.execute(
+        """INSERT INTO push_subscriptions (user_id, endpoint, p256dh, auth, created_at)
+           VALUES (?, ?, ?, ?, ?)
+           ON CONFLICT(endpoint) DO UPDATE SET
+             user_id = excluded.user_id, p256dh = excluded.p256dh, auth = excluded.auth""",
+        (user_id, endpoint, p256dh, auth, now_iso()),
+    )
+    conn.commit()
+
+
+def push_subscriptions(conn: sqlite3.Connection, *, user_id: int) -> list[sqlite3.Row]:
+    return conn.execute(
+        "SELECT endpoint, p256dh, auth FROM push_subscriptions WHERE user_id = ? ORDER BY id",
+        (user_id,),
+    ).fetchall()
+
+
+def delete_push_subscription(conn: sqlite3.Connection, *, endpoint: str, user_id: int | None = None) -> None:
+    if user_id is None:
+        conn.execute("DELETE FROM push_subscriptions WHERE endpoint = ?", (endpoint,))
+    else:
+        conn.execute(
+            "DELETE FROM push_subscriptions WHERE endpoint = ? AND user_id = ?", (endpoint, user_id)
+        )
+    conn.commit()

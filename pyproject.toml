@@ -24,6 +24,8 @@ dependencies = [
     "python-multipart>=0.0.6",
     # Used directly by the Google reconnect flow and the Brevo email provider.
     "requests>=2.31",
+    # Web Push notifications (VAPID-signed) for alerts while the app is closed.
+    "pywebpush>=2.0",
 ]
 
 [project.optional-dependencies]

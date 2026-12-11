@@ -62,6 +62,7 @@ USER_OWNED_TABLES = (
     "google_reconnect_states",
     "telegram_link_codes",
     "chat_messages",
+    "push_subscriptions",
     "feedback",
 )
 

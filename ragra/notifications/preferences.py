@@ -30,9 +30,11 @@ from ragra.adapters.notify import (
     Notification,
     NotificationProvider,
     TelegramProvider,
+    WebPushProvider,
     WhatsAppCloudProvider,
 )
 from ragra.config import Config
+from ragra.db import repo
 from ragra.db.repo import now_iso
 
 
@@ -201,6 +203,22 @@ def providers_for(
                 base_url=config.web_base_url,
             )
         )
+
+    if config.vapid_private_key and config.vapid_public_key:
+        subs = repo.push_subscriptions(conn, user_id=user_id)
+        if subs:
+            def _forget(endpoint: str, _db=conn, _uid=user_id) -> None:
+                repo.delete_push_subscription(_db, endpoint=endpoint, user_id=_uid)
+
+            providers.append(
+                WebPushProvider(
+                    private_key=config.vapid_private_key,
+                    subject=config.vapid_subject,
+                    subscriptions=tuple((r["endpoint"], r["p256dh"], r["auth"]) for r in subs),
+                    base_url=config.web_base_url,
+                    on_gone=_forget,
+                )
+            )
 
     return providers
 
