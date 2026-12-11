@@ -1,5 +1,6 @@
 {
   "rewrites": [
-    { "source": "/(.*)", "destination": "https://ragra-reminder.swedencentral.cloudapp.azure.com/$1" }
+    { "source": "/", "destination": "https://ragra-reminder.swedencentral.cloudapp.azure.com/" },
+    { "source": "/:path*", "destination": "https://ragra-reminder.swedencentral.cloudapp.azure.com/:path*" }
   ]
 }
