@@ -6,11 +6,15 @@ from __future__ import annotations
 import pytest
 from fastapi.testclient import TestClient
 
+from ragra import chat
+from ragra.config import load_config
 from ragra.db import repo
 from ragra.db.connection import connect_closing
+from ragra.sync.classroom_sync import sync_classroom
 from ragra.web import csrf
 from ragra.web.app import create_app
 from tests.support import make_user, owner_id, sign_in
+from tests.test_relevance_persistence import FakeClassroomClient, _item
 
 
 @pytest.fixture
@@ -186,3 +190,15 @@ def test_someone_elses_alert_cannot_be_acknowledged(client, db_path):
     client.post(f"/chat/{mid}/ack", headers={"accept": "application/json"})
     with connect_closing(db_path) as conn:
         assert len(repo.due_nags(conn, user_id=bea, now=NOW.isoformat())) == 1
+
+
+def test_overdue_includes_work_already_marked_missed(db_path):
+    item = _item("late-1", "Old homework")
+    item["dueDate"] = {"year": 2020, "month": 1, "day": 1}
+    item["dueTime"] = {"hours": 12, "minutes": 0}
+    with connect_closing(db_path) as conn:
+        user_id = owner_id(conn)
+        sync_classroom(conn, FakeClassroomClient(coursework=[item]), user_id=user_id)
+        assert repo.missed_tasks(conn, user_id=user_id)
+        reply = chat.answer(conn, load_config(), user_id=user_id, text="overdue")
+    assert "Old homework" in reply

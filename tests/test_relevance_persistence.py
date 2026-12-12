@@ -7,11 +7,16 @@ sync and into the database, which is where a fail-closed regression would
 actually cost the user an assignment.
 """
 
+from datetime import date
+
 from ragra.db import repo
 from ragra.relevance.engine import RelevanceDecision
 from ragra.sync.classroom_sync import sync_classroom
 
 from tests.support import owner_id
+
+# Deadlines in these tests must stay in the future, whenever they are run.
+NEXT_YEAR = date.today().year + 1
 
 
 class FakeClassroomClient:
@@ -70,7 +75,7 @@ def test_other_section_is_stored_but_the_task_is_still_present_and_visible(conn)
     # The whole fail-open contract in one test: a different section may
     # suppress a *notification*, never the task itself.
     item = _item("cw-other", "Lab 02 Section E")
-    item["dueDate"] = {"year": 2026, "month": 12, "day": 1}
+    item["dueDate"] = {"year": NEXT_YEAR, "month": 12, "day": 1}
     item["dueTime"] = {"hours": 23, "minutes": 59}
     client = FakeClassroomClient(course_name="OOP Theory", coursework=[item])
     sync_classroom(conn, client, user_id=owner_id(conn))

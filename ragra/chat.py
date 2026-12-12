@@ -95,7 +95,10 @@ def answer(
     if key in _HELP or not key:
         return HELP_TEXT
     if key in _OVERDUE:
-        return _listing("Overdue", repo.overdue_tasks(conn, user_id=user_id, now=now_iso), "Nothing overdue.")
+        # Sync moves past-due work to MISSED, so "overdue" has to include both.
+        late = repo.overdue_tasks(conn, user_id=user_id, now=now_iso)
+        late += repo.missed_tasks(conn, user_id=user_id)
+        return _listing("Overdue", late, "Nothing overdue.")
     if key in _TODAY:
         end = now.astimezone().replace(hour=23, minute=59, second=59).astimezone(timezone.utc).isoformat()
         due = repo.tasks_due_between(conn, user_id=user_id, start_iso=now_iso, end_iso=end)

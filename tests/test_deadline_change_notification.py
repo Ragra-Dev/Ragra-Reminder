@@ -11,11 +11,11 @@ from ragra.adapters.notify import NotifyResult
 from ragra.reminders.dispatch import dispatch_due_reminders
 from ragra.reminders.engine import reminder_message
 from ragra.sync.classroom_sync import sync_classroom
-from tests.test_relevance_persistence import FakeClassroomClient, _item
+from tests.test_relevance_persistence import NEXT_YEAR, FakeClassroomClient, _item
 
 from tests.support import owner_id
 
-NOW = "2026-12-02T12:00:00+00:00"
+NOW = f"{NEXT_YEAR}-12-02T12:00:00+00:00"
 
 
 class RecordingProvider:
@@ -30,7 +30,7 @@ class RecordingProvider:
 
 def _dated_item(external_id, day, *, updated):
     item = _item(external_id, "Assignment 1", updated=updated)
-    item["dueDate"] = {"year": 2026, "month": 12, "day": day}
+    item["dueDate"] = {"year": NEXT_YEAR, "month": 12, "day": day}
     item["dueTime"] = {"hours": 23, "minutes": 59}
     return item
 
@@ -110,7 +110,8 @@ def test_old_reminders_are_cancelled_when_the_deadline_moves(conn):
     stale = conn.execute(
         """SELECT COUNT(*) AS c FROM reminders
            WHERE status = 'PENDING' AND reminder_type != 'DEADLINE_CHANGED'
-           AND idempotency_key LIKE '%2026-12-10%'"""
+           AND idempotency_key LIKE ?""",
+        (f"%{NEXT_YEAR}-12-10%",),
     ).fetchone()["c"]
     assert stale == 0
 

@@ -13,6 +13,13 @@ Steps: `docs/DEPLOY-AZURE.md`. (DEPLOY-ORACLE.md kept, not used.)
 mistakes the repo for a FastAPI app). Google sign-in works on the Vercel address. SSH key was lost and replaced
 with `%USERPROFILE%\.ssh\azure_ragra` (keep it safe).
 
+## Test run (2026-12-12)
+Fixed (uncommitted, 970 tests pass): phone `/deadlines` warning box overflow, chat `overdue` missing MISSED
+tasks, and tests with expiring dates.
+Still open:
+1. Live site returns 404 on `/push/key`, so the Web Push commit (809b90e) is not deployed on Azure yet.
+2. The daily brief (`/brief`) also shows OVERDUE (0) for MISSED tasks; decide whether it should list them.
+
 ## Where things stand (2026-11-08)
 Everything below is committed and pushed to GitHub (2026-11-08).
 - **Pages** (all share the blue sidebar / phone bottom bar look): Home (chat card + upcoming deadline +
