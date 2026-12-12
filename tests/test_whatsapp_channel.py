@@ -333,6 +333,24 @@ def test_a_free_question_goes_to_the_model_with_only_this_users_snapshot(db_path
     assert "Never invent" in captured["prompt"]
 
 
+def test_the_snapshot_includes_missed_work_and_announcements_for_this_user_only(db_path):
+    with connect_closing(db_path) as conn:
+        alice = owner_id(conn)
+        bea = make_user(conn, google_sub="bea-sub")
+        for uid, name in ((alice, "Alice"), (bea, "Bea")):
+            _add_task(conn, uid, f"late-{name}", f"{name} Late Lab")
+            _add_task(conn, uid, f"note-{name}", f"{name} Quiz Notice")
+            conn.execute("UPDATE tasks SET status = 'MISSED' WHERE title = ?", (f"{name} Late Lab",))
+            conn.execute("UPDATE tasks SET source_type = 'announcement' WHERE title = ?", (f"{name} Quiz Notice",))
+
+        prompt = chat.snapshot_prompt(conn, user_id=alice, question="news?", now=datetime.now(timezone.utc))
+
+    late, news = prompt.split("Overdue or missed work:")[1].split("Recent announcements:")
+    assert "Alice Late Lab" in late
+    assert "Alice Quiz Notice" in news
+    assert "Bea" not in prompt
+
+
 def test_without_an_ai_key_a_free_question_gets_the_help_text(db_path):
     with connect_closing(db_path) as conn:
         config = replace(load_config(), gemini_api_key=None)
