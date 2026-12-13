@@ -150,3 +150,5 @@ Owner approved a sample (claude.ai artifact 1wPnpFStPSMCRwiGbga7xQ) and asked to
 items (Home, Chat, Tasks, Deadlines, Profile), outline icons, clean rows, Home = ask box + next three deadlines.
 Announcements and Overview are linked from Home, Missed from Deadlines. Theme lives in `ragra/web/templates/_calm.html`.
 Replaces the earlier "keep the original mockup look" choice.
+Deployed 2026-12-14: live runs `ec75c56`. Rollback image `ragra-reminder-app:before-20261213-190043`, DB copy
+`~/Ragra-Reminder/backups/ragra-2026-12-13.db`. Signed-in pages not yet checked by eye on the live site.
