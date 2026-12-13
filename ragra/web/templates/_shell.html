@@ -199,3 +199,11 @@
   <a href="/deadlines" {% if _p.startswith('/deadlines') or _p.startswith('/missed') %}class="on"{% endif %}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Deadlines</a>
   <a href="/account" {% if _p.startswith('/account') or _p.startswith('/deliveries') or _p.startswith('/contact') %}class="on"{% endif %}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Profile</a>
 </nav>
+{% set _done = request.cookies.get('rg_done', '') %}
+{% if _done.isdigit() %}
+<div class="rg-undo" id="rg-undo" role="status">
+  <span>Marked as done</span>
+  <form method="post" action="/tasks/{{ _done }}/undo"><input type="hidden" name="csrf_token" value="{{ csrf_token_for(request) }}"><button type="submit">Undo</button></form>
+</div>
+<script>document.cookie = "rg_done=; Max-Age=0; path=/"; setTimeout(function () { var u = document.getElementById("rg-undo"); if (u) u.remove(); }, 9000);</script>
+{% endif %}

@@ -5,69 +5,201 @@
 <title>Ragra - Home</title>
 {% include "_theme.html" %}
 <style>
-  .home { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif; color: #0F172A; }
+  .home { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif; color: #0F172A; }
   .home h1, .home h2, .home p { margin: 0; }
-  .home h1 { font-size: 1.75rem; }
-  .home .sub { color: #526079; font-size: .9rem; margin-top: 4px; }
-  .home h2 { font-size: .82rem; font-weight: 700; color: #2563EB; margin-bottom: 8px; }
-  .hm-card { background: #fff; border: 1px solid #DCE6F5; border-radius: 12px; }
-  .hm-bubble { padding: 14px 16px; font-size: .9rem; color: #526079; margin-bottom: 8px; }
-  .hm-bubble b { display: block; color: #0F172A; }
-  .hm-bubble .tx { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; }
-  .hm-bubble a.more { display: inline-block; margin-top: 6px; font-weight: 700; }
-  .hm-input { display: flex; gap: 8px; margin: 0; }
-  .home .hm-input input[type=text] { flex: 1; min-width: 0; height: 48px; margin: 0; padding: 0 16px; border: 1px solid #DCE6F5; border-radius: 10px; background: #fff; }
-  .home .hm-input button { width: 48px; height: 48px; flex: none; margin: 0; padding: 0; border-radius: 10px; background: #2563EB; color: #fff; display: grid; place-items: center; }
-  .hm-input button svg { width: 18px; height: 18px; }
-  .hm-dl { display: flex; align-items: center; gap: 14px; padding: 14px 20px; border-top: 1px solid #DCE6F5; text-decoration: none; color: inherit; }
+  .home a { text-decoration: none; }
+  .hm-hello { display: flex; align-items: center; gap: 14px; }
+  .hm-face { width: 52px; height: 52px; flex: none; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: #2563EB; color: #fff; font-size: 1.25rem; font-weight: 800; }
+  .hm-face img { width: 100%; height: 100%; object-fit: cover; }
+  .home h1 { font-size: 1.6rem; }
+  .home .sub { color: #526079; font-size: .9rem; }
+  .home h2 { font-size: 1rem; font-weight: 800; }
+  .hm-h { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .hm-h a { font-size: .85rem; font-weight: 700; }
+  .hm-card { background: #fff; border: 1px solid #DCE6F5; border-radius: 16px; }
+  .hm-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .hm-col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+
+  .hm-hero { background: #2563EB; color: #fff; border-radius: 20px; padding: 22px; }
+  .hm-hero h2 { font-size: 1.45rem; color: #fff !important; margin-top: 6px; overflow-wrap: anywhere; }
+  .hm-hero small { font-size: .82rem; font-weight: 700; }
+  .hm-hero .left { font-size: 2rem; font-weight: 800; margin-top: 10px; }
+  .hm-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .hm-btns form { margin: 0; }
+  .home .hm-btns a, .home .hm-btns button { display: inline-flex; align-items: center; height: 44px; margin: 0; padding: 0 20px; border-radius: 22px; font-size: .9rem; font-weight: 700; border: 1px solid #fff; }
+  .home .hm-btns a { background: #fff; color: #2563EB; }
+  .home .hm-btns button { background: transparent; color: #fff; }
+
+  .hm-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .hm-tile { display: flex; align-items: center; gap: 12px; padding: 14px; color: inherit; }
+  .hm-tile i { width: 44px; height: 44px; flex: none; border-radius: 14px; display: grid; place-items: center; background: #EFF6FF; color: #2563EB; }
+  .hm-tile i svg { width: 22px; height: 22px; }
+  .hm-tile b { display: block; font-size: 1.5rem; line-height: 1.1; color: #2563EB; }
+  .hm-tile span { font-size: .75rem; color: #526079; }
+  .hm-tile.bad i { background: #FEF2F2; color: #B42318; } .hm-tile.bad b { color: #B42318; }
+  .hm-week { padding: 16px 18px; font-size: .9rem; font-weight: 700; }
+  .hm-week div { display: flex; justify-content: space-between; }
+  .hm-week progress { width: 100%; height: 8px; margin-top: 10px; border: 0; border-radius: 4px; overflow: hidden; background: #E0EAFF; -webkit-appearance: none; appearance: none; }
+  .hm-week progress::-webkit-progress-bar { background: #E0EAFF; }
+  .hm-week progress::-webkit-progress-value { background: #2563EB; }
+  .hm-week progress::-moz-progress-bar { background: #2563EB; }
+
+  .hm-courses { display: flex; gap: 14px; overflow-x: auto; scrollbar-width: none; }
+  .hm-courses a { width: 76px; flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; color: #0F172A; }
+  .hm-courses i { width: 56px; height: 56px; box-sizing: border-box; border-radius: 50%; border: 3px solid #DCE6F5; background: #fff; display: grid; place-items: center; color: #2563EB; font-style: normal; font-weight: 800; }
+  .hm-courses a.has i { border-color: #2563EB; }
+  .hm-courses b { font-size: .7rem; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hm-courses span { font-size: .7rem; color: #526079; }
+
+  .hm-dl { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-top: 1px solid #DCE6F5; color: inherit; }
   .hm-dl:first-child { border-top: 0; }
   .hm-dl .tx { flex: 1; min-width: 0; }
   .hm-dl .tx b { display: block; font-size: .95rem; overflow-wrap: anywhere; }
   .hm-dl .tx span { color: #526079; font-size: .82rem; }
-  .hm-empty { padding: 16px 20px; color: #526079; font-size: .9rem; }
+  .hm-empty { padding: 16px; color: #526079; font-size: .9rem; }
+  .hm-time { width: 52px; flex: none; font-weight: 800; color: #2563EB; font-size: .9rem; }
+
+  .hm-post { display: flex; gap: 12px; padding: 14px; color: inherit; margin-bottom: 10px; }
+  .hm-post i { width: 40px; height: 40px; flex: none; border-radius: 50%; display: grid; place-items: center; background: #EFF6FF; color: #2563EB; font-style: normal; font-weight: 800; font-size: .8rem; }
+  .hm-post div { min-width: 0; font-size: .9rem; }
+  .hm-post b { display: block; font-size: .82rem; }
+
+  .hm-add { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+  .home .hm-add input, .home .hm-input input[type=text] { height: 48px; margin: 0; padding: 0 14px; border: 1px solid #DCE6F5; border-radius: 10px; background: #fff; min-width: 0; }
+  .home .hm-add input[type=text] { flex: 1 1 160px; width: auto; }
+  .home .hm-add button { height: 48px; margin: 0; padding: 0 22px; border-radius: 10px; background: #2563EB; color: #fff; }
+  .hm-bubble { padding: 14px 16px; font-size: .9rem; color: #526079; margin-bottom: 8px; }
+  .hm-bubble b { display: block; color: #0F172A; }
+  .hm-bubble .tx { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; }
+  .hm-input { display: flex; gap: 8px; margin: 0; }
+  .home .hm-input input[type=text] { flex: 1; }
+  .home .hm-input button { width: 48px; height: 48px; flex: none; margin: 0; padding: 0; border-radius: 10px; background: #2563EB; color: #fff; display: grid; place-items: center; }
+  .hm-input button svg { width: 18px; height: 18px; }
+
+  .hm-setup { padding: 16px 18px; }
+  .hm-setup ol { list-style: none; margin: 10px 0 0; padding: 0; }
+  .hm-setup li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid #DCE6F5; font-size: .9rem; }
+  .hm-setup li a { font-weight: 700; white-space: nowrap; }
+  .hm-setup li small { display: block; color: #526079; }
+  .hm-setup .ok { color: #166534; font-weight: 700; }
+
+  @media (max-width: 760px) { .hm-grid { grid-template-columns: minmax(0, 1fr); } .home h1 { font-size: 1.3rem; } }
 </style>
 </head>
 <body class="pg-home">
 {% include "_nav.html" %}
 {% set _me = nav_user(request) %}
+{% set _tok = csrf_token_for(request) %}
+{% set _first = next_up[0] if next_up else None %}
 
 <div class="home">
-  <div>
-    <h1>Hello{% if _me %} {{ _me.name.split(' ')[0] }}{% endif %}</h1>
-    <p class="sub">Here is what needs your attention.</p>
+  <div class="hm-hello">
+    <span class="hm-face" aria-hidden="true">{% if _me and _me.picture %}<img src="{{ _me.picture }}" alt="" referrerpolicy="no-referrer">{% else %}{{ _me.initial if _me else 'R' }}{% endif %}</span>
+    <div><h1>Hello{% if _me %}, {{ _me.name.split(' ')[0] }}{% endif %}</h1><p class="sub">Here is what needs your attention.</p></div>
   </div>
 
-  {% set _last = chat_rows[-1] if chat_rows else None %}
-  <div role="region" aria-label="Ragra Bot chat">
-    <div class="hm-card hm-bubble" id="hm-bubble">
-      {% if _last and _last.role == 'alert' %}
-        <b>New from Ragra</b><span class="tx">{{ _last.text }}</span>
-        {% if _last.link_path %}<a class="more" href="{{ _last.link_path }}">View details</a>{% endif %}
-      {% else %}
-        <b>How can I help you today?</b><span class="tx">Ask me about your deadlines or tasks.</span>
-        <a class="more" href="/chat">Open full chat</a>
-      {% endif %}
+  {% if not home.classroom_on or not home.reminders_on %}
+  <div class="hm-card hm-setup" aria-label="Finish setting up">
+    <h2>Finish setting up</h2>
+    <ol>
+      <li><span>Connect Google Classroom<small>Brings in your assignments</small></span>{% if home.classroom_on %}<span class="ok">Done</span>{% else %}<a href="/account#google">Connect</a>{% endif %}</li>
+      <li><span>Turn on reminders<small>Phone, email or WhatsApp</small></span>{% if home.reminders_on %}<span class="ok">Done</span>{% else %}<a href="/account#notifications">Turn on</a>{% endif %}</li>
+      <li id="hm-install"><span>Add Ragra to your phone<small>Open the browser menu and choose &ldquo;Add to Home Screen&rdquo;</small></span></li>
+    </ol>
+  </div>
+  <script>if (window.matchMedia && matchMedia("(display-mode: standalone)").matches) { document.getElementById("hm-install").remove(); }</script>
+  {% endif %}
+
+  <div class="hm-grid">
+    <div class="hm-hero" aria-label="Upcoming deadline">
+      <small>Upcoming Deadline</small>
+      {% if _first %}
+      <h2>{{ _first.title }}</h2>
+      <div>{% if _first.course %}{{ _first.course }} &middot; {% endif %}{{ _first.rel }}, {{ _first.time }}</div>
+      <div class="left"><span class="hm-pri {{ _first.level }}">{{ _first.left or _first.rel }}</span></div>
+      <div class="hm-btns">
+        <a href="/deadlines/{{ _first.id }}">Open</a>
+        <form method="post" action="/tasks/{{ _first.id }}/complete"><input type="hidden" name="csrf_token" value="{{ _tok }}"><button type="submit">Mark as done</button></form>
+      </div>
+      {% else %}<h2>Nothing due</h2><div>You&rsquo;re all caught up.</div>{% endif %}
     </div>
-    <form class="hm-input" id="hm-form" autocomplete="off">
-      <input type="text" id="hm-text" maxlength="500" placeholder="Ask Ragra about your work" aria-label="Message">
-      <button type="submit" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg></button>
-    </form>
-  </div>
-
-  <div role="region" aria-label="Upcoming deadlines">
-    <h2>Upcoming Deadlines</h2>
-    <div class="hm-card">
-      {% for d in next_up %}
-      <a class="hm-dl" href="/deadlines/{{ d.id }}">
-        <span class="rw-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg></span>
-        <div class="tx"><b>{{ d.title }}</b>{% if d.course %}<span>{{ d.course }}</span>{% endif %}</div>
-        <div class="rw-when"><b class="hm-pri {{ d.level }}">{{ d.left or d.rel }}</b><span>{{ d.rel }}, {{ d.time }}</span></div>
-      </a>
-      {% else %}<p class="hm-empty">Nothing due. You&rsquo;re all caught up.</p>{% endfor %}
+    <div class="hm-col" style="gap:12px">
+      <div class="hm-tiles">
+        <a class="hm-card hm-tile" href="/deadlines"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><div><b>{{ due_today|length }}</b><span>Due today</span></div></a>
+        <a class="hm-card hm-tile" href="/deadlines"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></i><div><b>{{ due_today|length + due_soon|length }}</b><span>Next 7 days</span></div></a>
+        <a class="hm-card hm-tile{{ ' bad' if missed_total }}" href="/missed"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg></i><div><b>{{ missed_total }}</b><span>Missed</span></div></a>
+        <a class="hm-card hm-tile" href="/announcements"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4a1 1 0 0 0 1 1h3l7 4V5L8 9H5a1 1 0 0 0-1 1z"/><path d="M18 9a4 4 0 0 1 0 6"/></svg></i><div><b>{{ home.announcements }}</b><span>Announcements</span></div></a>
+      </div>
+      {% set _all = home.done + due_today|length + due_soon|length %}
+      {% if _all %}<div class="hm-card hm-week"><div><span>This week</span><span>{{ home.done }} of {{ _all }} done</span></div><progress max="{{ _all }}" value="{{ home.done }}">{{ home.done }} of {{ _all }}</progress></div>{% endif %}
     </div>
   </div>
 
-  <div class="pg-links"><a href="/deadlines">All deadlines &rsaquo;</a><a href="/announcements">Announcements &rsaquo;</a><a href="/overview">Overview &rsaquo;</a></div>
+  {% if home.courses %}
+  <div aria-label="Your courses">
+    <div class="hm-h"><h2>Your courses</h2></div>
+    <div class="hm-courses">
+      {% for c in home.courses %}<a href="/deadlines"{% if c.due %} class="has"{% endif %} title="{{ c.name }}"><i>{{ c.short }}</i><b>{{ c.name }}</b><span>{{ c.due ~ ' due' if c.due else 'Clear' }}</span></a>{% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="hm-grid">
+    <div class="hm-col">
+      <div>
+        <div class="hm-h"><h2>Coming up</h2><a href="/deadlines">See all</a></div>
+        <div class="hm-card">
+          {% for d in next_up[1:] %}
+          <a class="hm-dl" href="/deadlines/{{ d.id }}">
+            <span class="rw-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg></span>
+            <div class="tx"><b>{{ d.title }}</b>{% if d.course %}<span>{{ d.course }}</span>{% endif %}</div>
+            <div class="rw-when"><b class="{{ d.level }}">{{ d.left or d.rel }}</b><span>{{ d.rel }}, {{ d.time }}</span></div>
+          </a>
+          {% else %}<p class="hm-empty">Nothing else coming up.</p>{% endfor %}
+        </div>
+      </div>
+      <div>
+        <div class="hm-h"><h2>Classes today</h2></div>
+        <div class="hm-card">
+          {% for c in classes_today %}
+          <div class="hm-dl"><span class="hm-time">{{ c.starts_at_local.strftime('%H:%M') }}</span><div class="tx"><b>{{ c.course_name }}</b><span>{% if c.is_cancelled %}Cancelled{% else %}{{ c.room or '' }}{% endif %}</span></div></div>
+          {% else %}<p class="hm-empty">No classes today.</p>{% endfor %}
+        </div>
+      </div>
+      <div>
+        <div class="hm-h"><h2>Quick add</h2><a href="/tasks">All tasks</a></div>
+        <form class="hm-add" method="post" action="/tasks/new">
+          <input type="hidden" name="csrf_token" value="{{ _tok }}">
+          <input type="text" name="title" required maxlength="200" placeholder="What do you need to do?" aria-label="Task">
+          <input type="date" name="actual_deadline" aria-label="Due date">
+          <button type="submit">Add</button>
+        </form>
+      </div>
+    </div>
+    <div class="hm-col">
+      <div>
+        <div class="hm-h"><h2>Announcements</h2><a href="/announcements">See all</a></div>
+        {% for a in announcements[:3] %}
+        <a class="hm-card hm-post" href="/announcements"><i aria-hidden="true">{{ (a.course_code or a.course_name)[:2]|upper }}</i><div><b>{{ a.course_code or a.course_name }}</b>{{ a.title|truncate(90) }}</div></a>
+        {% else %}<div class="hm-card"><p class="hm-empty">No new announcements.</p></div>{% endfor %}
+      </div>
+      {% set _last = chat_rows[-1] if chat_rows else None %}
+      <div aria-label="Ragra Bot chat">
+        <div class="hm-h"><h2>Ask Ragra</h2><a href="/chat">Open chat</a></div>
+        <div class="hm-card hm-bubble" id="hm-bubble">
+          {% if _last and _last.role == 'alert' %}
+            <b>New from Ragra</b><span class="tx">{{ _last.text }}</span>
+            {% if _last.link_path %}<a href="{{ _last.link_path }}">View details</a>{% endif %}
+          {% else %}<b>How can I help you today?</b><span class="tx">Ask me about your deadlines or tasks.</span>{% endif %}
+        </div>
+        <form class="hm-input" id="hm-form" autocomplete="off">
+          <input type="text" id="hm-text" maxlength="500" placeholder="Ask about your work" aria-label="Message">
+          <button type="submit" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg></button>
+        </form>
+      </div>
+      <div class="pg-links"><a href="/overview">Full overview &rsaquo;</a></div>
+    </div>
+  </div>
 </div>
 
 <script>

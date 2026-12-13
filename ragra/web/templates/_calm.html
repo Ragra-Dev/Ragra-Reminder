@@ -81,4 +81,46 @@
     html body .dk-top .dk-sep { background: #DCE6F5; }
     html body .dk-top .dk-bell .nb { border-color: #fff; }
   }
+
+  html body [hidden] { display: none !important; }
+
+  /* undo bar */
+  .rg-undo { position: fixed; left: 50%; transform: translateX(-50%); bottom: 24px; z-index: 80; display: flex; align-items: center; gap: 16px; padding: 6px 8px 6px 18px; border-radius: 28px; background: #0F172A; color: #fff; font: 600 .9rem system-ui, sans-serif; white-space: nowrap; }
+  .rg-undo form { margin: 0; }
+  html body .rg-undo button { min-height: 40px; margin: 0; padding: 0 18px; border-radius: 20px; background: #fff; color: #2563EB; font-weight: 800; }
+  @media (max-width: 980px) { .rg-undo { bottom: 100px; } }
+
+  /* tasks: one-line add */
+  html body .ui .quick-add { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+  html body .ui .quick-add input { height: 48px; border-radius: 10px; background: #fff; border: 1px solid #DCE6F5; }
+  html body .ui .quick-add input[type=text] { flex: 1 1 200px; width: auto; }
+  html body .ui .quick-add input[type=date] { flex: 0 1 170px; }
+  html body .ui .quick-add button { height: 48px; padding: 0 24px; border-radius: 10px; }
+
+  /* announcements: separate posts and course filter */
+  html body.pg-announcements .ui .ui-list { gap: 10px; background: transparent; border: 0; overflow: visible; }
+  html body.pg-announcements .ui .ui-list > .ui-card { border: 1px solid #DCE6F5; border-radius: 16px; }
+  html body .an-filter { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+  html body .an-filter button { flex: none; min-height: 40px; border: 1px solid #DCE6F5; border-radius: 20px; background: #fff; color: #2563EB; }
+  html body .an-filter button.on { background: #2563EB; border-color: #2563EB; color: #fff; }
+
+  /* chat: flat blue bubbles */
+  html body .cx { border: 1px solid #DCE6F5; border-radius: 16px; box-shadow: none; }
+  html body .cx-thread { background: #F5F8FF; }
+  html body .msg.user .b { background: #2563EB; box-shadow: none; }
+  html body .msg.bot .b, html body .msg.alert .b { box-shadow: none; border: 1px solid #DCE6F5; }
+  html body .msg.alert .b { border-left: 3px solid #2563EB; }
+  html body .msg.alert .ic { background: #EFF6FF; color: #2563EB; }
+  html body .msg.alert .tag { color: #2563EB; }
+  html body .cx-chips button { min-height: 36px; border-radius: 18px; background: #fff; border: 1px solid #DCE6F5; }
+  html body .cx-send, html body .msg.alert .ack { box-shadow: none; }
+  @media (max-width: 980px) {
+    html body.pg-chat > .cx { border: 0; border-radius: 0; }
+    html body .cx-head { background: #2563EB; box-shadow: none; }
+    html body .cx-thread { background: #F5F8FF; }
+  }
+
+  /* profile: grouped settings */
+  html body :is(.pf-card, .pf-contact) { background: #fff; border: 1px solid #DCE6F5; border-radius: 16px; box-shadow: none; }
+  html body .pf-card h2 { font-size: 1rem; }
 </style>

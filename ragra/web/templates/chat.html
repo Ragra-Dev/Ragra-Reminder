@@ -166,7 +166,7 @@
 
   <div class="cx-foot">
     <div class="cx-chips">
-      {%- for q in ['pending', 'today', 'overdue', 'week', 'news', 'help'] %}<button type="button" data-q="{{ q }}">{{ q }}</button>{% endfor %}
+      {%- for q, label in [('today', 'Due today'), ('week', 'This week'), ('pending', 'Pending work'), ('overdue', 'Overdue'), ('news', 'Announcements'), ('help', 'Help')] %}<button type="button" data-q="{{ q }}">{{ label }}</button>{% endfor %}
     </div>
     <form class="cx-form" id="composer" method="post" action="/chat/send" autocomplete="off">
       <input type="hidden" name="csrf_token" value="{{ _tok }}">

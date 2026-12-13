@@ -12,14 +12,21 @@
 <div class="ui">
   <div class="ui-head">
     <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></span>
-    <div><h1>Announcements</h1><p>New messages from your classes. Archive them once read.</p></div>
+    <div><h1>Announcements</h1><p>New messages from your classes. Mark them as read when you are done.</p></div>
     {% if announcements %}<span class="n" title="Waiting">{{ announcements|length }}</span>{% endif %}
   </div>
 
   {% if announcements %}
+  {% set _courses = announcements|map(attribute='course_name')|unique|list %}
+  {% if _courses|length > 1 %}
+  <div class="an-filter" role="group" aria-label="Filter by course">
+    <button type="button" class="on" data-c="">All</button>
+    {% for name in _courses %}<button type="button" data-c="{{ name }}">{{ name }}</button>{% endfor %}
+  </div>
+  {% endif %}
   <div class="ui-list">
     {% for item in announcements %}
-    <article class="ui-card">
+    <article class="ui-card" data-c="{{ item.course_name }}">
       <div class="ui-meta" style="margin-top:0">
         {% if item.course_code or item.course_name %}<span class="chip blue">{{ item.course_code or item.course_name }}</span>{% endif %}
         <span>{{ (item.source_published_at or item.created_at)|when }}</span>
@@ -32,13 +39,13 @@
         {% if item.link %}<a class="btn b-primary" href="{{ item.link }}" target="_blank" rel="noopener">Open in Classroom</a>{% endif %}
         <form class="inline" method="post" action="/announcements/{{ item.id }}/archive">
           <input type="hidden" name="csrf_token" value="{{ csrf_token_for(request) }}">
-          <button class="b-soft" type="submit">Archive</button>
+          <button class="b-soft" type="submit">Mark as read</button>
         </form>
       </div>
 
       {% if not item.child_task_id %}
       <details class="more" style="margin-top:12px">
-        <summary>Turn into a task</summary>
+        <summary>Make a task</summary>
         <form method="post" action="/announcements/{{ item.id }}/create-task" class="stack">
           <input type="hidden" name="csrf_token" value="{{ csrf_token_for(request) }}">
           <label class="f">Task title<input type="text" name="title" placeholder="{{ item.title }}"></label>
@@ -54,5 +61,13 @@
   <div class="ui-empty"><div class="e">&#128237;</div><b>All caught up</b>New Classroom announcements will appear here.</div>
   {% endif %}
 </div>
+<script>
+document.querySelectorAll('.an-filter button').forEach(function (b) {
+  b.addEventListener('click', function () {
+    document.querySelectorAll('.an-filter button').forEach(function (x) { x.classList.toggle('on', x === b); });
+    document.querySelectorAll('.ui-list > [data-c]').forEach(function (a) { a.style.display = !b.dataset.c || a.dataset.c === b.dataset.c ? '' : 'none'; });
+  });
+});
+</script>
 </body>
 </html>

@@ -152,3 +152,8 @@ Announcements and Overview are linked from Home, Missed from Deadlines. Theme li
 Replaces the earlier "keep the original mockup look" choice.
 Deployed 2026-12-14: live runs `ec75c56`. Rollback image `ragra-reminder-app:before-20261213-190043`, DB copy
 `~/Ragra-Reminder/backups/ragra-2026-12-13.db`. Signed-in pages not yet checked by eye on the live site.
+
+## Richer home + usability (2026-12-14)
+New Home (next-deadline card, counts, course circles, weekly progress, classes, announcements, quick add, setup steps),
+Undo after Done, one-line add on Tasks, announcement course filter, flat chat and profile styling.
+Not done from the sample: profile layout is restyled only, not regrouped. Ideas left: search, dark mode.

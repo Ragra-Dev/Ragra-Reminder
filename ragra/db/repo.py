@@ -839,6 +839,29 @@ def mark_completed(conn: sqlite3.Connection, *, user_id: int, task_id: int) -> N
     conn.commit()
 
 
+def reopen_completed_task(conn: sqlite3.Connection, *, user_id: int, task_id: int) -> None:
+    """Undo mark_completed: reopen the task and bring back its still-future
+    reminders. Does nothing unless this user's task is currently COMPLETED."""
+    now = now_iso()
+    cur = conn.execute(
+        """UPDATE tasks SET status = CASE WHEN personal_deadline IS NULL THEN 'ACTION_REQUIRED' ELSE 'PLANNED' END,
+                  completed_at = NULL, updated_at = ?
+           WHERE id = ? AND user_id = ? AND status = 'COMPLETED'""",
+        (now, task_id, user_id),
+    )
+    if cur.rowcount:  # see mark_completed
+        conn.execute(
+            """UPDATE reminders SET status = 'PENDING'
+               WHERE task_id = ? AND user_id = ? AND status = 'CANCELLED' AND scheduled_for > ?""",
+            (task_id, user_id, now),
+        )
+        record_history(
+            conn, user_id=user_id, task_id=task_id, field_name="status",
+            old_value="COMPLETED", new_value="REOPENED",
+        )
+    conn.commit()
+
+
 def mark_missed(conn: sqlite3.Connection, *, user_id: int, task_id: int) -> None:
     now = now_iso()
     cur = conn.execute(

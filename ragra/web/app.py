@@ -217,6 +217,42 @@ def _due_instant(value) -> datetime:
         return parsed.replace(tzinfo=campus_zone()).astimezone(timezone.utc)
 
 
+def _home_summary(conn, user_id: int, now: datetime) -> dict:
+    """The extra numbers on the home page: course circles, this week's
+    progress, unread announcements and which setup steps are still to do."""
+    now_iso = utc_iso(now)
+    courses = conn.execute(
+        """SELECT courses.name, courses.course_code,
+                  SUM(CASE WHEN tasks.kind = 'ACTIONABLE' AND tasks.actual_deadline >= ?
+                            AND tasks.status NOT IN ('COMPLETED', 'CANCELLED', 'ARCHIVED')
+                           THEN 1 ELSE 0 END) AS due
+           FROM courses LEFT JOIN tasks ON tasks.course_id = courses.id AND tasks.user_id = courses.user_id
+           WHERE courses.user_id = ? AND courses.state = 'ACTIVE' AND courses.name != 'Personal'
+           GROUP BY courses.id ORDER BY due DESC, courses.name LIMIT 6""",
+        (now_iso, user_id),
+    ).fetchall()
+    done = conn.execute(
+        "SELECT COUNT(*) FROM tasks WHERE user_id = ? AND status = 'COMPLETED' AND completed_at >= ?",
+        (user_id, utc_iso(now - timedelta(days=7))),
+    ).fetchone()[0]
+    health = {row["service"]: row["state"] for row in repo.list_credential_health(conn, user_id=user_id)}
+    preferences = load_preferences(conn, user_id=user_id)
+    reminders_on = bool(repo.push_subscriptions(conn, user_id=user_id)) or any(
+        value for name, value in vars(preferences).items() if name.endswith("_enabled")
+    )
+    return {
+        "courses": [
+            {"name": c["name"], "due": c["due"] or 0,
+             "short": "".join(w[0] for w in c["name"].split()[:2]).upper() or "?"}
+            for c in courses
+        ],
+        "done": done,
+        "announcements": len(repo.open_announcements(conn, user_id=user_id)),
+        "classroom_on": health.get("classroom") == credential_health.CredentialState.HEALTHY.value,
+        "reminders_on": reminders_on,
+    }
+
+
 def _deadline_card(task, now: datetime) -> dict:
     """One task as a deadline card: campus-time date parts, a friendly
     relative day ("Today", "Tomorrow", a weekday) and a priority worked out
@@ -955,10 +991,12 @@ def create_app(
 
         # The next three deadlines for the home page: what is coming up, or
         # (if nothing is coming) the oldest overdue work.
-        next_up = []
+        next_up, home = [], None
         if is_home:
             coming = sorted([*due_today, *due_soon], key=lambda t: t["actual_deadline"] or "9999")
-            next_up = [_deadline_card(t, now) for t in (coming or overdue)[:3] if t["actual_deadline"]]
+            next_up = [_deadline_card(t, now) for t in (coming or overdue)[:4] if t["actual_deadline"]]
+            with connect_closing(db_path) as conn:
+                home = _home_summary(conn, user_id, now)
 
         return templates.TemplateResponse(
             request,
@@ -966,6 +1004,7 @@ def create_app(
             {
                 "chat_rows": chat_rows,
                 "next_up": next_up,
+                "home": home,
                 "has_open_alert": any(r["role"] == "alert" and r["acked_at"] is None for r in chat_rows),
                 "upcoming": upcoming,
                 "upcoming_total": upcoming_total,
@@ -1155,7 +1194,18 @@ def create_app(
             user_id = _acting_user(conn, request)
             repo.mark_completed(conn, user_id=user_id, task_id=task_id)
             repo.cancel_pending_reminders(conn, user_id=user_id, task_id=task_id)
-        return RedirectResponse(_back_to(request, "/"), status_code=303)
+        response = RedirectResponse(_back_to(request, "/"), status_code=303)
+        # Lets the next page offer "Undo" for a mistaken tap.
+        response.set_cookie("rg_done", str(task_id), max_age=30, samesite="lax")
+        return response
+
+    @app.post("/tasks/{task_id}/undo")
+    def undo_complete_task(request: Request, task_id: int):
+        with connect_closing(db_path) as conn:
+            repo.reopen_completed_task(conn, user_id=_acting_user(conn, request), task_id=task_id)
+        response = RedirectResponse(_back_to(request, "/"), status_code=303)
+        response.delete_cookie("rg_done")
+        return response
 
     @app.post("/tasks/{task_id}/personal-deadline")
     def set_personal_deadline(
