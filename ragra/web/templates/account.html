@@ -113,7 +113,7 @@
 <div class="pf">
 <div class="ui-head">
   <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
-  <div><h1>Profile</h1><p>Your account, Google connections and where alerts go.</p></div>
+  <div><h1>Profile</h1><p>Your account</p></div>
 </div>
 
 {# ---- who is signed in ---- #}
@@ -131,6 +131,33 @@
 
 {# ---- Google connections ---- #}
 {% set _all_ok = google_status.values()|selectattr('state', 'equalto', 'healthy')|list|length == google_status|length %}
+<h2 class="pr-h">Google</h2>
+<div class="pr-box">
+  <a class="pr-row" href="#google"><i class="pr-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg></i><span class="pr-tx"><b>Classroom</b><small>Assignments and announcements</small></span>{% if google_status.get('classroom', {}).get('state') == 'healthy' %}<span class="pr-ok">Connected</span>{% else %}<span class="pr-btn">Connect</span>{% endif %}</a>
+  <a class="pr-row" href="#google"><i class="pr-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></i><span class="pr-tx"><b>Calendar</b><small>Deadlines added to your calendar</small></span>{% if google_status.get('calendar', {}).get('state') == 'healthy' %}<span class="pr-ok">Connected</span>{% else %}<span class="pr-btn">Connect</span>{% endif %}</a>
+</div>
+<h2 class="pr-h">Reminders</h2>
+<div class="pr-box">
+  <a class="pr-row" href="#push-card"><i class="pr-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></i><span class="pr-tx"><b>Phone notifications</b><small>Alerts even when the app is closed</small></span><span class="pr-btn">Turn on</span></a>
+  <a class="pr-row" href="#notifications"><i class="pr-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg></i><span class="pr-tx"><b>Email</b><small>Reminders in your inbox</small></span>{% if preferences.email_enabled %}<span class="pr-ok">On</span>{% else %}<span class="pr-btn">Turn on</span>{% endif %}</a>
+  <a class="pr-row" href="#notifications"><i class="pr-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.7A8.4 8.4 0 1 1 21 11.5z"/></svg></i><span class="pr-tx"><b>WhatsApp</b><small>Reminders as messages</small></span>{% if preferences.whatsapp_enabled %}<span class="pr-ok">On</span>{% else %}<span class="pr-btn">Add number</span>{% endif %}</a>
+</div>
+<h2 class="pr-h">More</h2>
+<div class="pr-box">
+  <a class="pr-row" href="/deliveries"><i class="pr-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><span class="pr-tx"><b>Sent notifications</b><small>History of your reminders</small></span><span class="pr-go" aria-hidden="true">&rsaquo;</span></a>
+  <a class="pr-row" href="/contact"><i class="pr-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4a1 1 0 0 0 1 1h3l7 4V5L8 9H5a1 1 0 0 0-1 1z"/><path d="M18 9a4 4 0 0 1 0 6"/></svg></i><span class="pr-tx"><b>Contact us</b><small>Send feedback to the team</small></span><span class="pr-go" aria-hidden="true">&rsaquo;</span></a>
+  <form method="post" action="/logout"><input type="hidden" name="csrf_token" value="{{ csrf_token_for(request) }}"><button type="submit" class="pr-row"><i class="pr-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></i><span class="pr-tx"><b>Sign out</b><small>Leave this device</small></span><span class="pr-go" aria-hidden="true">&rsaquo;</span></button></form>
+</div>
+<a class="pr-all" href="#settings">All settings &rsaquo;</a>
+
+<div id="pr-more" hidden>
+<div id="settings"></div>
+<div class="pf-card pr-chat"><h2>Chat history</h2>
+    <form method="post" action="/chat/clear" onsubmit="return confirm('Clear this conversation?')" style="margin:0">
+      <input type="hidden" name="csrf_token" value="{{ _tok }}">
+      <button class="pr-clear" type="submit" title="Clear chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg><span>Clear chat</span></button>
+    </form>
+</div>
 <div class="pf-card" id="google">
   <div class="pf-title"><h2>Google connections</h2>
     {% if _all_ok %}<span class="pill ok"><i>&#10003;</i>Connected</span>{% else %}<span class="pill bad"><i>!</i>Action needed</span>{% endif %}</div>
@@ -400,13 +427,7 @@
 </div>
 
 {# ---- rarely needed ---- #}
-<div class="pf-card pf-more">
-  <h2>More</h2>
-  <a class="pf-link" href="/deliveries"><span><b>Sent notifications</b><small>History of your reminders</small></span><span aria-hidden="true">&rsaquo;</span></a>
-  <a class="pf-link" href="/missed"><span><b>Missed work</b><small>Items past their deadline</small></span><span aria-hidden="true">&rsaquo;</span></a>
-  <a class="pf-link" href="/contact"><span><b>Contact us</b><small>Meet the team and send feedback</small></span><span aria-hidden="true">&rsaquo;</span></a>
-  <form method="post" action="/logout"><input type="hidden" name="csrf_token" value="{{ csrf_token_for(request) }}"><button type="submit" class="pf-link"><span><b>Sign out</b><small>Leave this device</small></span><span aria-hidden="true">&rsaquo;</span></button></form>
-</div>
+
 
 <details class="fold tone-violet">
   <summary><span>Academic details</span></summary>
@@ -436,5 +457,17 @@
 </details>
 </div>
 
+<script>
+(function () {
+  var more = document.getElementById('pr-more');
+  function open() {
+    var el = location.hash && document.getElementById(location.hash.slice(1));
+    if (!(el && more.contains(el)) && !location.search) return;
+    more.hidden = false;
+    if (el) { if (el.tagName === 'DETAILS') el.open = true; el.scrollIntoView(); }
+  }
+  addEventListener('hashchange', open); open();
+})();
+</script>
 </body>
 </html>

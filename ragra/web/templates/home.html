@@ -95,24 +95,13 @@
 <div class="home">
   <div class="hm-hello">
     <span class="hm-face" aria-hidden="true">{% if _me and _me.picture %}<img src="{{ _me.picture }}" alt="" referrerpolicy="no-referrer">{% else %}{{ _me.initial if _me else 'R' }}{% endif %}</span>
-    <div><h1>Hello{% if _me %}, {{ _me.name.split(' ')[0] }}{% endif %}</h1><p class="sub">Here is what needs your attention.</p></div>
+    <div><h1><span id="hm-greet">Hello</span>{% if _me %}, {{ _me.name.split(' ')[0] }}{% endif %}</h1><p class="sub" id="hm-day"></p></div>
+    <a class="hm-ring" href="/chat" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></a>
   </div>
-
-  {% if not home.classroom_on or not home.reminders_on %}
-  <div class="hm-card hm-setup" aria-label="Finish setting up">
-    <h2>Finish setting up</h2>
-    <ol>
-      <li><span>Connect Google Classroom<small>Brings in your assignments</small></span>{% if home.classroom_on %}<span class="ok">Done</span>{% else %}<a href="/account#google">Connect</a>{% endif %}</li>
-      <li><span>Turn on reminders<small>Phone, email or WhatsApp</small></span>{% if home.reminders_on %}<span class="ok">Done</span>{% else %}<a href="/account#notifications">Turn on</a>{% endif %}</li>
-      <li id="hm-install"><span>Add Ragra to your phone<small>Open the browser menu and choose &ldquo;Add to Home Screen&rdquo;</small></span></li>
-    </ol>
-  </div>
-  <script>if (window.matchMedia && matchMedia("(display-mode: standalone)").matches) { document.getElementById("hm-install").remove(); }</script>
-  {% endif %}
 
   <div class="hm-grid">
     <div class="hm-hero" aria-label="Upcoming deadline">
-      <small>Upcoming Deadline</small>
+      <small>Next deadline</small>
       {% if _first %}
       <h2>{{ _first.title }}</h2>
       <div>{% if _first.course %}{{ _first.course }} &middot; {% endif %}{{ _first.rel }}, {{ _first.time }}</div>
@@ -126,9 +115,9 @@
     <div class="hm-col" style="gap:12px">
       <div class="hm-tiles">
         <a class="hm-card hm-tile" href="/deadlines"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><div><b>{{ due_today|length }}</b><span>Due today</span></div></a>
-        <a class="hm-card hm-tile" href="/deadlines"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></i><div><b>{{ due_today|length + due_soon|length }}</b><span>Next 7 days</span></div></a>
-        <a class="hm-card hm-tile{{ ' bad' if missed_total }}" href="/missed"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg></i><div><b>{{ missed_total }}</b><span>Missed</span></div></a>
-        <a class="hm-card hm-tile" href="/announcements"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4a1 1 0 0 0 1 1h3l7 4V5L8 9H5a1 1 0 0 0-1 1z"/><path d="M18 9a4 4 0 0 1 0 6"/></svg></i><div><b>{{ home.announcements }}</b><span>Announcements</span></div></a>
+        <a class="hm-card hm-tile" href="/deadlines"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></i><div><b>{{ due_today|length + due_soon|length }}</b><span>This week</span></div></a>
+        <a class="hm-card hm-tile{{ ' bad' if missed_total }}" href="/missed"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg></i><div><b>{{ missed_total }}</b><span>Overdue</span></div></a>
+        <a class="hm-card hm-tile" href="/announcements"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4a1 1 0 0 0 1 1h3l7 4V5L8 9H5a1 1 0 0 0-1 1z"/><path d="M18 9a4 4 0 0 1 0 6"/></svg></i><div><b>{{ home.announcements }}</b><span>New announcements</span></div></a>
       </div>
       {% set _all = home.done + due_today|length + due_soon|length %}
       {% if _all %}<div class="hm-card hm-week"><div><span>This week</span><span>{{ home.done }} of {{ _all }} done</span></div><progress max="{{ _all }}" value="{{ home.done }}">{{ home.done }} of {{ _all }}</progress></div>{% endif %}
@@ -166,15 +155,6 @@
           {% else %}<p class="hm-empty">No classes today.</p>{% endfor %}
         </div>
       </div>
-      <div>
-        <div class="hm-h"><h2>Quick add</h2><a href="/tasks">All tasks</a></div>
-        <form class="hm-add" method="post" action="/tasks/new">
-          <input type="hidden" name="csrf_token" value="{{ _tok }}">
-          <input type="text" name="title" required maxlength="200" placeholder="What do you need to do?" aria-label="Task">
-          <input type="date" name="actual_deadline" aria-label="Due date">
-          <button type="submit">Add</button>
-        </form>
-      </div>
     </div>
     <div class="hm-col">
       <div>
@@ -185,19 +165,19 @@
       </div>
       {% set _last = chat_rows[-1] if chat_rows else None %}
       <div aria-label="Ragra Bot chat">
-        <div class="hm-h"><h2>Ask Ragra</h2><a href="/chat">Open chat</a></div>
-        <div class="hm-card hm-bubble" id="hm-bubble">
+        <div class="hm-h"><h2>Ask Ragra</h2></div>
+        <div class="hm-chips"><button type="button" data-say="today">What is due today?</button><button type="button" data-say="week">This week</button></div>
+        <div class="hm-card hm-bubble" id="hm-bubble"{% if not (_last and _last.role == 'alert') %} hidden{% endif %}>
           {% if _last and _last.role == 'alert' %}
             <b>New from Ragra</b><span class="tx">{{ _last.text }}</span>
             {% if _last.link_path %}<a href="{{ _last.link_path }}">View details</a>{% endif %}
           {% else %}<b>How can I help you today?</b><span class="tx">Ask me about your deadlines or tasks.</span>{% endif %}
         </div>
         <form class="hm-input" id="hm-form" autocomplete="off">
-          <input type="text" id="hm-text" maxlength="500" placeholder="Ask about your work" aria-label="Message">
+          <input type="text" id="hm-text" maxlength="500" placeholder="Ask Ragra about your work" aria-label="Message">
           <button type="submit" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg></button>
         </form>
       </div>
-      <div class="pg-links"><a href="/overview">Full overview &rsaquo;</a></div>
     </div>
   </div>
 </div>
@@ -211,6 +191,7 @@
     return fetch(url, opts).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
   }
   function say(title, text) {
+    bubble.hidden = false;
     bubble.textContent = '';
     var b = document.createElement('b'); b.textContent = title; bubble.appendChild(b);
     var s = document.createElement('span'); s.className = 'tx'; s.textContent = text; bubble.appendChild(s);
@@ -226,6 +207,10 @@
       })
       .catch(function () { say('Could not reach Ragra', 'Please try again.'); });
   }
+  document.querySelectorAll('.hm-chips button').forEach(function (b) { b.addEventListener('click', function () { send(b.dataset.say); }); });
+  var now = new Date(), h = now.getHours();
+  document.getElementById('hm-greet').textContent = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('hm-day').textContent = now.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' });
   form.addEventListener('submit', function (e) { e.preventDefault(); send(input.value); });
 })();
 </script>

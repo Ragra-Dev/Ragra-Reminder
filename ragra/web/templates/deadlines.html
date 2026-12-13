@@ -84,7 +84,7 @@
 <div class="dlp">
   <div class="dlp-head">
     <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#0B58FD" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/><path d="M7.5 14h.01M11 14h.01M14.5 14h.01M7.5 17.5h.01M11 17.5h.01" stroke-width="2.6"/></svg></span>
-    <div><h1>Upcoming Deadlines</h1>
+    <div><h1>Deadlines</h1>
       <p>{% if total %}{{ total }} open deadline{{ '' if total == 1 else 's' }}, soonest first.{% else %}Nothing due right now.{% endif %}</p></div>
   </div>
 
@@ -92,33 +92,10 @@
   <p class="dlp-sync-note">Nothing is showing because Ragra can't read your assignments yet. <a href="/account#google">See Permissions</a></p>
   {% endif %}
 
-  {% if urgent %}
-  <div class="dlp-warn" role="alert">
-    <span class="wi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3L2 20h20z"/><path d="M12 10v4M12 17.5v.1"/></svg></span>
-    <div>
-      <h2>Warning: {{ urgent|length }} deadline{{ '' if urgent|length == 1 else 's' }} due within 3 hours</h2>
-      <p>Finish or submit {{ 'it' if urgent|length == 1 else 'these' }} now.</p>
-      <ul>
-        {% for d in urgent %}<li><a href="/deadlines/{{ d.id }}"><span class="t">{{ d.title }}{% if d.course %} &middot; {{ d.course }}{% endif %}</span><span class="lf">{{ d.left }}</span></a></li>{% endfor %}
-      </ul>
-    </div>
-  </div>
-  {% else %}
-  <div class="dlp-ok"><span class="wi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
-    <div><b>No warnings</b><span>Nothing is due in the next 3 hours.</span></div></div>
-  {% endif %}
-
-  <div class="pg-links"><a href="/missed">Missed work &rsaquo;</a></div>
-
   <div class="dlp-filter" role="tablist" aria-label="Filter deadlines">
-    <button type="button" class="on" data-f="all">All <b>{{ total }}</b></button>
-    {% for key, label in [('overdue', 'Overdue'), ('today', 'Today'), ('tomorrow', 'Tomorrow'), ('week', 'This week'), ('later', 'Later')] %}
-      {% if counts[key] %}<button type="button" data-f="{{ key }}">{{ label }} <b>{{ counts[key] }}</b></button>{% endif %}
-    {% endfor %}
-    <span class="sep" aria-hidden="true"></span>
-    <button type="button" class="tl" data-h="24">Within 24 hours <b>{{ within.h24 }}</b></button>
-    <button type="button" class="tl" data-h="168">Within 7 days <b>{{ within.d7 }}</b></button>
-    <button type="button" class="tl" data-h="168">Within 1 week <b>{{ within.w1 }}</b></button>
+    <button type="button" class="on" data-f="all">All</button>
+    <button type="button" data-f="today">Today</button>
+    <button type="button" data-h="168">This week</button>
   </div>
 
   {% if total %}

@@ -134,12 +134,8 @@
 <div class="cx" role="region" aria-label="Chat with Ragra Bot">
   <div class="cx-head">
     <a class="cx-back" href="/" aria-label="Back to home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></a>
-    <div class="cx-av"><img src="/static/icons/ragra-bot-160.png" alt="" width="160" height="160"></div>
-    <div class="cx-title"><b>Ragra Bot</b><span>Online <i>&middot; your Classroom agent</i></span></div>
-    <form method="post" action="/chat/clear" onsubmit="return confirm('Clear this conversation?')" style="margin:0">
-      <input type="hidden" name="csrf_token" value="{{ _tok }}">
-      <button class="cx-clear" type="submit" title="Clear chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg><span>Clear chat</span></button>
-    </form>
+    <div class="cx-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.7A8.4 8.4 0 1 1 21 11.5z"/></svg></div>
+    <div class="cx-title"><b>Ragra Bot</b><span>Replies about your classes and work</span></div>
   </div>
 
   <div class="cx-thread" id="thread" aria-live="polite">
@@ -166,7 +162,7 @@
 
   <div class="cx-foot">
     <div class="cx-chips">
-      {%- for q, label in [('today', 'Due today'), ('week', 'This week'), ('pending', 'Pending work'), ('overdue', 'Overdue'), ('news', 'Announcements'), ('help', 'Help')] %}<button type="button" data-q="{{ q }}">{{ label }}</button>{% endfor %}
+      {%- for q, label in [('today', 'Due today'), ('week', 'This week'), ('help', 'Help')] %}<button type="button" data-q="{{ q }}">{{ label }}</button>{% endfor %}
     </div>
     <form class="cx-form" id="composer" method="post" action="/chat/send" autocomplete="off">
       <input type="hidden" name="csrf_token" value="{{ _tok }}">

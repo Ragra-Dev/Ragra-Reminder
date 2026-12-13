@@ -12,31 +12,21 @@
 <div class="ui">
   <div class="ui-head">
     <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#E5484D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5M12 16.5v.1"/></svg></span>
-    <div><h1>Missed</h1><p>Deadlines that passed. Most recent first; nothing is ever deleted.</p></div>
+    <div><h1>Missed work</h1><p>{{ missed|length }} item{{ '' if missed|length == 1 else 's' }} past their deadline</p></div>
     {% if missed %}<span class="n" style="color:#C2273B" title="Missed">{{ missed|length }}</span>{% endif %}
   </div>
 
   {% if missed %}
   <div class="ui-list">
     {% for t in missed %}
-    <article class="ui-card">
-      <div class="ui-row">
-        <div class="tx">
-          <a class="ui-title" href="/tasks/{{ t.id }}">{{ t.title }}</a>
-          <div class="ui-meta">
-            <span class="chip red">Missed</span>
-            {% if t.course_code or t.course_name %}<span class="chip blue">{{ t.course_code or t.course_name }}</span>{% endif %}
-            <span>Deadline was {{ t.actual_deadline|when }}</span>
-          </div>
-        </div>
-        <form class="inline" method="post" action="/tasks/{{ t.id }}/complete">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token_for(request) }}">
-          <button type="submit" class="b-soft" title="I finished it late">Mark done</button>
-        </form>
-      </div>
-    </article>
+    <a class="ds-row" href="/tasks/{{ t.id }}">
+      <span class="rw-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg></span>
+      <span class="ds-tx"><b>{{ t.title }}</b><small>{{ t.course_code or t.course_name }}</small></span>
+      <span class="rw-when"><b class="hot">Missed</b><span>{{ t.actual_deadline|when }}</span></span>
+    </a>
     {% endfor %}
   </div>
+  <p class="ds-note">Submitted it late? Mark it as done from its page.</p>
   {% else %}
   <div class="ui-empty"><div class="e">&#127881;</div><b>Nothing missed</b>Every deadline so far was met. Keep it up!</div>
   {% endif %}

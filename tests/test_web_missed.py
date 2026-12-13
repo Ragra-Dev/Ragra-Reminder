@@ -70,7 +70,7 @@ def test_missed_page_shows_every_missed_task_nothing_hidden(client):
     assert resp.status_code == 200
     for days_ago in [200, 150, 100, 60, 30, 10, 5, 1]:
         assert f"Task due {days_ago}d ago" in resp.text
-    assert resp.text.count('<span class="chip red">Missed</span>') == 8
+    assert resp.text.count('<b class="hot">Missed</b>') == 8
 
 
 def test_missed_page_is_ordered_most_recent_first(client):

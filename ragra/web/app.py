@@ -1040,23 +1040,16 @@ def create_app(
             sync_problem = _classroom_sync_problem(conn, user_id)
         cards = [_deadline_card(t, now) for t in [*overdue, *upcoming] if t["actual_deadline"]]
         order = [
-            ("overdue", "Overdue"), ("today", "Today"), ("tomorrow", "Tomorrow"),
-            ("week", "This week"), ("later", "Later"),
+            ("overdue", "Overdue"), ("today", "Today"), ("week", "This week"), ("later", "Later"),
         ]
         groups = [
-            {"key": key, "label": label, "items": [c for c in cards if c["group"] == key]}
+            {"key": key, "label": label, "items": [c for c in cards if c["group"] == key or (key == "week" and c["group"] == "tomorrow")]}
             for key, label in order
         ]
-        # Time-left filters (cumulative) and the "due within 3 hours" warning.
-        def within(hours):
-            return [c for c in cards if 0 <= c["hours_left"] <= hours]
-
         return templates.TemplateResponse(
             request, "deadlines.html",
             {"groups": [g for g in groups if g["items"]], "total": len(cards),
-             "counts": {g["key"]: len(g["items"]) for g in groups},
-             "within": {"h24": len(within(24)), "d7": len(within(24 * 7)), "w1": len(within(24 * 7))},
-             "urgent": within(3), "sync_problem": sync_problem},
+             "sync_problem": sync_problem},
         )
 
     def _is_owner(conn, user_id: int) -> bool:

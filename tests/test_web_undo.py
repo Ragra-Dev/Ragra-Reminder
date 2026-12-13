@@ -31,6 +31,12 @@ def test_undo_leaves_a_task_that_is_not_done_alone(client):
     assert _status(client.db_path, client.task_id) == before
 
 
-def test_home_has_quick_add(client):
-    html = client.get("/").text
-    assert 'action="/tasks/new"' in html and "Quick add" in html
+def test_own_task_page_offers_edit_and_remove(client):
+    token = client.get("/account").text.split('name="csrf_token" value="')[1].split('"')[0]
+    client.post("/tasks/new", data={"title": "My own task", "csrf_token": token})
+    conn = connect(client.db_path)
+    task_id = conn.execute("SELECT id FROM tasks WHERE title = 'My own task'").fetchone()["id"]
+    conn.close()
+    html = client.get(f"/tasks/{task_id}").text
+    assert f'action="/tasks/{task_id}/edit"' in html
+    assert f'action="/tasks/{task_id}/cancel"' in html

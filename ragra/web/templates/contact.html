@@ -75,7 +75,7 @@
   <div class="ct-team">
     {% for m in team %}
     <div class="ct-card">
-      {% if m.photo %}<div class="ct-av ph" style="background: {{ m.bg }}"><img src="{{ m.photo }}" alt="{{ m.name }}" loading="lazy"></div>
+      {% if m.photo %}<div class="ct-av ph" style="background: {{ m.bg }}"><img src="{{ m.photo }}" alt="{{ m.name }}" loading="lazy"><span class="ds-in" aria-hidden="true">{{ m.initials }}</span></div>
       {% else %}<div class="ct-av {{ m.tone }}" aria-hidden="true">{{ m.initials }}</div>{% endif %}
       <h2>{{ m.name }}</h2>
       <span class="role">{{ m.role }}</span>

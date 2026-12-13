@@ -15,18 +15,21 @@
   .features { max-width: 720px; margin-left: auto; margin-right: auto; }
   body .feature.feature { background: #fff; border: 0; box-shadow: none; }
   body .foot, body .foot a { color: #fff; }
+  .features, .landing .cta.secondary, .foot + .foot { display: none; }
+  .landing .cta { display: block; }
+  .landing .ds-only { margin: 16px 0 0; font-size: 12px; color: #526079; }
 </style>
 </head>
 <body class="pg-welcome">
 <div class="landing">
   {% from "_logo.html" import mark %}<div class="logo">{{ mark(68) }}</div>
-  <h1>Never miss what's next.</h1>
-  <p class="lead">Ragra reads your Google Classroom with your permission, shows what is due,
-    and reminds you before every deadline.</p>
+  <h1>Ragra Reminder</h1>
+  <p class="lead">Never miss a class deadline.</p>
   <div class="cta-row">
-    <a class="cta" href="/login">Sign in with Google</a>
+    <a class="cta" href="/login">Continue with Google</a>
     <a class="cta secondary" href="/help">How it works</a>
   </div>
+  <p class="ds-only">Ragra only reads your Classroom.</p>
 
   <div class="float-cards" aria-hidden="true">
     <div class="fc clay a"><i>&#9200;</i>1 hour to go</div>

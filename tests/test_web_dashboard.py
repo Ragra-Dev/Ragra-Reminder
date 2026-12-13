@@ -267,7 +267,7 @@ def test_home_shows_the_nearest_deadline_with_a_priority(client):
     html = client.get("/").text
     assert "Nearest Home Task" in html
     assert 'class="hm-pri Low"' in html
-    assert "Upcoming Deadline" in html
+    assert "Next deadline" in html
     assert 'href="/chat"' in html
 
 
@@ -292,7 +292,7 @@ def test_deadlines_page_groups_open_deadlines_soonest_first(client):
     assert 'href="/deadlines"' in client.get("/").text
 
 
-def test_deadlines_page_warns_about_deadlines_due_within_three_hours(client):
+def test_deadlines_page_lists_every_open_deadline(client):
     now = datetime.now(timezone.utc)
     conn = connect(client.db_path)
     course_id = conn.execute("SELECT id FROM courses LIMIT 1").fetchone()["id"]
@@ -306,19 +306,8 @@ def test_deadlines_page_warns_about_deadlines_due_within_three_hours(client):
     conn.close()
 
     html = client.get("/deadlines").text
-    warn = html.split('class="dlp-warn"')[1].split("</ul>")[0]
-    assert "within 3 hours" in warn and "Urgent Quiz" in warn
-    assert "Later Today Task" not in warn and "Next Week Task" not in warn
-    # the three time-left filters count what is due inside each window
-    assert 'data-h="24">Within 24 hours <b>2</b>' in html
-    assert 'data-h="168">Within 7 days <b>3</b>' in html
-    assert 'data-h="168">Within 1 week <b>3</b>' in html
-
-
-def test_deadlines_page_has_no_warning_when_nothing_is_urgent(client):
-    html = client.get("/deadlines").text
-    assert 'class="dlp-warn"' not in html
-    assert "Nothing is due in the next 3 hours" in html
+    for title in ("Urgent Quiz", "Later Today Task", "Next Week Task"):
+        assert title in html
 
 
 def test_deadlines_filters_show_even_when_there_are_no_deadlines(tmp_path):
@@ -329,7 +318,7 @@ def test_deadlines_filters_show_even_when_there_are_no_deadlines(tmp_path):
     with TestClient(create_app(db)) as c:
         sign_in(c, db)
         html = c.get("/deadlines").text
-    for label in ("Within 24 hours", "Within 7 days", "Within 1 week"):
+    for label in (">All<", ">Today<", ">This week<"):
         assert label in html
 
 

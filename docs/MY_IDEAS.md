@@ -160,3 +160,7 @@ Not done from the sample: profile layout is restyled only, not regrouped. Ideas 
 
 ## Complete UI applied (2026-12-14)
 Done list on Tasks, "More" group on Profile (sign out, missed, sent, contact), blue detail header, contact and sign-in restyle. Deployed.
+
+## UI made to match the design exactly (2026-12-14)
+User rule: nothing beyond the artifact design. Removed floating bot, top bars, 3-hour warning, setup card, quick add.
+Other account settings (delete account, permissions, alert forms, clear chat) sit under Profile > All settings.

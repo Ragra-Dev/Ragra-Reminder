@@ -12,7 +12,7 @@
 <div class="ui">
   <div class="ui-head">
     <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></span>
-    <div><h1>Announcements</h1><p>New messages from your classes. Mark them as read when you are done.</p></div>
+    <div><h1>Announcements</h1><p>{{ announcements|length }} new from your courses</p></div>
     {% if announcements %}<span class="n" title="Waiting">{{ announcements|length }}</span>{% endif %}
   </div>
 
@@ -27,16 +27,14 @@
   <div class="ui-list">
     {% for item in announcements %}
     <article class="ui-card" data-c="{{ item.course_name }}">
-      <div class="ui-meta" style="margin-top:0">
-        {% if item.course_code or item.course_name %}<span class="chip blue">{{ item.course_code or item.course_name }}</span>{% endif %}
-        <span>{{ (item.source_published_at or item.created_at)|when }}</span>
-        {% if item.child_task_id %}<span class="chip green">&#10003; Task created</span>{% endif %}
+      <div class="an-head">
+        <i aria-hidden="true">{{ (item.course_code or item.course_name or 'R')[:2]|upper }}</i>
+        <div><b>{{ item.course_code or item.course_name }}</b><span>{{ (item.source_published_at or item.created_at)|when }}{% if item.child_task_id %} &middot; Task created{% endif %}</span></div>
       </div>
-      <span class="ui-title" style="margin-top:8px">{{ item.title }}</span>
+      <span class="ui-title">{{ item.title }}</span>
       {% if item.description %}<p class="ui-note">{{ item.description }}</p>{% endif %}
 
       <div class="ui-actions">
-        {% if item.link %}<a class="btn b-primary" href="{{ item.link }}" target="_blank" rel="noopener">Open in Classroom</a>{% endif %}
         <form class="inline" method="post" action="/announcements/{{ item.id }}/archive">
           <input type="hidden" name="csrf_token" value="{{ csrf_token_for(request) }}">
           <button class="b-soft" type="submit">Mark as read</button>

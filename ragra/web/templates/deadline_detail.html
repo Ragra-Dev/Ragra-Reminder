@@ -61,6 +61,28 @@
 <div class="dd">
   <a class="dd-back" href="{{ back_url }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>{{ back_label }}</a>
 
+  <div class="ds-hero">
+    <small>{{ 'Done' if task.status == 'COMPLETED' else ('Missed' if task.status == 'MISSED' else 'Deadline') }}</small>
+    <h1>{{ task.title }}</h1>
+    <div>{{ task.course_code or task.course_name }}{% if card %} &middot; {{ card.rel }}, {{ card.time }}{% endif %}</div>
+    {% if card and card.left and task.status not in ('COMPLETED', 'MISSED') %}<div class="ds-left">{{ card.left }}</div>{% endif %}
+    {% if task.status not in ('COMPLETED', 'CANCELLED') %}
+    <form method="post" action="/tasks/{{ task.id }}/complete">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token_for(request) }}">
+      <button type="submit">Mark as done</button>
+    </form>
+    {% endif %}
+  </div>
+
+  <dl class="ds-facts">
+    <div><dt>Course</dt><dd>{{ task.course_name }}</dd></div>
+    {% if task.source_published_at %}<div><dt>Posted</dt><dd>{{ task.source_published_at|when }}</dd></div>{% endif %}
+    <div><dt>Due</dt><dd>{{ task.actual_deadline|when if task.actual_deadline else 'No due date' }}</dd></div>
+    <div><dt>Reminders</dt><dd>{{ 'On' if reminders|selectattr('state', 'equalto', 'Scheduled')|list else 'Off' }}</dd></div>
+  </dl>
+  {% if task.description %}<div class="ds-desc">{{ task.description }}</div>{% endif %}
+
+  <div hidden>
   <div class="dd-hero">
     {% if card %}<div class="dd-date {{ card.group }}"><small>{{ card.month }}</small><b>{{ card.day }}</b><small>{{ card.weekday }}</small></div>{% endif %}
     <div>
@@ -73,7 +95,7 @@
     </div>
   </div>
 
-  <div class="dd-grid">
+  <div class="dd-grid dd-facts">
     <div class="dd-card {{ 'hot' if card and card.hours_left <= 3 }}">
       <p class="k">Due</p>
       <div class="v">{% if task.actual_deadline %}{{ task.actual_deadline|when }}{% if card %}<small>{{ card.rel }}{% if card.left %} &bull; {{ card.left }}{% endif %}</small>{% endif %}{% else %}No due date{% endif %}</div>
@@ -122,15 +144,31 @@
   </details>
   {% endif %}
 
+  </div>
+
   <div class="dd-actions">
     {% if task.link %}<a class="btn go" href="{{ task.link }}" target="_blank" rel="noopener">Open in Classroom</a>{% endif %}
-    {% if task.status not in ('COMPLETED', 'MISSED', 'CANCELLED') %}
-    <form method="post" action="/tasks/{{ task.id }}/complete">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token_for(request) }}">
-      <button type="submit" class="done">Mark as done</button>
-    </form>
-    {% endif %}
   </div>
 </div>
+{% if task.kind == 'ACTIONABLE' and task.source_type == 'manual' and task.status not in ('COMPLETED', 'CANCELLED') %}
+<div class="task-edit">
+          <div class="ui-actions">
+            <details class="more">
+              <summary>Edit</summary>
+              <form method="post" action="/tasks/{{ task.id }}/edit" class="stack">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token_for(request) }}">
+                <label class="f">Title<input type="text" name="title" value="{{ task.title }}"></label>
+                <label class="f">Notes<input type="text" name="description" value="{{ task.description or '' }}"></label>
+                <label class="f">Due (YYYY-MM-DD)<input type="text" name="actual_deadline" value="{{ task.actual_deadline or '' }}" placeholder="2026-12-15"></label>
+                <div><button class="b-soft" type="submit">Save changes</button></div>
+              </form>
+            </details>
+            <form class="inline" method="post" action="/tasks/{{ task.id }}/cancel" style="margin-left:auto">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token_for(request) }}">
+              <button class="b-ghost" type="submit">Remove</button>
+            </form>
+          </div>
+</div>
+{% endif %}
 </body>
 </html>

@@ -23,7 +23,7 @@
   <a class="ui-back" href="/account">&larr; Back to profile</a>
   <div class="ui-head">
     <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg></span>
-    <div><h1>Notifications</h1><p>Every reminder Ragra has sent you, and where it went.</p></div>
+    <div><h1>Notifications</h1><p>Reminders Ragra has sent you</p></div>
   </div>
 
   {% if deliveries %}
@@ -39,23 +39,11 @@
       {% for row in deliveries %}
       {% set p = (row.provider or '')|lower %}
       {% set pname = 'Email' if 'email' in p else ('WhatsApp' if 'whatsapp' in p else ('Telegram' if 'telegram' in p else ('Hermes' if 'hermes' in p else (row.provider or 'Unknown')))) %}
-      <article class="ui-card">
-        <div class="ui-row">
-          <span class="nt-ic {{ '' if row.ok else 'bad' }}" aria-hidden="true">
-            {% if pname == 'Email' %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 8l9 6 9-6"/></svg>
-            {% else %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>{% endif %}
-          </span>
-          <div class="tx">
-            <span class="ui-title">{{ row.category or 'Reminder' }}</span>
-            <div class="ui-meta">
-              {% if row.ok %}<span class="chip green">&#10003; Delivered</span>{% else %}<span class="chip red">Failed</span>{% endif %}
-              <span class="chip">{{ pname }}</span>
-              <span>{{ row.attempted_at|when }}</span>
-            </div>
-            {% if row.error %}<p class="nt-err">{{ row.error }}</p>{% endif %}
-          </div>
-        </div>
-      </article>
+      <div class="ds-row">
+        <span class="rw-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg></span>
+        <span class="ds-tx"><b>{{ row.category or 'Reminder' }}</b><small>{{ pname }}{% if not row.ok %} &middot; Failed{% if row.error %}: {{ row.error }}{% endif %}{% endif %}</small></span>
+        <span class="rw-when"><span>{{ row.attempted_at|when }}</span></span>
+      </div>
       {% endfor %}
     </div>
   {% else %}

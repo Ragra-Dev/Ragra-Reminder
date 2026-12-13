@@ -749,7 +749,7 @@ def test_privacy_and_terms_pages_are_public(client):
     assert "Google API Services" in privacy.text
     assert terms.status_code == 200
     assert "Terms of service" in terms.text
-    assert welcome.status_code == 200 and "Sign in with Google" in welcome.text
+    assert welcome.status_code == 200 and "Continue with Google" in welcome.text
     assert guide.status_code == 200 and "Advanced" in guide.text
 
 
