@@ -123,4 +123,26 @@
   /* profile: grouped settings */
   html body :is(.pf-card, .pf-contact) { background: #fff; border: 1px solid #DCE6F5; border-radius: 16px; box-shadow: none; }
   html body .pf-card h2 { font-size: 1rem; }
+
+  /* finished tasks, profile links */
+  html body .done-title { text-decoration: line-through; color: #526079; }
+  html body .pf-more form { margin: 0; }
+  html body .pf-more .pf-link { display: flex; align-items: center; justify-content: space-between; width: 100%; box-sizing: border-box; margin: 0; padding: 12px 0; min-height: 56px; border: 0; border-top: 1px solid #DCE6F5; border-radius: 0; background: none; color: #0F172A; font: inherit; text-align: left; text-decoration: none; white-space: normal; }
+  html body .pf-more .pf-link b { display: block; font-size: .95rem; }
+  html body .pf-more .pf-link small { display: block; color: #526079; font-weight: 400; }
+  html body .pf-more .pf-link > span:last-child { color: #2563EB; font-size: 1.3rem; }
+
+  /* deadline detail: blue header card */
+  html body .dd .dd-hero { background: #2563EB; border-radius: 20px; box-shadow: none; }
+  html body .dd .dd-hero h1 { color: #fff; }
+  html body .dd .dd-date { background: #fff; color: #2563EB; }
+  html body .dd .dd-tags span { background: #fff; color: #1D4ED8; }
+  html body .dd .dd-tags .High { color: #B42318; }
+  html body .dd :is(.dd-card, .dd-back) { border: 1px solid #DCE6F5; border-radius: 12px; box-shadow: none; }
+  html body .dd .dd-actions :is(.go, .done) { border-radius: 12px; box-shadow: none; background: #2563EB; }
+
+  /* contact */
+  html body .ct :is(.ct-card, .ct-form) { background: #fff; border: 1px solid #DCE6F5; border-radius: 16px; box-shadow: none; }
+  html body .ct button[type=submit] { background: #2563EB; color: #fff; border-radius: 12px; box-shadow: none; }
+  html body .ct .ct-head .ic { border: 1px solid #DCE6F5; box-shadow: none; }
 </style>

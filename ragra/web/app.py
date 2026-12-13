@@ -1234,8 +1234,13 @@ def create_app(
     @app.get("/tasks")
     def tasks_page(request: Request):
         with connect_closing(db_path) as conn:
-            personal = repo.manual_tasks(conn, user_id=_acting_user(conn, request))
-        return templates.TemplateResponse(request, "tasks.html", {"tasks": personal})
+            user_id = _acting_user(conn, request)
+            personal = repo.manual_tasks(conn, user_id=user_id)
+            done = sorted(
+                (t for t in repo.manual_tasks(conn, user_id=user_id, include_finished=True) if t["status"] == "COMPLETED"),
+                key=lambda t: t["completed_at"] or "", reverse=True,
+            )[:5]
+        return templates.TemplateResponse(request, "tasks.html", {"tasks": personal, "done": done})
 
     @app.post("/tasks/new")
     def create_task(

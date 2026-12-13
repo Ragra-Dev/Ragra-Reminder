@@ -80,6 +80,13 @@
   {% else %}
   <div class="ui-empty"><div class="e">&#128221;</div><b>No tasks yet</b>Add your first one above. Classroom work shows up under Deadlines.</div>
   {% endif %}
+
+  {% if done %}
+  <div class="ui-sec">Done</div>
+  <div class="ui-list">
+    {% for task in done %}<article class="ui-card"><a class="ui-title done-title" href="/tasks/{{ task.id }}">{{ task.title }}</a></article>{% endfor %}
+  </div>
+  {% endif %}
 </div>
 </body>
 </html>

@@ -127,11 +127,7 @@
   </div>
 </div>
 
-<div class="pf-quick">
-  <a href="#google"><span class="qi" style="background:#E3ECFF;color:#1D4ED8"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span><span>Google<small>Connections and permissions</small></span></a>
-  <a href="#notifications"><span class="qi" style="background:#FFF1D6;color:#B7791F"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span><span>Alerts<small>Where reminders go</small></span></a>
-  <a href="/deliveries"><span class="qi" style="background:#ECE7FF;color:#5B3FD6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg></span><span>Sent notifications<small>History of reminders</small></span></a>
-</div>
+
 
 {# ---- Google connections ---- #}
 {% set _all_ok = google_status.values()|selectattr('state', 'equalto', 'healthy')|list|length == google_status|length %}
@@ -404,7 +400,13 @@
 </div>
 
 {# ---- rarely needed ---- #}
-<a class="pf-contact" href="/contact"><span class="ci">&#9993;</span><span><b>Contact us</b><small>Meet the team and send feedback or a suggestion</small></span><span class="go">&rsaquo;</span></a>
+<div class="pf-card pf-more">
+  <h2>More</h2>
+  <a class="pf-link" href="/deliveries"><span><b>Sent notifications</b><small>History of your reminders</small></span><span aria-hidden="true">&rsaquo;</span></a>
+  <a class="pf-link" href="/missed"><span><b>Missed work</b><small>Items past their deadline</small></span><span aria-hidden="true">&rsaquo;</span></a>
+  <a class="pf-link" href="/contact"><span><b>Contact us</b><small>Meet the team and send feedback</small></span><span aria-hidden="true">&rsaquo;</span></a>
+  <form method="post" action="/logout"><input type="hidden" name="csrf_token" value="{{ csrf_token_for(request) }}"><button type="submit" class="pf-link"><span><b>Sign out</b><small>Leave this device</small></span><span aria-hidden="true">&rsaquo;</span></button></form>
+</div>
 
 <details class="fold tone-violet">
   <summary><span>Academic details</span></summary>

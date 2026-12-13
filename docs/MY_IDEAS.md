@@ -157,3 +157,6 @@ Deployed 2026-12-14: live runs `ec75c56`. Rollback image `ragra-reminder-app:bef
 New Home (next-deadline card, counts, course circles, weekly progress, classes, announcements, quick add, setup steps),
 Undo after Done, one-line add on Tasks, announcement course filter, flat chat and profile styling.
 Not done from the sample: profile layout is restyled only, not regrouped. Ideas left: search, dark mode.
+
+## Complete UI applied (2026-12-14)
+Done list on Tasks, "More" group on Profile (sign out, missed, sent, contact), blue detail header, contact and sign-in restyle. Deployed.
