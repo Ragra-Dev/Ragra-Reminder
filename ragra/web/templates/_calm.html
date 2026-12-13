@@ -1,0 +1,84 @@
+{# The plain blue design, laid over the older styles of each page: colour, shape and rows. #}
+<style>
+  :root { --heading: #0F172A; --text: #0F172A; --muted: #526079; --line: #DCE6F5; }
+  html body { background: #F5F8FF; }
+  html body h1, html body h2 { color: #0F172A; }
+
+  /* surfaces: white, thin border, small corners */
+  html body :is(.task, .item, .field, .reminder-row, .history-row, section, .priority, .fold, .profile-card, .feature, .doc, .clay, table, .ui-card, .ui-empty, .dlp-group, .dlp-empty),
+  html body :is(.task, .item, .field, .fold, .profile-card, section, .reminder-row)[class*="tone-"] {
+    background: #fff; border: 1px solid #DCE6F5; border-radius: 12px; box-shadow: none; }
+  html body .priority { border-left: 3px solid #2563EB; }
+  html body :is(.task, .item, .field)[class*="tone-"]::before { width: 3px; }
+  html body .sec-head[class*="tone-"] h2::before { width: 8px; height: 8px; box-shadow: none; background: #2563EB; }
+  html body .hero { background: #2563EB; border-radius: 12px; box-shadow: none; }
+  html body .orb { display: none; }
+  html body .stat .ico { border: 1px solid #DCE6F5; border-radius: 12px; box-shadow: none; background: #fff; }
+  html body .stat .ico, html body .stat[class*="tone-"] .ico { color: #2563EB; }
+
+  /* list pages: rows in one box */
+  html body .ui .ui-list { gap: 0; background: #fff; border: 1px solid #DCE6F5; border-radius: 12px; overflow: hidden; }
+  html body .ui .ui-list > .ui-card { border: 0; border-bottom: 1px solid #DCE6F5; border-radius: 0; }
+  html body .ui .ui-list > .ui-card:last-child { border-bottom: 0; }
+  html body .ui .ui-head .ic, html body .ui .ui-head .n, html body .ui-back { box-shadow: none; border: 1px solid #DCE6F5; }
+  html body .ui .tick { border-color: #2563EB; }
+
+  /* row parts shared by Home and Deadlines */
+  html body .rw-ic { width: 40px; height: 40px; flex: none; border-radius: 50%; display: grid; place-items: center; background: #EFF6FF; color: #2563EB; }
+  html body .rw-ic svg { width: 20px; height: 20px; }
+  html body .rw-when { flex: none; text-align: right; line-height: 1.35; }
+  html body .rw-when b { display: block; font-size: .88rem; color: #0F172A; }
+  html body .rw-when b:is(.hot, .High) { color: #B42318; }
+  html body .rw-when span { font-size: .8rem; color: #526079; }
+  html body .pg-links { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+  html body .pg-links a { display: inline-flex; align-items: center; min-height: 36px; font-size: .88rem; font-weight: 700; text-decoration: none; color: #2563EB; }
+
+  /* buttons and tabs: flat */
+  html body :is(button, .btn, .btn-primary, .btn-secondary, .btn-sun, .cta) { border-radius: 8px; box-shadow: none; text-shadow: none; }
+  html body .seg { border-radius: 10px; }
+  html body .seg label { border-radius: 8px; }
+  html body .tabset > input:checked ~ .seg label { box-shadow: none; text-shadow: none; }
+  html body :is(input[type=text], input[type=date], input[type=email], input[type=tel], input[type=password], select, textarea) { border-radius: 8px; }
+  html body :is(.dlp-warn, .dlp-ok, .dlp-head .ic) { border-radius: 10px; box-shadow: none; }
+  html body .dlp-warn .wi { animation: none; border-radius: 8px; }
+  html body .dlp-group > h2 { color: #2563EB; }
+  html body .dlp-group > h2 .dot { background: #2563EB; }
+
+  /* phone: blue top bar, plain bottom bar */
+  @media (max-width: 980px) {
+    html body .hm-top { background: #2563EB; -webkit-backdrop-filter: none; backdrop-filter: none; }
+    html body .hm-top :is(.brand-t, .hm-bell) { color: #fff; }
+    html body .hm-top .brand-t img { background: #fff; border-radius: 10px; padding: 3px; }
+    html body .hm-top .hm-av { background: #fff; color: #2563EB; box-shadow: none; }
+  }
+  @media (max-width: 980px) { html body > header.hm-top { max-width: none !important; margin: -20px -14px 4px !important; } }
+  @media (max-width: 360px) { html body > header.hm-top { margin: -14px -10px 4px !important; } }
+  html body .hm-nav { background: #fff; border-radius: 0; border-top: 1px solid #DCE6F5; box-shadow: none; }
+  html body .hm-nav a { color: #526079; font-size: 11.5px; }
+  html body .hm-nav a.on { color: #2563EB; }
+
+  /* desktop: solid blue sidebar, white top bar */
+  @media (min-width: 981px) {
+    html body:has(> .appbar) { padding: 20px 32px 48px 252px; }
+    html body.pg-home > .dk-top { margin: 0 0 20px !important; }
+    html body > .dk-top { margin-bottom: 20px !important; }
+    html body .appbar { top: 0; left: 0; bottom: 0; width: 220px; }
+    html body .appbar-inner { background: #2563EB; border: 0; border-radius: 0; box-shadow: none; padding: 24px 12px; gap: 20px; }
+    html body .appbar-inner::before { display: none; }
+    html body .brand { color: #fff; font-size: 20px; gap: 10px; padding: 0 8px; }
+    html body .brand .logo { width: 40px; height: 40px; border-radius: 10px; box-shadow: 0 0 0 2px #fff; }
+    html body .tabs { gap: 4px; }
+    html body .tabs a, html body .tabs a.on { height: 46px; padding: 0 12px; gap: 12px; border-radius: 8px; font-size: 15px; }
+    html body .tabs a { color: #fff; font-weight: 500; }
+    html body .tabs a svg { width: 22px; height: 22px; }
+    html body .tabs a:hover { background: #1D4ED8; color: #fff; }
+    html body .tabs a.on { background: #fff; color: #2563EB; font-weight: 700; box-shadow: none; }
+    html body .dk-top { background: #fff; border: 1px solid #DCE6F5; border-radius: 12px; box-shadow: none; color: #0F172A; }
+    html body .dk-top::before { display: none; }
+    html body .dk-top :is(.dk-hi .txt > span, .dk-menu .who span, .dk-menu .chev) { color: #526079; }
+    html body .dk-top :is(.dk-hi .tile, .dk-bell, .dk-menu > summary) { background: #EFF6FF; box-shadow: none; color: #2563EB; }
+    html body .dk-top .dk-menu > summary { color: #0F172A; }
+    html body .dk-top .dk-sep { background: #DCE6F5; }
+    html body .dk-top .dk-bell .nb { border-color: #fff; }
+  }
+</style>

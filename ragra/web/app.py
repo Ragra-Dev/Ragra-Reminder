@@ -953,20 +953,19 @@ def create_app(
         )[:6]
         upcoming_total = len(overdue) + len(due_today) + len(due_soon)
 
-        # The single nearest deadline for the home card: the next one coming
-        # up, or (if nothing is coming) the oldest overdue one.
-        nearest = None
-        pick = next(iter(sorted([*due_today, *due_soon], key=lambda t: t["actual_deadline"] or "9999")), None)
-        pick = pick or (overdue[0] if overdue else None)
-        if is_home and pick is not None and pick["actual_deadline"]:
-            nearest = _deadline_card(pick, now)
+        # The next three deadlines for the home page: what is coming up, or
+        # (if nothing is coming) the oldest overdue work.
+        next_up = []
+        if is_home:
+            coming = sorted([*due_today, *due_soon], key=lambda t: t["actual_deadline"] or "9999")
+            next_up = [_deadline_card(t, now) for t in (coming or overdue)[:3] if t["actual_deadline"]]
 
         return templates.TemplateResponse(
             request,
             "home.html" if is_home else "today.html",
             {
                 "chat_rows": chat_rows,
-                "nearest": nearest,
+                "next_up": next_up,
                 "has_open_alert": any(r["role"] == "alert" and r["acked_at"] is None for r in chat_rows),
                 "upcoming": upcoming,
                 "upcoming_total": upcoming_total,

@@ -1,7 +1,7 @@
 # My ideas and where I left off
 
 Read this first when resuming work. Update it at the end of every session.
-Last updated: 2026-12-12
+Last updated: 2026-12-14
 
 ## Hosting decision (2026-12-12)
 Oracle Cloud is NOT possible. Backend goes on **Azure**; a **Vercel** project (`vercel.json`, rewrites to Azure)
@@ -13,12 +13,30 @@ Steps: `docs/DEPLOY-AZURE.md`. (DEPLOY-ORACLE.md kept, not used.)
 mistakes the repo for a FastAPI app). Google sign-in works on the Vercel address. SSH key was lost and replaced
 with `%USERPROFILE%\.ssh\azure_ragra` (keep it safe).
 
+## Live deploy (2026-12-12)
+Azure VM now runs `005b397` (was `9c0838b`). Update: `ssh -i ~/.ssh/azure_ragra azureuser@<azure name>`, then in
+`~/Ragra-Reminder`: `git pull --ff-only && docker compose build app && docker compose up -d app`.
+Rollback: image `ragra-reminder-app:before-20261212-111400`, DB copy in `~/backups/`.
+Phone notifications: VAPID keys added to the server `.env` on 2026-12-12 (previous copy `~/backups/env-20261212-173037`);
+do not regenerate them, that would break existing subscriptions. Not yet tested on a real phone.
+The live site 404 and undeployed items listed below are resolved.
+Gemini: working on the live server since 2026-12-12 with a second key and `RAGRA_GEMINI_MODEL=gemini-3.5-flash-lite`
+in the server `.env` (the first key got 403; the code default `gemini-2.5-flash` gets 404 for new accounts, so
+`ragra/config.py` still needs its default updated).
+Live now runs `b4635c2`: chat AI also sees overdue/missed work and announcements and answers study questions.
+Privacy page now discloses Gemini (`efc7640`, live). Checked 2026-12-13: the key is on the FREE tier (quota errors name `free_tier`). Still open: enable billing or remove the key. The terms
+(https://ai.google.dev/gemini-api/terms) say not to send personal data to unpaid services, require paid services for
+EEA/UK/Swiss users, and require users to be 18+.
+
+## Redesign tried and undone (2026-12-12)
+A flatter redesign was tried; the original mockup-based UI is more comfortable, so it was undone. Keep the current
+design. The rejected version is in `git stash` if ever wanted.
+
 ## Test run (2026-12-12)
 Fixed (uncommitted, 970 tests pass): phone `/deadlines` warning box overflow, chat `overdue` missing MISSED
 tasks, and tests with expiring dates.
 Still open:
-1. Live site returns 404 on `/push/key`, so the Web Push commit (809b90e) is not deployed on Azure yet.
-2. The daily brief (`/brief`) also shows OVERDUE (0) for MISSED tasks; decide whether it should list them.
+1. The daily brief (`/brief`) also shows OVERDUE (0) for MISSED tasks; decide whether it should list them.
 
 ## Where things stand (2026-11-08)
 Everything below is committed and pushed to GitHub (2026-11-08).
@@ -126,3 +144,9 @@ Going with the **in-app chat bot** ("Ragra" in `/chat`) as the main path. WhatsA
 - Android or iPhone?
 - Keep or delete the Telegram code?
 - Should quiz questions be answered by the Gemini assistant or only fixed commands?
+
+## Blue design (2026-12-14)
+Owner approved a sample (claude.ai artifact 1wPnpFStPSMCRwiGbga7xQ) and asked to apply it: solid blue sidebar with five
+items (Home, Chat, Tasks, Deadlines, Profile), outline icons, clean rows, Home = ask box + next three deadlines.
+Announcements and Overview are linked from Home, Missed from Deadlines. Theme lives in `ragra/web/templates/_calm.html`.
+Replaces the earlier "keep the original mockup look" choice.
