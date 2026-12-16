@@ -1,0 +1,33 @@
+{# One back button for every page on phones. The installed app has no browser back button.
+   Larger screens keep the side menu, the chat has its own button, Home and sign-in need none. #}
+<style>
+  #go-back { display: none; }
+  @media (max-width: 980px) {
+    html body.has-back { padding-top: calc(60px + env(safe-area-inset-top)) !important; }
+    #go-back { display: grid; place-items: center; position: fixed; z-index: 55; left: 12px;
+      top: calc(10px + env(safe-area-inset-top)); width: 42px; height: 42px; border-radius: 50%;
+      background: #fff; color: #1D4ED8; border: 1px solid #D6E2F8; box-shadow: 0 2px 8px rgba(15,30,69,.14); }
+    #go-back svg { width: 22px; height: 22px; }
+  }
+</style>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var path = location.pathname;
+  if (path === "/" || path === "/welcome" || path === "/chat") return;
+  var a = document.createElement("a");
+  a.id = "go-back";
+  a.href = "/";
+  a.setAttribute("aria-label", "Back");
+  a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>';
+  a.addEventListener("click", function (event) {
+    // Go to the previous Ragra page; from anywhere else (Google sign-in, a notification) go Home.
+    var from = document.referrer;
+    if (history.length > 1 && from.indexOf(location.origin + "/") === 0 && from.indexOf("/welcome") === -1) {
+      event.preventDefault();
+      history.back();
+    }
+  });
+  document.body.classList.add("has-back");
+  document.body.appendChild(a);
+});
+</script>

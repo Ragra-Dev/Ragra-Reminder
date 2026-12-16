@@ -495,7 +495,7 @@ def create_app(
             {
                 "name": "Ragra Reminder", "short_name": "Ragra",
                 "description": "Never miss what's next. Classroom deadlines, announcements and class alerts.",
-                "start_url": "/chat", "scope": "/", "display": "standalone",
+                "start_url": "/", "scope": "/", "display": "standalone",
                 "background_color": "#F1F5FF", "theme_color": "#2563EB",
                 "icons": [
                     {"src": "/static/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},

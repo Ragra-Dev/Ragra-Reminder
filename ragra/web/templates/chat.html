@@ -86,7 +86,11 @@
      keyboard), with a blue top bar, the messages in the middle and the message box pinned at the bottom. */
   @media (max-width: 980px) {
     html body.pg-chat, html body.pg-chat:has(> .hm-top) { padding: 0 !important; overflow: hidden; background: #E9EEFB; }
-    body.pg-chat > .hm-top, body.pg-chat > .hm-nav, body.pg-chat > .dk-top { display: none !important; }
+    body.pg-chat > .hm-top, body.pg-chat > .dk-top { display: none !important; }
+    /* the bottom bar stays, so there is always a way out; it steps aside while typing */
+    body.pg-chat > .cx { height: calc(var(--vvh, 100dvh) - 84px - env(safe-area-inset-bottom)) !important; }
+    body.pg-chat.typing-now > .cx { height: var(--vvh, 100dvh) !important; }
+    body.pg-chat.typing-now > .hm-nav { display: none !important; }
     body.pg-chat > .cx { position: fixed; inset: 0 auto auto 0; top: 0; left: 0; width: 100%; max-width: none !important; margin: 0 !important;
       height: var(--vvh, 100dvh); min-height: 0; border-radius: 0; box-shadow: none; z-index: 60; background: #E9EEFB; }
 
@@ -213,6 +217,9 @@
   if (window.visualViewport) { visualViewport.addEventListener('resize', fit); visualViewport.addEventListener('scroll', fit); }
   window.addEventListener('orientationchange', function () { setTimeout(fit, 250); });
   input.addEventListener('focus', function () { setTimeout(function () { fit(); bottom(); }, 300); });
+
+  input.addEventListener('focus', function () { document.body.classList.add('typing-now'); });
+  input.addEventListener('blur', function () { setTimeout(function () { if (document.activeElement !== input) document.body.classList.remove('typing-now'); }, 200); });
 
   function bottom() { thread.scrollTop = thread.scrollHeight; }
   bottom(); fit();

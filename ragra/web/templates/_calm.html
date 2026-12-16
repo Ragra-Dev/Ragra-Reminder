@@ -244,6 +244,9 @@
     html body.pg-chat > .cx { max-width: none !important; width: auto; height: 100dvh; margin: 0 !important; border: 0; border-radius: 0; }
   }
 
+  /* phones hide the bottom bar on the chat, so it needs its own way back */
+  @media (max-width: 980px) { html body.pg-chat .cx-head .cx-back { display: grid !important; } }
+
   html body .ct :is(.ct-kinds, .lbl, .ct-stars, .mail), html body .ct .ct-card p { display: none; }
 
   @media (max-width: 980px) {
