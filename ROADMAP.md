@@ -1074,3 +1074,28 @@ control.
 Phase 4 — porting `repo.py` to Postgres and standing up remote execution
 (§8), which should not start until Phase 3's isolation guarantees have been
 reviewed and merged.
+
+---
+
+## 19. UPDATES (2026-12-17)
+
+Added without changing the sections above. Where the status tables or §17
+disagree with this section, this section is newer. Details and open items:
+`docs/PROJECT_STATUS.md`, "Updates (2026-12-17)".
+
+| Phase | Current status |
+|---|---|
+| P0 — Repo hygiene | COMPLETED |
+| P1 — Core academic intelligence | COMPLETED |
+| P2 — Single-user product | COMPLETED* (two-week soak waived) |
+| P3 — Identity + user isolation | COMPLETED* (soak pending) |
+| P4 — Hosted backend | PARTLY DONE: live on Azure with a Vercel link; still SQLite, no Postgres |
+| P5 — Web Push + preferences | BUILT: not yet tested on a real phone |
+| P6 — Pilot | NOT STARTED |
+| P7 — Hardening + public launch | NOT STARTED |
+| P8 — Post-v1 | NOT STARTED (an in-app Gemini chat was built early) |
+
+**Departure from the plan:** §8 put Postgres and hosting in the same phase. The
+app was deployed on SQLite instead, and the Postgres port is still outstanding.
+
+**Next step:** test phone notifications with the app closed.

@@ -1,0 +1,60 @@
+{# Small "Install Ragra" banner. Shown in a phone or desktop browser until the app is
+   installed or the banner is closed. Included once, from _theme.html. #}
+<style>
+  #install-bar { position: fixed; z-index: 1000; left: 12px; right: 12px; top: calc(10px + env(safe-area-inset-top));
+    max-width: 420px; margin: 0 auto; display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 12px;
+    background: #fff; color: #0F1E45; border: 1px solid #D6E2F8; border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(15,30,69,.18); font-size: 14px; line-height: 1.35; }
+  #install-bar img { width: 36px; height: 36px; border-radius: 8px; flex: none; }
+  #install-bar span { flex: 1; min-width: 0; }
+  #install-bar b { display: block; }
+  #install-bar button { flex: none; border: 0; border-radius: 9px; cursor: pointer; font: inherit; font-weight: 600; }
+  #install-go { background: #2563EB; color: #fff; padding: 8px 14px; }
+  #install-close { background: none; color: #4F5F88; padding: 6px 8px; font-size: 20px; line-height: 1; }
+</style>
+<script>
+(function () {
+  var KEY = "ragra-install-closed";
+  var standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  if (standalone) return;
+  try { if (localStorage.getItem(KEY)) return; } catch (e) {}
+
+  function remember() { try { localStorage.setItem(KEY, "1"); } catch (e) {} }
+
+  function show(text, install) {
+    if (!document.body) { document.addEventListener("DOMContentLoaded", function () { show(text, install); }); return; }
+    if (document.getElementById("install-bar")) return;
+    try { if (localStorage.getItem(KEY)) return; } catch (e) {}
+    var bar = document.createElement("div");
+    bar.id = "install-bar";
+    bar.setAttribute("role", "dialog");
+    bar.setAttribute("aria-label", "Install Ragra");
+    bar.innerHTML = '<img src="/static/icons/icon-192.png" alt=""><span><b>Install Ragra</b></span>' +
+      (install ? '<button type="button" id="install-go">Install</button>' : '') +
+      '<button type="button" id="install-close" aria-label="Close">&times;</button>';
+    bar.querySelector("span").appendChild(document.createTextNode(text));
+    document.body.appendChild(bar);
+    bar.querySelector("#install-close").onclick = function () { remember(); bar.remove(); };
+    if (install) bar.querySelector("#install-go").onclick = function () { bar.remove(); install(); };
+  }
+
+  // Chrome, Edge, Samsung Internet: fires only when the app is not installed yet.
+  window.addEventListener("beforeinstallprompt", function (event) {
+    event.preventDefault();
+    show("Get reminders from your home screen.", function () {
+      event.prompt();
+      event.userChoice.then(remember);
+    });
+  });
+  window.addEventListener("appinstalled", function () {
+    remember();
+    var bar = document.getElementById("install-bar");
+    if (bar) bar.remove();
+  });
+
+  // iPhone and iPad have no install prompt, so say where the button is.
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (ios) show("Tap Share, then “Add to Home Screen”.", null);
+})();
+</script>

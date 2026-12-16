@@ -393,3 +393,32 @@ running anything that talks to Classroom or Calendar. No secrets belong in
 the project directory entirely, in a per-user application-data directory
 resolved at runtime from the environment (see `ragra/config.py`), and were
 never part of what's committed here.
+
+## Updates (2026-12-17)
+
+Added without changing the sections above. Where they disagree, this section
+is newer. Live-site facts come from `docs/MY_IDEAS.md` (2026-12-14) and were
+not re-checked on 2026-12-17.
+
+**Verified 2026-12-17:** 973 tests passing; `main` matches GitHub.
+
+**Since the snapshot above**
+- **Hosted and live:** an Azure VM (Docker Compose + Caddy), public link
+  https://ragraa.vercel.app (Vercel rewrites to Azure). The database is still
+  SQLite, not Postgres. Ragra no longer depends on the laptop being on.
+  Steps: `docs/DEPLOY-AZURE.md`.
+- **Web Push:** built (`push_subscriptions`, migration 0037); VAPID keys are on
+  the server. Not yet tested on a real phone. Do not regenerate the keys.
+- **Chat:** in-app `/chat` with a Gemini assistant that sees overdue work and
+  announcements and answers study questions. The privacy page discloses this.
+- **Feedback:** contact form, saved in the database and emailed to the team.
+- **Design:** plain blue design with a five-item sidebar, deployed 2026-12-14.
+
+**Still open**
+1. Test phone notifications with the app closed.
+2. Check the signed-in pages of the new design on the live site.
+3. Test Classroom sync and feedback email on the live site, then switch Railway off.
+4. Gemini is on the free tier: enable billing or remove the key.
+5. `ragra/config.py` still defaults to `gemini-2.5-flash`, which fails for new
+   accounts.
+6. Decide whether the daily brief should list missed tasks.

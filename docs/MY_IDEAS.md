@@ -164,3 +164,6 @@ Done list on Tasks, "More" group on Profile (sign out, missed, sent, contact), b
 ## UI made to match the design exactly (2026-12-14)
 User rule: nothing beyond the artifact design. Removed floating bot, top bars, 3-hour warning, setup card, quick add.
 Other account settings (delete account, permissions, alert forms, clear chat) sit under Profile > All settings.
+
+## Docs refresh (2026-12-17)
+Added "Updates (2026-12-17)" sections to `ROADMAP.md` and `docs/PROJECT_STATUS.md` (973 tests pass). Not committed.
