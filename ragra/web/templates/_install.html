@@ -40,12 +40,18 @@
     if (button) bar.querySelector("#install-go").onclick = function () {
       if (prompt) { bar.remove(); prompt.prompt(); prompt.userChoice.then(remember); prompt = null; return; }
       bar.querySelector("span").lastChild.textContent = HOW;
+      // iPhone: open the share menu. It cannot be made to install by itself.
+      if (ios && navigator.share) { navigator.share({ title: "Ragra", url: location.origin + "/" }).catch(function () {}); return; }
       this.remove();
     };
   }
 
+  // iPhone and iPad have no install prompt, so Install explains the steps.
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   var android = /android/i.test(navigator.userAgent);
-  var HOW = android ? "Open the browser menu ⋮, then “Add to Home screen”."
+  var HOW = ios ? "Choose “Add to Home Screen”. Not listed? Use Safari’s Share button."
+    : android ? "Open the browser menu ⋮, then “Add to Home screen”."
     : "Use the install icon in the address bar, or the browser menu.";
   var TEXT = "Get reminders from your home screen.";
 
@@ -62,10 +68,6 @@
     if (bar) bar.remove();
   });
 
-  // iPhone and iPad have no install prompt, so say where the button is.
-  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
-    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  if (ios) show("Tap Share, then “Add to Home Screen”.", false);
-  else if (android || /chrome|edg/i.test(navigator.userAgent)) show(TEXT, true);
+  if (ios || android || /chrome|edg/i.test(navigator.userAgent)) show(TEXT, true);
 })();
 </script>
