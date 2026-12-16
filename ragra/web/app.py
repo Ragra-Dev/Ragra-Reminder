@@ -474,7 +474,7 @@ def create_app(
         if request.method == "GET" and "text/html" in request.headers.get("accept", ""):
             target = auth.safe_redirect_target(request.url.path)
             suffix = f"?next={target}" if target != "/" else ""
-            return RedirectResponse(f"/login{suffix}", status_code=303)
+            return RedirectResponse(f"/welcome{suffix}", status_code=303)
         return PlainTextResponse("Sign-in required", status_code=401)
 
     # --- Sign-in ----------------------------------------------------------
@@ -527,9 +527,10 @@ def create_app(
     @app.get("/welcome")
     def welcome(request: Request):
         """Public front page. `/` itself still sends a signed-out visitor
-        straight to sign-in; this is the page that explains what Ragra is,
+        here; this is the sign-in page that explains what Ragra is,
         and the one to give Google as the application home page."""
-        return templates.TemplateResponse(request, "welcome.html", {})
+        target = auth.safe_redirect_target(request.query_params.get("next", ""))
+        return templates.TemplateResponse(request, "welcome.html", {"next_path": target if target != "/" else ""})
 
     @app.get("/help")
     def help_page(request: Request):
@@ -921,7 +922,7 @@ def create_app(
         can do to them."""
         with connect_closing(db_path) as conn:
             sessions.revoke_session(conn, token=request.cookies.get(sessions.COOKIE_NAME))
-        response = RedirectResponse("/login", status_code=303)
+        response = RedirectResponse("/welcome", status_code=303)
         response.delete_cookie(sessions.COOKIE_NAME, path="/")
         return response
 
@@ -1764,7 +1765,7 @@ def create_app(
             # the browser stops sending a token that no longer resolves to
             # anything.
 
-        response = RedirectResponse("/login", status_code=303)
+        response = RedirectResponse("/welcome", status_code=303)
         response.delete_cookie(sessions.COOKIE_NAME, path="/")
         return response
 

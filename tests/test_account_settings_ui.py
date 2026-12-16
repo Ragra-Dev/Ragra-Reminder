@@ -75,7 +75,7 @@ def test_the_account_page_requires_sign_in(db_path):
     client = TestClient(create_app(db_path), follow_redirects=False)
     resp = client.get("/account", headers={"accept": "text/html"})
     assert resp.status_code == 303
-    assert resp.headers["location"].startswith("/login")
+    assert resp.headers["location"].startswith("/welcome")
 
 
 def test_the_account_page_shows_the_legacy_owners_existing_enrollment(client):
@@ -375,7 +375,7 @@ def test_a_successful_deletion_redirects_to_sign_in(client, db_path, alice):
     resp = client.post("/account/delete", data={"confirm": "delete"})
 
     assert resp.status_code == 303
-    assert resp.headers["location"] == "/login"
+    assert resp.headers["location"] == "/welcome"
     with connect_closing(db_path) as conn:
         assert repo.get_user(conn, user_id=alice) is None
 

@@ -21,8 +21,10 @@
 
   function remember() { try { localStorage.setItem(KEY, "1"); } catch (e) {} }
 
-  function show(text, install) {
-    if (!document.body) { document.addEventListener("DOMContentLoaded", function () { show(text, install); }); return; }
+  var prompt = null;  // Chrome's install event, once it arrives.
+
+  function show(text, button) {
+    if (!document.body) { document.addEventListener("DOMContentLoaded", function () { show(text, button); }); return; }
     if (document.getElementById("install-bar")) return;
     try { if (localStorage.getItem(KEY)) return; } catch (e) {}
     var bar = document.createElement("div");
@@ -30,21 +32,29 @@
     bar.setAttribute("role", "dialog");
     bar.setAttribute("aria-label", "Install Ragra");
     bar.innerHTML = '<img src="/static/icons/icon-192.png" alt=""><span><b>Install Ragra</b></span>' +
-      (install ? '<button type="button" id="install-go">Install</button>' : '') +
+      (button ? '<button type="button" id="install-go">Install</button>' : '') +
       '<button type="button" id="install-close" aria-label="Close">&times;</button>';
     bar.querySelector("span").appendChild(document.createTextNode(text));
     document.body.appendChild(bar);
     bar.querySelector("#install-close").onclick = function () { remember(); bar.remove(); };
-    if (install) bar.querySelector("#install-go").onclick = function () { bar.remove(); install(); };
+    if (button) bar.querySelector("#install-go").onclick = function () {
+      if (prompt) { bar.remove(); prompt.prompt(); prompt.userChoice.then(remember); prompt = null; return; }
+      bar.querySelector("span").lastChild.textContent = HOW;
+      this.remove();
+    };
   }
 
-  // Chrome, Edge, Samsung Internet: fires only when the app is not installed yet.
+  var android = /android/i.test(navigator.userAgent);
+  var HOW = android ? "Open the browser menu ⋮, then “Add to Home screen”."
+    : "Use the install icon in the address bar, or the browser menu.";
+  var TEXT = "Get reminders from your home screen.";
+
+  // Chrome, Edge, Samsung Internet. Chrome may hold this event back until the
+  // page has been used for a while, so the banner does not wait for it.
   window.addEventListener("beforeinstallprompt", function (event) {
     event.preventDefault();
-    show("Get reminders from your home screen.", function () {
-      event.prompt();
-      event.userChoice.then(remember);
-    });
+    prompt = event;
+    show(TEXT, true);
   });
   window.addEventListener("appinstalled", function () {
     remember();
@@ -55,6 +65,7 @@
   // iPhone and iPad have no install prompt, so say where the button is.
   var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  if (ios) show("Tap Share, then “Add to Home Screen”.", null);
+  if (ios) show("Tap Share, then “Add to Home Screen”.", false);
+  else if (android || /chrome|edg/i.test(navigator.userAgent)) show(TEXT, true);
 })();
 </script>

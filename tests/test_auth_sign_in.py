@@ -122,7 +122,7 @@ def _complete_sign_in(client, provider, *, identity=None, next_path=""):
 def test_pages_are_not_readable_without_signing_in(client, path):
     resp = client.get(path, headers={"accept": "text/html"})
     assert resp.status_code == 303
-    assert resp.headers["location"].startswith("/login")
+    assert resp.headers["location"].startswith("/welcome")
 
 
 @pytest.mark.parametrize(
@@ -144,7 +144,8 @@ def test_state_changing_posts_are_rejected_without_signing_in(client, path):
 
 def test_a_page_request_is_sent_to_sign_in_and_returns_to_where_it_started(client):
     resp = client.get("/missed", headers={"accept": "text/html"})
-    assert resp.headers["location"] == "/login?next=/missed"
+    assert resp.headers["location"] == "/welcome?next=/missed"
+    assert 'href="/login?next=/missed"' in client.get("/welcome?next=/missed").text
 
 
 # ---------------------------------------------------------------------------

@@ -167,3 +167,4 @@ Other account settings (delete account, permissions, alert forms, clear chat) si
 
 ## Docs refresh (2026-12-17)
 Added "Updates (2026-12-17)" sections to `ROADMAP.md` and `docs/PROJECT_STATUS.md` (973 tests pass). Not committed.
+Install banner (`_install.html`) deployed: live runs `b38365b`. Rollback image `ragra-reminder-app:before-20261216-213608`. Next: try install and notifications on a real phone.

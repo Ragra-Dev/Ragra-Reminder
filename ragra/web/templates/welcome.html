@@ -26,7 +26,7 @@
   <h1>Ragra Reminder</h1>
   <p class="lead">Never miss a class deadline.</p>
   <div class="cta-row">
-    <a class="cta" href="/login">Continue with Google</a>
+    <a class="cta" href="/login{% if next_path %}?next={{ next_path|urlencode }}{% endif %}">Continue with Google</a>
     <a class="cta secondary" href="/help">How it works</a>
   </div>
   <p class="ds-only">Ragra only reads your Classroom.</p>
