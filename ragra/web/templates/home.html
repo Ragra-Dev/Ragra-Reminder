@@ -5,36 +5,49 @@
 <title>Ragra - Home</title>
 {% include "_theme.html" %}
 <style>
-  .home { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif; color: #0F172A; }
+  html body.pg-home { background: #F4F7FD; }
+  html body.pg-home > .home { max-width: 1002px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; font-family: "Nunito", "Segoe UI", system-ui, sans-serif; color: #0F1E45; }
   .home h1, .home h2, .home p { margin: 0; }
+  .home :is(h1, h2, button, input) { font-family: inherit; }
   .home a { text-decoration: none; }
   .hm-hello { display: flex; align-items: center; gap: 14px; }
-  .hm-face { width: 52px; height: 52px; flex: none; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: #2563EB; color: #fff; font-size: 1.25rem; font-weight: 800; }
+  .hm-face { width: 48px; height: 48px; flex: none; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: #DCE8FF; color: #214BB4; font-size: 1.25rem; font-weight: 800; }
   .hm-face img { width: 100%; height: 100%; object-fit: cover; }
-  .home h1 { font-size: 1.6rem; }
+  .home h1 { font-size: clamp(1.4rem, 3vw, 1.875rem); line-height: 1.15; letter-spacing: -.035em; font-weight: 760; }
   .home .sub { color: #526079; font-size: .9rem; }
-  .home h2 { font-size: 1rem; font-weight: 800; }
-  .hm-h { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .home h2 { font-size: 1.0625rem; font-weight: 760; }
+  .hm-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
   .hm-h a { font-size: .85rem; font-weight: 700; }
-  .hm-card { background: #fff; border: 1px solid #DCE6F5; border-radius: 16px; }
-  .hm-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 20px; align-items: start; }
-  .hm-col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+  .hm-card { background: #fff; border: 1px solid #E1E9F6; border-radius: 16px; box-shadow: 0 4px 16px #132C7E06; }
+  .hm-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+  .hm-col { display: flex; flex-direction: column; gap: 21px; min-width: 0; }
+  .hm-summary { align-items: stretch; }
+  .hm-summary .hm-col { gap: 12px; }
 
-  .hm-hero { background: #2563EB; color: #fff; border-radius: 20px; padding: 22px; }
-  .hm-hero h2 { font-size: 1.45rem; color: #fff !important; margin-top: 6px; overflow-wrap: anywhere; }
-  .hm-hero small { font-size: .82rem; font-weight: 700; }
-  .hm-hero .left { font-size: 2rem; font-weight: 800; margin-top: 10px; }
+  .hm-hero { position: relative; isolation: isolate; overflow: hidden; background: linear-gradient(112deg, #123180, #1B48BB 62%, #245BDA); color: #fff; border-radius: 22px; padding: clamp(20px, 3vw, 28px); }
+  .hm-hero::after { content: ""; position: absolute; z-index: -1; right: -155px; top: -110px; width: 350px; height: 350px; border: 1px solid #FFFFFF38; border-radius: 50%; opacity: .7; box-shadow: 0 0 0 26px #FFFFFF0D, 0 0 0 54px #FFFFFF12; pointer-events: none; }
+  html body .home .hm-hero h2 { font-size: clamp(1.4rem, 3vw, 1.94rem); line-height: 1.15; letter-spacing: -.035em; color: #fff; margin: 8px 0 4px; overflow-wrap: anywhere; }
+  .hm-hero > div:not(.hm-btns) { color: #E3ECFF; }
+  .hm-hero small { display: inline-flex; align-items: center; gap: 7px; font-size: .72rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: #DCE8FF; }
+  .hm-hero small::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #67E8F9; }
+  .hm-hero .left { font-size: .9rem; font-weight: 800; margin-top: 10px; }
   .hm-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
   .hm-btns form { margin: 0; }
-  .home .hm-btns a, .home .hm-btns button { display: inline-flex; align-items: center; height: 44px; margin: 0; padding: 0 20px; border-radius: 22px; font-size: .9rem; font-weight: 700; border: 1px solid #fff; }
+  .home .hm-btns a, .home .hm-btns button { display: inline-flex; align-items: center; height: 44px; margin: 0; padding: 0 14px; border-radius: 10px; font-size: .9rem; font-weight: 750; border: 1px solid #fff; }
   .home .hm-btns a { background: #fff; color: #2563EB; }
   .home .hm-btns button { background: transparent; color: #fff; }
+  .home .hm-btns a:hover { background: #E3EEFF; }
+  .home .hm-btns button:hover { background: #FFFFFF1F; }
+  .home .hm-hero :focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
   .hm-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .hm-tile { display: flex; align-items: center; gap: 12px; padding: 14px; color: inherit; }
-  .hm-tile i { width: 44px; height: 44px; flex: none; border-radius: 14px; display: grid; place-items: center; background: #EFF6FF; color: #2563EB; }
+  .hm-tile { display: flex; align-items: center; gap: 10px; min-height: 73px; padding: 11px 13px; color: inherit; }
+  .hm-tile:hover { border-color: #9DB6ED; }
+  .hm-tile i { width: 40px; height: 40px; flex: none; border-radius: 11px; display: grid; place-items: center; background: #E8EFFF; color: #234BB1; }
+  .hm-tile.today i { background: #FFF1D4; color: #855100; }
+  .hm-tile.news i { background: #DFF6F7; color: #0E6577; }
   .hm-tile i svg { width: 22px; height: 22px; }
-  .hm-tile b { display: block; font-size: 1.5rem; line-height: 1.1; color: #2563EB; }
+  .hm-tile b { display: block; font-size: 1.5rem; line-height: 1.1; color: #1D4ED8; font-variant-numeric: tabular-nums; }
   .hm-tile span { font-size: .75rem; color: #526079; }
   .hm-tile.bad i { background: #FEF2F2; color: #B42318; } .hm-tile.bad b { color: #B42318; }
   .hm-week { padding: 16px 18px; font-size: .9rem; font-weight: 700; }
@@ -83,7 +96,14 @@
   .hm-setup li small { display: block; color: #526079; }
   .hm-setup .ok { color: #166534; font-weight: 700; }
 
-  @media (max-width: 760px) { .hm-grid { grid-template-columns: minmax(0, 1fr); } .home h1 { font-size: 1.3rem; } }
+  @media (max-width: 760px) { .hm-grid { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 400px) {
+    .hm-face { width: 38px; height: 38px; }
+    .hm-hello { gap: 9px; }
+    .hm-tile { gap: 7px; padding-inline: 9px; }
+    .hm-tile i { width: 33px; height: 33px; }
+    .home .hm-dl .rw-when { flex: 0 1 auto; }
+  }
 </style>
 </head>
 <body class="pg-home">
@@ -99,7 +119,7 @@
     <a class="hm-ring" href="/chat" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></a>
   </div>
 
-  <div class="hm-grid">
+  <div class="hm-grid hm-summary">
     <div class="hm-hero" aria-label="Upcoming deadline">
       <small>Next deadline</small>
       {% if _first %}
@@ -112,12 +132,12 @@
       </div>
       {% else %}<h2>Nothing due</h2><div>You&rsquo;re all caught up.</div>{% endif %}
     </div>
-    <div class="hm-col" style="gap:12px">
+    <div class="hm-col">
       <div class="hm-tiles">
-        <a class="hm-card hm-tile" href="/deadlines"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><div><b>{{ due_today|length }}</b><span>Due today</span></div></a>
+        <a class="hm-card hm-tile today" href="/deadlines"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><div><b>{{ due_today|length }}</b><span>Due today</span></div></a>
         <a class="hm-card hm-tile" href="/deadlines"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></i><div><b>{{ due_today|length + due_soon|length }}</b><span>This week</span></div></a>
         <a class="hm-card hm-tile{{ ' bad' if missed_total }}" href="/missed"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg></i><div><b>{{ missed_total }}</b><span>Overdue</span></div></a>
-        <a class="hm-card hm-tile" href="/announcements"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4a1 1 0 0 0 1 1h3l7 4V5L8 9H5a1 1 0 0 0-1 1z"/><path d="M18 9a4 4 0 0 1 0 6"/></svg></i><div><b>{{ home.announcements }}</b><span>New announcements</span></div></a>
+        <a class="hm-card hm-tile news" href="/announcements"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4a1 1 0 0 0 1 1h3l7 4V5L8 9H5a1 1 0 0 0-1 1z"/><path d="M18 9a4 4 0 0 1 0 6"/></svg></i><div><b>{{ home.announcements }}</b><span>New announcements</span></div></a>
       </div>
       {% set _all = home.done + due_today|length + due_soon|length %}
       {% if _all %}<div class="hm-card hm-week"><div><span>This week</span><span>{{ home.done }} of {{ _all }} done</span></div><progress max="{{ _all }}" value="{{ home.done }}">{{ home.done }} of {{ _all }}</progress></div>{% endif %}
