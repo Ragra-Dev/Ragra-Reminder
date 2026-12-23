@@ -47,7 +47,7 @@
   .hm-top, .hm-nav, .dk-top { display: none; }
   .hm-top { align-items: center; gap: 0; height: 52px; position: sticky; top: 0; z-index: 45; }
   .hm-top .brand-t { flex: 1; display: flex; align-items: center; gap: 11px; font: 800 19px/20px "Plus Jakarta Sans", "Inter", system-ui, sans-serif; letter-spacing: -.01em; color: #070B45; text-decoration: none; }
-  .hm-top .brand-t img { width: 54px; height: auto; display: block; margin-left: 7px; }
+  .hm-top .brand-t .ragra-mark { margin-left: 7px; }
   .hm-bell { position: relative; width: 36px; height: 36px; margin-right: 12px; display: grid; place-items: center; color: #070B45; text-decoration: none; }
   .hm-bell svg { width: 23px; height: 23px; }
   .hm-bell .dot { position: absolute; top: 1px; right: 3px; width: 9px; height: 9px; border-radius: 50%; background: #FF3B30; }
@@ -69,7 +69,7 @@
   @media (max-width: 360px) {
     body:has(> .hm-top) { padding: 14px 10px 104px; }
     .hm-top { margin: -14px -10px 4px; padding: 14px 10px 10px; }
-    .hm-top .brand-t { font-size: 17px; line-height: 17px; } .hm-top .brand-t img { width: 46px; }
+    .hm-top .brand-t { font-size: 17px; line-height: 17px; }
     .hm-nav a { font-size: 12.5px; }
   }
   @media (max-height: 460px) and (orientation: landscape) { .hm-nav { position: static; margin-top: 14px; border-radius: 30px; } body:has(> .hm-top) { padding-bottom: 20px; } }
@@ -144,7 +144,8 @@
 </style>
 {% set _bell_dot = has_open_alert is defined and has_open_alert %}
 <header class="hm-top">
-  <a class="brand-t" href="/"><img src="/static/icons/logo-mark.png" alt="" width="138" height="124"><span>Ragra<br>Reminder</span></a>
+  {% from "_logo.html" import mark %}
+  <a class="brand-t" href="/">{{ mark(36) }}<span>Ragra<br>Reminder</span></a>
   <a class="hm-bell" href="/chat" aria-label="Chat and notifications">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
     <span class="nb" hidden></span>{% if _bell_dot %}<span class="dot"></span>{% endif %}
