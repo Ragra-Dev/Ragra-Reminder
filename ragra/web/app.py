@@ -1372,7 +1372,15 @@ def create_app(
 
         with connect_closing(db_path) as conn:
             rows = repo.chat_messages(conn, user_id=_acting_user(conn, request), after_id=max(after, 0))
-        return JSONResponse({"messages": _chat_json(rows)})
+        return JSONResponse({"messages": _chat_json(rows)}, headers={"Cache-Control": "private, no-store"})
+
+    @app.get("/chat/unread")
+    def chat_unread(request: Request, after: int = 0):
+        from fastapi.responses import JSONResponse
+
+        with connect_closing(db_path) as conn:
+            count = repo.count_chat_alerts(conn, user_id=_acting_user(conn, request), after_id=max(after, 0))
+        return JSONResponse({"alerts": count}, headers={"Cache-Control": "private, no-store"})
 
     @app.post("/chat/send")
     def chat_send(request: Request, text: str = Form("")):

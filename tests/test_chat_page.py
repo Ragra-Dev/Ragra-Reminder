@@ -87,6 +87,23 @@ def test_polling_returns_only_newer_messages(client, db_path):
     assert [m["text"] for m in body["messages"]] == ["New assignment"]
 
 
+def test_unread_count_is_private_and_uses_the_seen_cursor(client, db_path):
+    with connect_closing(db_path) as conn:
+        user_id = owner_id(conn)
+        first = repo.add_chat_message(conn, user_id=user_id, role="alert", text="Seen")
+        repo.add_chat_message(conn, user_id=user_id, role="bot", text="A reply")
+        repo.add_chat_message(conn, user_id=user_id, role="alert", text="Unread")
+        other_id = make_user(conn, google_sub="different-alert-owner")
+        repo.add_chat_message(conn, user_id=other_id, role="alert", text="Private")
+
+    response = client.get(f"/chat/unread?after={first}")
+    assert response.json() == {"alerts": 1}
+    assert response.headers["cache-control"] == "private, no-store"
+    assert client.get("/chat/unread").json() == {"alerts": 2}
+    anon = TestClient(create_app(db_path), follow_redirects=False)
+    assert anon.get("/chat/unread").status_code == 401
+
+
 def test_threads_are_private_to_each_account(client, db_path):
     with connect_closing(db_path) as conn:
         bea = make_user(conn, google_sub="chat-bea", display_name="Bea")

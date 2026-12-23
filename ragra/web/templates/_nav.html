@@ -35,33 +35,33 @@
   .dock a .nb { position: absolute; top: 0; right: 6px; }
   .nb[hidden] { display: none; }
 </style>
+<script src="/static/chat-poll.js"></script>
 <script>
-/* Unread count on the Chat links. Shares "rgSeen" (last seen message id) with the floating chat. */
+/* Chat records the last displayed message ID for the navigation badges. */
 (function () {
-  var onChat = location.pathname.indexOf('/chat') === 0;
-  function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-  function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  if (!window.ragraPoll || location.pathname.replace(/\/$/, '') === '/chat') return;
+  function seen() { try { return Number(localStorage.getItem('rgSeen')) || 0; } catch (e) { return 0; } }
   function show(n) {
     document.querySelectorAll('.nb').forEach(function (b) {
       b.textContent = n > 9 ? '9+' : n; b.hidden = !n;
     });
   }
-  function check() {
-    if (document.hidden) return;
-    if (onChat) {
-      var max = 0;
-      document.querySelectorAll('.msg').forEach(function (n) { max = Math.max(max, +n.dataset.id || 0); });
-      if (max > (+get('rgSeen') || 0)) set('rgSeen', max);
-      show(0); return;
+  var lastCount = 0;
+  var poll = window.ragraPoll({
+    interval: 20000,
+    maxInterval: 60000,
+    immediate: true,
+    url: function () { return '/chat/unread?after=' + Math.max(0, Math.floor(seen())); },
+    onData: function (data) {
+      var changed = data.alerts !== lastCount;
+      lastCount = data.alerts;
+      show(lastCount);
+      return changed;
     }
-    fetch('/chat/messages?after=' + (+get('rgSeen') || 0), { headers: { 'Accept': 'application/json' } })
-      .then(function (r) { return r.ok ? r.json() : { messages: [] }; })
-      .then(function (d) { show(d.messages.filter(function (m) { return m.role === 'alert'; }).length); })
-      .catch(function () {});
-  }
-  check(); setInterval(check, 20000);
-  window.addEventListener('storage', check);
-  window.addEventListener('pagehide', function () { if (onChat) check(); });
+  });
+  window.addEventListener('storage', function (event) {
+    if (event.key === 'rgSeen') poll.refresh();
+  });
 })();
 </script>
 {% include "_shell.html" %}

@@ -1916,6 +1916,13 @@ def chat_messages(
     return rows
 
 
+def count_chat_alerts(conn: sqlite3.Connection, *, user_id: int, after_id: int) -> int:
+    return conn.execute(
+        "SELECT COUNT(*) FROM chat_messages WHERE user_id = ? AND id > ? AND role = 'alert'",
+        (user_id, after_id),
+    ).fetchone()[0]
+
+
 def clear_chat(conn: sqlite3.Connection, *, user_id: int) -> None:
     conn.execute("DELETE FROM chat_messages WHERE user_id = ?", (user_id,))
     conn.commit()

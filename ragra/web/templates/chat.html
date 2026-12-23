@@ -204,6 +204,13 @@
   }
   // day separators for the messages the server rendered
   thread.querySelectorAll('.msg').forEach(function (n) { lastId = Math.max(lastId, +n.dataset.id || 0); addDay(n.dataset.at, n); });
+  function markSeen() {
+    if (document.hidden) return;
+    try {
+      if (lastId > (Number(localStorage.getItem('rgSeen')) || 0)) localStorage.setItem('rgSeen', lastId);
+    } catch (error) { /* The chat still works if browser storage is unavailable. */ }
+  }
+  markSeen();
   // Fit the chat to the part of the screen that is really visible: when the phone keyboard opens, the
   // message box moves up with it instead of hiding behind it.
   var box = document.querySelector('.cx');
@@ -296,6 +303,7 @@
   }
   function send(text) {
     if (!text.trim() || busy) return;
+    if (poll) poll.pause();
     busy = true; input.value = ''; sendBtn.disabled = true;
     var mineRow = mine(text), wait = typing(), started = Date.now();
     var think = 900 + Math.random() * 600;                      // 0.9 - 1.5 s of "typing..." before the answer starts
@@ -310,19 +318,27 @@
           if (m.role === 'user') { mineRow.dataset.id = m.id; lastId = Math.max(lastId, m.id); }   // already on screen
           else add(m, true);
         });
+        markSeen();
       })
       .catch(function () { wait.remove(); mineRow.remove(); form.submit(); })
-      .finally(function () { busy = false; sendBtn.disabled = false; input.focus(); });
+      .finally(function () { busy = false; sendBtn.disabled = false; input.focus(); if (poll) poll.resume(); });
   }
   form.addEventListener('submit', function (e) { e.preventDefault(); send(input.value); });
   document.querySelectorAll('.ackf').forEach(function (f) {
     f.addEventListener('submit', function (e) { e.preventDefault(); ack(+f.getAttribute('action').split('/')[2], f.querySelector('button')); });
   });
   document.querySelectorAll('[data-q]').forEach(function (b) { b.addEventListener('click', function () { send(b.dataset.q); }); });
-  setInterval(function () {
-    if (document.hidden || busy) return;
-    api('/chat/messages?after=' + lastId, { method: 'GET' }).then(function (d) { d.messages.forEach(function (m) { add(m); }); }).catch(function () {});
-  }, 15000);
+  var poll = window.ragraPoll && window.ragraPoll({
+    interval: 15000,
+    maxInterval: 60000,
+    url: function () { return '/chat/messages?after=' + lastId; },
+    onData: function (data) {
+      var previousId = lastId;
+      data.messages.forEach(function (message) { add(message); });
+      markSeen();
+      return lastId !== previousId;
+    }
+  });
 })();
 </script>
 </body>
