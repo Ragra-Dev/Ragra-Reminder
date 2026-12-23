@@ -320,9 +320,9 @@ def create_app(
     consent round trip.
     """
     app = FastAPI(title="Ragra")
-    from fastapi.staticfiles import StaticFiles
+    from ragra.web.static_assets import PublicStaticFiles
 
-    app.mount("/static", StaticFiles(directory=str(_STATIC_DIR)), name="static")  # logo and app icons; public
+    app.mount("/static", PublicStaticFiles(directory=str(_STATIC_DIR)), name="static")
     templates = Jinja2Templates(directory=str(_TEMPLATES_DIR))
     settings = auth_settings if auth_settings is not None else auth.load_auth_settings()
 
@@ -391,6 +391,10 @@ def create_app(
         state parameter is what protects it (see ragra/web/auth.py).
         """
         if request.method not in csrf.UNSAFE_METHODS:
+            # These public files never render forms. Keep their responses
+            # independent of visitors' CSRF cookies so caches can share them.
+            if request.url.path.startswith("/static/") or request.url.path == "/sw.js":
+                return await call_next(request)
             fallback = None
             if (
                 request.method == "GET"
