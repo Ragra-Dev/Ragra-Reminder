@@ -1,18 +1,33 @@
-# Self-hosted deployment (e.g. a free Google Cloud e2-micro VM). See
-# docs/DEPLOY-GCP.md. One app container plus Caddy, which obtains and renews
-# the HTTPS certificate automatically. Run exactly one instance of `app`.
+# Ragra services share the same SQLite volume on one VM.
+# Only the worker runs reminder dispatch and imports.
+x-ragra-runtime: &ragra-runtime
+  image: ragra-reminder-app:latest
+  restart: unless-stopped
+  env_file: .env
+  environment:
+    PORT: "8080"
+    RAGRA_HOME: /data
+  volumes:
+    - ragra-data:/data
+
 services:
   app:
+    <<: *ragra-runtime
     build: .
-    restart: unless-stopped
-    env_file: .env
-    environment:
-      PORT: "8080"
-      RAGRA_HOME: /data
-    volumes:
-      - ragra-data:/data
+    command: ["python", "-m", "ragra.cli", "serve-web"]
     expose:
       - "8080"
+
+  app-secondary:
+    <<: *ragra-runtime
+    command: ["python", "-m", "ragra.cli", "serve-web"]
+    expose:
+      - "8080"
+
+  worker:
+    <<: *ragra-runtime
+    command: ["python", "-m", "ragra.cli", "run-worker"]
+    stop_grace_period: 2m
 
   caddy:
     image: caddy:2
@@ -27,6 +42,7 @@ services:
       - caddy-data:/data
     depends_on:
       - app
+      - app-secondary
 
 volumes:
   ragra-data:

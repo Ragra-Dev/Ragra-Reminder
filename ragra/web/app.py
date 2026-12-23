@@ -393,7 +393,7 @@ def create_app(
         if request.method not in csrf.UNSAFE_METHODS:
             # These public files never render forms. Keep their responses
             # independent of visitors' CSRF cookies so caches can share them.
-            if request.url.path.startswith("/static/") or request.url.path == "/sw.js":
+            if request.url.path.startswith("/static/") or request.url.path in ("/sw.js", "/healthz"):
                 return await call_next(request)
             fallback = None
             if (
@@ -480,6 +480,10 @@ def create_app(
             suffix = f"?next={target}" if target != "/" else ""
             return RedirectResponse(f"/welcome{suffix}", status_code=303)
         return PlainTextResponse("Sign-in required", status_code=401)
+
+    @app.get("/healthz", include_in_schema=False)
+    def health_check():
+        return PlainTextResponse("OK", headers={"Cache-Control": "no-store"})
 
     # --- Sign-in ----------------------------------------------------------
     #

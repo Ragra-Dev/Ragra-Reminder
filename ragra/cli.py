@@ -19,7 +19,10 @@ step and of Hermes - it never requires the Hermes gateway to be running.
 from __future__ import annotations
 
 import argparse
+import os
+import signal
 import sys
+import threading
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -656,46 +659,74 @@ def cmd_serve(args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_serve_hosted(args: argparse.Namespace) -> int:
-    """Hosted entrypoint: the dashboard plus the reminder loop in one process.
-
-    A host like Railway runs one long-lived container and has no Windows Task
-    Scheduler, so this runs `tick` on a background thread every
-    RAGRA_TICK_INTERVAL_SECONDS (default 120, minimum 30) next to the web
-    server. It binds 0.0.0.0 and honours the platform's PORT variable. One
-    process only: the SQLite file lives on a single persistent volume.
-    """
-    import os
-    import threading
-
+def _serve_hosted_web(config: Config) -> int:
     import uvicorn
 
-    config = load_config()
     from ragra.web.app import create_app
 
-    interval = max(30, int(os.environ.get("RAGRA_TICK_INTERVAL_SECONDS") or 120))
-    stop = threading.Event()
+    app = create_app(config.db_path)
+    port = int(os.environ.get("PORT") or config.web_port)
+    uvicorn.run(app, host="0.0.0.0", port=port, proxy_headers=True, forwarded_allow_ips="*")
+    return 0
 
-    def _loop() -> None:
-        while not stop.is_set():
-            try:
-                cmd_tick(args)
-            except Exception as exc:  # noqa: BLE001 - the loop must outlive any one tick
-                print(f"tick loop error: {exc}", file=sys.stderr)
-            stop.wait(interval)
 
-    threading.Thread(target=_loop, name="ragra-tick", daemon=True).start()
+def _tick_interval_seconds() -> int:
+    return max(30, int(os.environ.get("RAGRA_TICK_INTERVAL_SECONDS") or 120))
+
+
+def _run_tick_loop(args: argparse.Namespace, stop: threading.Event, interval: int) -> None:
+    while not stop.is_set():
+        try:
+            cmd_tick(args)
+        except Exception as exc:  # noqa: BLE001 - one failed tick must not stop the loop
+            print(f"tick loop error: {exc}", file=sys.stderr)
+        stop.wait(interval)
+
+
+def cmd_serve_web(args: argparse.Namespace) -> int:
+    """Run the hosted HTTP service without starting a reminder worker."""
+    return _serve_hosted_web(load_config())
+
+
+def _register_hosted_telegram(config: Config) -> None:
     if config.telegram_bot_token:
         from ragra.web.telegram import register_webhook
 
         print(register_webhook(config))
-    app = create_app(config.db_path)
-    port = int(os.environ.get("PORT") or config.web_port)
+
+
+def cmd_run_worker(args: argparse.Namespace) -> int:
+    """Run sync and reminders in one dedicated process."""
+    interval = _tick_interval_seconds()
+    stop = threading.Event()
+
+    def request_stop(_signum, _frame) -> None:
+        stop.set()
+
+    previous_term = signal.signal(signal.SIGTERM, request_stop)
+    previous_int = signal.signal(signal.SIGINT, request_stop)
     try:
-        uvicorn.run(app, host="0.0.0.0", port=port, proxy_headers=True, forwarded_allow_ips="*")
+        _register_hosted_telegram(load_config())
+        _run_tick_loop(args, stop, interval)
+    finally:
+        signal.signal(signal.SIGINT, previous_int)
+        signal.signal(signal.SIGTERM, previous_term)
+    return 0
+
+
+def cmd_serve_hosted(args: argparse.Namespace) -> int:
+    """Run web and reminders together for the single-container deployment."""
+    config = load_config()
+    interval = _tick_interval_seconds()
+    stop = threading.Event()
+    threading.Thread(
+        target=_run_tick_loop, args=(args, stop, interval), name="ragra-tick", daemon=True
+    ).start()
+    try:
+        _register_hosted_telegram(config)
+        return _serve_hosted_web(config)
     finally:
         stop.set()
-    return 0
 
 
 # ---------------------------------------------------------------------------
@@ -963,6 +994,12 @@ def build_parser() -> argparse.ArgumentParser:
     )
     reminders_parser.set_defaults(func=cmd_reminders)
     sub.add_parser("serve", help="Run the Ragra dashboard").set_defaults(func=cmd_serve)
+    sub.add_parser(
+        "serve-web", help="Run the hosted web service on $PORT without background jobs"
+    ).set_defaults(func=cmd_serve_web)
+    sub.add_parser(
+        "run-worker", help="Run a dedicated sync and reminder worker"
+    ).set_defaults(func=cmd_run_worker)
     sub.add_parser(
         "serve-hosted",
         help="Hosted mode: dashboard on $PORT plus the reminder tick loop in one process",

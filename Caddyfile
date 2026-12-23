@@ -1,3 +1,12 @@
 {$RAGRA_DOMAIN} {
-	reverse_proxy app:8080
+	reverse_proxy app:8080 app-secondary:8080 {
+		lb_policy least_conn
+		health_uri /healthz
+		health_interval 15s
+		health_timeout 2s
+		lb_try_duration 3s
+		lb_retry_match {
+			method GET HEAD
+		}
+	}
 }
