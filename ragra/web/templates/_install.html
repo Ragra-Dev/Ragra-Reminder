@@ -31,7 +31,7 @@
     bar.id = "install-bar";
     bar.setAttribute("role", "dialog");
     bar.setAttribute("aria-label", "Install Ragra");
-    bar.innerHTML = '<img src="/static/icons/icon-192.png" alt=""><span><b>Install Ragra</b></span>' +
+    bar.innerHTML = '<img src="/static/icons/icon-192.png?v=5" alt=""><span><b>Install Ragra</b></span>' +
       (button ? '<button type="button" id="install-go">Install</button>' : '') +
       '<button type="button" id="install-close" aria-label="Close">&times;</button>';
     bar.querySelector("span").appendChild(document.createTextNode(text));
