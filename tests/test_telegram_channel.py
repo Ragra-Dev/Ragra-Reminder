@@ -317,14 +317,13 @@ def test_telegram_can_be_switched_off_and_disconnected(account, db_path):
         assert load_preferences(conn, user_id=uid).telegram_chat_id is None
 
 
-def test_a_connected_account_shows_as_connected(account, db_path):
+def test_profile_preserves_linked_telegram_without_offering_controls(account, db_path):
     client, uid = account
     with connect_closing(db_path) as conn:
         repo.connect_telegram_chat(conn, user_id=uid, chat_id="42")
     page = client.get("/account").text
-    # Telegram is shown as "Under development" and disabled in the profile page for now.
-    assert "Telegram" in page and "Under development" in page
-    assert 'id="telegram_enabled_ui" disabled' in page
+    assert 'type="hidden" name="telegram_enabled" value="1"' in page
+    assert 'id="telegram_enabled_ui"' not in page
 
 
 def test_alerts_go_to_telegram_once_linked(db_path, monkeypatch):

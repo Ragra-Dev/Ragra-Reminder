@@ -128,17 +128,8 @@
     html body .cx-thread { background: #F5F8FF; }
   }
 
-  /* profile: grouped settings */
-  html body :is(.pf-card, .pf-contact) { background: #fff; border: 1px solid #DCE6F5; border-radius: 16px; box-shadow: none; }
-  html body .pf-card h2 { font-size: 1rem; }
-
-  /* finished tasks, profile links */
+  /* finished tasks */
   html body .done-title { text-decoration: line-through; color: #526079; }
-  html body .pf-more form { margin: 0; }
-  html body .pf-more .pf-link { display: flex; align-items: center; justify-content: space-between; width: 100%; box-sizing: border-box; margin: 0; padding: 12px 0; min-height: 56px; border: 0; border-top: 1px solid #DCE6F5; border-radius: 0; background: none; color: #0F172A; font: inherit; text-align: left; text-decoration: none; white-space: normal; }
-  html body .pf-more .pf-link b { display: block; font-size: .95rem; }
-  html body .pf-more .pf-link small { display: block; color: #526079; font-weight: 400; }
-  html body .pf-more .pf-link > span:last-child { color: #2563EB; font-size: 1.3rem; }
 
   /* deadline detail: blue header card */
   html body .dd .dd-hero { background: #2563EB; border-radius: 20px; box-shadow: none; }
@@ -183,35 +174,6 @@
   html body .ui .tick svg { display: none; }
   html body .task-edit { max-width: 860px; margin-top: 16px; }
 
-  /* profile */
-  html body .pf .pf-me .chip { display: none; }
-  html body .pr-h { margin: 20px 0 8px; font-size: 13px; font-weight: 700; color: #2563EB; }
-  html body .pr-box { background: #fff; border: 1px solid #DCE6F5; border-radius: 16px; overflow: hidden; }
-  html body .pr-box form { margin: 0; }
-  html body .pr-row { display: flex; align-items: center; gap: 14px; width: 100%; box-sizing: border-box; margin: 0; padding: 12px 16px; border: 0; border-bottom: 1px solid #DCE6F5; border-radius: 0; background: #fff; color: #0F172A; font: inherit; text-align: left; text-decoration: none; white-space: normal; }
-  html body .pr-box > :last-child, html body .pr-box form:last-child .pr-row { border-bottom: 0; }
-  html body .pr-ic { width: 40px; height: 40px; flex: none; border-radius: 12px; display: grid; place-items: center; background: #EFF6FF; color: #2563EB; }
-  html body .pr-ic svg { width: 20px; height: 20px; }
-  html body .pr-tx { flex: 1; min-width: 0; }
-  html body .pr-tx b { display: block; font-size: 15px; } html body .pr-tx small { display: block; font-size: 13px; color: #526079; }
-  html body .pr-ok { font-size: 13px; font-weight: 700; color: #166534; }
-  html body .pr-btn { padding: 10px 14px; border-radius: 22px; background: #2563EB; color: #fff; font-size: 13px; font-weight: 700; white-space: nowrap; }
-  html body .pr-go { font-size: 20px; color: #2563EB; }
-  html body .pr-all { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; font-size: 13px; font-weight: 700; color: #526079; text-decoration: none; }
-  html body .pr-clear { display: inline-flex; align-items: center; gap: 8px; }
-  html body .pr-clear svg { width: 18px; height: 18px; }
-  .mobile-account-actions, html body .mobile-profile-install { display: none; }
-  @media (max-width: 980px) {
-    .mobile-account-actions { display: block; }
-    .mobile-account-actions summary { padding: 12px 16px; min-height: 44px; cursor: pointer; font-weight: 700; }
-    html body .mobile-account-actions a, html body .mobile-account-actions button { display: flex; align-items: center; gap: 12px; width: 100%;
-      min-height: 44px; padding: 10px 16px; margin: 0; border: 0; border-top: 1px solid #DCE6F5; border-radius: 0; background: #fff;
-      color: #0F172A; font: inherit; text-decoration: none; text-align: left; box-shadow: none; }
-    .mobile-account-actions svg { width: 20px; height: 20px; flex: none; color: #2563EB; }
-    html body .mobile-profile-install { display: inline-flex; align-items: center; align-self: flex-start; min-height: 44px;
-      margin: 0; border: 1px solid #DCE6F5; background: #fff; color: #2563EB; }
-  }
-
   /* detail: facts listed in one box */
   html body .dd .dd-facts { display: block; background: #fff; border: 1px solid #DCE6F5; border-radius: 16px; }
   html body .dd .dd-facts .dd-card { display: flex; justify-content: space-between; gap: 12px; border: 0; border-bottom: 1px solid #DCE6F5; border-radius: 0; background: none; padding: 14px 16px; }
@@ -243,11 +205,6 @@
   html body .dlp .dlp-group > .dl:last-child { border-radius: 0 0 12px 12px; }
   html body .dlp .dlp-group > h2 + .dl:last-child { border-radius: 12px; }
 
-  html body .pf > .ui-head { display: none; }
-  html body .pf .pf-me :is(.name, .email) { display: block; color: #0F172A; }
-  html body .pf .pf-me .email { color: #526079; font-size: 13px; }
-  html body .pf .pf-me .name { font-size: 22px; font-weight: 800; }
-  html body .pf .pf-me .avatar { background: #2563EB; }
 
   html body .cx-ic { width: 44px; height: 44px; flex: none; border-radius: 50%; display: grid; place-items: center; background: #2563EB; color: #fff; }
   html body .cx-ic svg { width: 22px; height: 22px; }
@@ -262,7 +219,6 @@
 
   @media (max-width: 980px) {
     html body > :is(.ui, .dlp, .pf, .ct) { margin-top: 0 !important; padding-top: 0 !important; }
-    html body .pf > .ui-head { display: block; }
   }
   @media (max-width: 760px) {
     html body .home :is(.hm-grid, .hm-col) { display: contents; }

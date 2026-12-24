@@ -361,8 +361,8 @@ def test_deadlines_hint_is_hidden_when_deadlines_are_listed(client):
 def test_no_sync_notice_when_classroom_synced_fine(client):
     _set_classroom_sync(client, "OK")
     assert "See Permissions" not in client.get("/deadlines").text
-    # the Profile page always explains the red cross for any permission that is not allowed yet
-    assert "Tap the red" in client.get("/account").text
+    # The permissions panel remains available even when there is no sync warning.
+    assert '<details class="pf-disclosure" id="permissions">' in client.get("/account").text
 
 
 class _FakeClassroom:
@@ -524,17 +524,15 @@ def test_profile_shows_green_connected_when_both_google_services_are_healthy(cli
         credential_health.record_success(conn, user_id=uid, service=service)
     conn.close()
     html = client.get("/account").text
-    assert 'class="pill ok"' in html and "Connected</span>" in html
-    assert 'class="pill bad"' not in html
-    assert html.count('class="dot ok"') == 2
-    assert 'class="redbtn"' not in html          # no red reconnect button when everything is connected
+    assert html.count('class="cstat ok">Connected</span>') == 2
+    assert 'class="cstat bad"' not in html
+    assert 'aria-label="Reconnect Classroom"' in html and 'aria-label="Reconnect Calendar"' in html
 
 
-def test_profile_shows_red_connect_again_when_a_service_needs_connecting(client):
-    html = client.get("/account").text          # nothing connected yet
-    assert 'class="pill bad"' in html
-    assert html.count('class="dot bad"') == 2
-    assert "Connect Classroom again" in html and "Connect Calendar again" in html
+def test_profile_offers_connect_when_a_service_is_new(client):
+    html = client.get("/account").text
+    assert html.count('class="cstat bad">Not connected</span>') == 2
+    assert 'aria-label="Connect Classroom"' in html and 'aria-label="Connect Calendar"' in html
 
 
 def test_calendar_can_be_connected_again(client):
