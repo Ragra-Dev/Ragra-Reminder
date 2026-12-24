@@ -101,7 +101,11 @@ def is_relevant(
 **Property Test Invariant (non-negotiable):**
 > No input ever yields `notify=False` except `OTHER_SECTION`.
 
-This invariant is enforced by test: if a future edge case breaks it, the test fails before shipping.
+This invariant applies to the legacy advisory matcher. The optional Profile Classroom
+filter uses a separate classifier. A clearly different audience is stored as
+`other_audience` and omitted from Ragra's current lists and reminder delivery.
+Untagged or ambiguous posts remain visible. Filter settings apply per student,
+and saving them reclassifies their already imported posts.
 
 ---
 

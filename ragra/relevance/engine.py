@@ -17,6 +17,7 @@ from ragra.timetable.normalize import normalize_course_text, normalize_section
 class RelevanceDecision(Enum):
     RELEVANT = "relevant"
     OTHER_SECTION = "other_section"
+    OTHER_AUDIENCE = "other_audience"
     UNKNOWN = "unknown"
 
 

@@ -60,7 +60,7 @@ def sync_task_event(
            WHERE tasks.id = ? AND tasks.user_id = ?""",
         (task_id, user_id),
     ).fetchone()
-    if task is None:
+    if task is None or task["relevance"] == "other_audience":
         return "skipped"
 
     existing = repo.get_calendar_event(conn, user_id=user_id, task_id=task_id, kind=kind)

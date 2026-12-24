@@ -14,6 +14,7 @@ from dataclasses import dataclass, field
 from typing import Any, Protocol
 
 from ragra.db import repo
+from ragra.relevance.audience import classify, load_filter, store_decision
 from ragra.relevance.engine import RelevanceDecision, is_relevant
 from ragra.relevance.profile import UserAcademicProfile, load_profile
 from ragra.reminders.engine import compute_reminder_plan
@@ -77,36 +78,31 @@ def _evaluate_relevance(
     Deliberately best-effort and fail-open in three separate ways: no
     context means nothing is written (every task keeps the RELEVANT default
     from migration 0002); a raised exception is recorded as a warning and
-    swallowed rather than failing the sync; and the decision itself never
-    affects whether the task is stored or listed. Relevance can only ever
-    influence proactive notification - never visibility.
+    swallowed rather than failing the sync; and every item stays stored
+    even when an explicit filter excludes it from lists and alerts.
     """
     if context is None:
         return
     try:
-        decision = is_relevant(
-            item.get("title") or item.get("text", "") or "",
-            item.get("description") or item.get("text") or "",
-            context.course_name,
-            context.profile,
-        )
+        with conn:
+            # Serialize this read and update with a concurrent Profile save.
+            if isinstance(conn, sqlite3.Connection):
+                conn.execute("BEGIN IMMEDIATE")
+            configured = load_filter(conn, user_id=user_id)
+            title = item.get("title") or ""
+            description = item.get("description") or item.get("text") or ""
+            if configured.enabled:
+                decision = classify(title, description, context.course_name, context.profile, configured)
+            else:
+                decision = is_relevant(title or description, description, context.course_name, context.profile)
+            store_decision(conn, user_id=user_id, task_id=task_id, course_name=context.course_name, decision=decision)
     except Exception as exc:  # noqa: BLE001 - relevance must never break sync
         summary.warnings.append(f"relevance evaluation failed for task {task_id}: {exc}")
         return
 
-    reason = None
-    if decision is not RelevanceDecision.RELEVANT:
-        # A richer trace would need the engine to return its evidence;
-        # docs/INTERFACES.md #3 freezes the return type as the enum, so the
-        # reason records what was decided and against which course.
-        reason = f"{decision.value} for course {context.course_name!r}"
-
     summary.relevance_evaluated += 1
-    if decision is RelevanceDecision.OTHER_SECTION:
+    if decision in (RelevanceDecision.OTHER_SECTION, RelevanceDecision.OTHER_AUDIENCE):
         summary.relevance_other_section += 1
-    repo.set_task_relevance(
-        conn, user_id=user_id, task_id=task_id, relevance=decision.value, reason=reason
-    )
 
 
 def _classroom_due_to_iso(due_date: dict | None, due_time: dict | None) -> str | None:

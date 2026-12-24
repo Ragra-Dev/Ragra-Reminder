@@ -47,6 +47,7 @@ from ragra.notifications.preferences import (
     welcome_notification,
     welcome_providers,
 )
+from ragra.relevance.audience import ClassroomFilter, load_filter, save_filter
 from ragra.relevance.profile import load_raw_profile, save_profile
 from ragra.timetable.enrollment import EnrolledCourse
 from ragra.timetable.schedule import occurrences_for_local_day, weekly_class_from_row
@@ -225,6 +226,7 @@ def _home_summary(conn, user_id: int, now: datetime) -> dict:
         """SELECT courses.name, courses.course_code,
                   SUM(CASE WHEN tasks.kind = 'ACTIONABLE' AND tasks.actual_deadline >= ?
                             AND tasks.status NOT IN ('COMPLETED', 'CANCELLED', 'ARCHIVED')
+                            AND tasks.relevance != 'other_audience'
                            THEN 1 ELSE 0 END) AS due
            FROM courses LEFT JOIN tasks ON tasks.course_id = courses.id AND tasks.user_id = courses.user_id
            WHERE courses.user_id = ? AND courses.state = 'ACTIVE' AND courses.name != 'Personal'
@@ -232,7 +234,8 @@ def _home_summary(conn, user_id: int, now: datetime) -> dict:
         (now_iso, user_id),
     ).fetchall()
     done = conn.execute(
-        "SELECT COUNT(*) FROM tasks WHERE user_id = ? AND status = 'COMPLETED' AND completed_at >= ?",
+        """SELECT COUNT(*) FROM tasks WHERE user_id = ? AND status = 'COMPLETED'
+           AND completed_at >= ? AND relevance != 'other_audience'""",
         (user_id, utc_iso(now - timedelta(days=7))),
     ).fetchone()[0]
     health = {row["service"]: row["state"] for row in repo.list_credential_health(conn, user_id=user_id)}
@@ -975,6 +978,7 @@ def create_app(
                    FROM tasks JOIN courses ON courses.id = tasks.course_id
                    WHERE tasks.user_id = ? AND kind = 'ACTIONABLE' AND actual_deadline IS NULL
                    AND personal_deadline IS NULL AND status NOT IN ('COMPLETED', 'CANCELLED')
+                   AND tasks.relevance != 'other_audience'
                    ORDER BY created_at DESC""",
                 (user_id,),
             ).fetchall()
@@ -1599,6 +1603,7 @@ def create_app(
             user_id = _acting_user(conn, request)
             user_row = repo.get_user(conn, user_id=user_id)
             profile = load_raw_profile(conn, user_id=user_id)
+            classroom_filter = load_filter(conn, user_id=user_id)
             preferences = load_preferences(conn, user_id=user_id)
             health_rows = {
                 row["service"]: row for row in repo.list_credential_health(conn, user_id=user_id)
@@ -1626,6 +1631,8 @@ def create_app(
                 "account_email": user_row["email"] if user_row else None,
                 "account_picture": user_row["picture_url"] if user_row else None,
                 "profile": profile,
+                "classroom_filter": classroom_filter,
+                "classroom_filter_saved": request.query_params.get("classroom_filter") == "saved",
                 "enrollment_text": _enrollment_to_text(profile.enrollment),
                 "preferences": preferences,
                 "google_status": google_status,
@@ -1636,6 +1643,16 @@ def create_app(
                 "whatsapp_bot_number": _wa_config.whatsapp_display_number,
             },
         )
+
+    @app.post("/account/classroom-filter")
+    def update_classroom_filter(request: Request, section: str = Form(""), batch: str = Form("")):
+        try:
+            configured = ClassroomFilter.from_inputs(section, batch)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        with connect_closing(db_path) as conn:
+            save_filter(conn, user_id=_acting_user(conn, request), configured=configured)
+        return RedirectResponse("/account?classroom_filter=saved#classroom-filter", status_code=303)
 
     @app.post("/account/profile")
     def update_account_profile(

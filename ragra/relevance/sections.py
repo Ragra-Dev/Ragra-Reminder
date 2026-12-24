@@ -69,10 +69,11 @@ def extract_sections(text: str) -> SectionExtraction:
     if _SECTION_RANGE.search(text):
         return SectionExtraction(sections=(), is_range=True)
 
-    match = _SECTION_MENTION.search(text)
-    if not match:
-        return SectionExtraction(sections=(), is_range=False)
-
-    letters = [letter for letter in _LETTER_SPLIT.split(match.group("letters")) if letter]
+    letters = [
+        letter
+        for match in _SECTION_MENTION.finditer(text)
+        for letter in _LETTER_SPLIT.split(match.group("letters"))
+        if letter
+    ]
     normalized = tuple(dict.fromkeys(normalize_section(letter) for letter in letters))
     return SectionExtraction(sections=normalized, is_range=False)

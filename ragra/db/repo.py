@@ -667,6 +667,7 @@ def open_announcements(
              WHERE tasks.user_id = ?
                AND tasks.source_type = 'announcement'
                AND tasks.status NOT IN ('ARCHIVED', 'CANCELLED')
+               AND tasks.relevance != 'other_audience'
              ORDER BY COALESCE(tasks.source_published_at, tasks.created_at) DESC"""
     if limit is not None:
         return conn.execute(sql + " LIMIT ?", (user_id, limit)).fetchall()
@@ -757,6 +758,7 @@ def set_task_relevance(
     relevance: str,
     reason: str | None,
     computed_at: str | None = None,
+    commit: bool = True,
 ) -> bool:
     """Persist the section-relevance decision for a task. Returns True if the
     stored decision actually changed.
@@ -766,9 +768,8 @@ def set_task_relevance(
     is derived from title/description/profile, all of which are stable
     between polls.
 
-    This never changes task visibility: relevance is advisory metadata that
-    the notification path consults. A task is always stored, always listed,
-    and always visible regardless of the value written here.
+    A decision never removes a task. An explicit audience filter can hide it
+    from queues and lists while leaving its stored record available.
     """
     row = conn.execute(
         "SELECT relevance, relevance_reason FROM tasks WHERE id = ? AND user_id = ?",
@@ -788,7 +789,8 @@ def set_task_relevance(
         conn, user_id=user_id, task_id=task_id, field_name="relevance",
         old_value=row["relevance"], new_value=relevance,
     )
-    conn.commit()
+    if commit:
+        conn.commit()
     return True
 
 
@@ -972,6 +974,7 @@ def tasks_due_between(
            WHERE tasks.user_id = ?
            AND actual_deadline IS NOT NULL AND actual_deadline BETWEEN ? AND ?
            AND status NOT IN ('COMPLETED', 'CANCELLED')
+           AND tasks.relevance != 'other_audience'
            ORDER BY actual_deadline ASC""",
         (user_id, start_iso, end_iso),
     ).fetchall()
@@ -987,6 +990,7 @@ def tasks_missing_personal_target(conn: sqlite3.Connection, *, user_id: int) -> 
            FROM tasks JOIN courses ON courses.id = tasks.course_id
            WHERE tasks.user_id = ? AND kind = 'ACTIONABLE' AND actual_deadline IS NOT NULL
            AND personal_deadline IS NULL AND status NOT IN ('COMPLETED', 'CANCELLED', 'MISSED')
+           AND tasks.relevance != 'other_audience'
            ORDER BY actual_deadline ASC""",
         (user_id,),
     ).fetchall()
@@ -998,6 +1002,7 @@ def overdue_tasks(conn: sqlite3.Connection, *, user_id: int, now: str) -> list[s
            FROM tasks JOIN courses ON courses.id = tasks.course_id
            WHERE tasks.user_id = ? AND actual_deadline IS NOT NULL AND actual_deadline < ?
            AND status NOT IN ('COMPLETED', 'CANCELLED', 'MISSED')
+           AND tasks.relevance != 'other_audience'
            ORDER BY actual_deadline ASC""",
         (user_id, now),
     ).fetchall()
@@ -1022,6 +1027,7 @@ def missed_tasks(
     query = """SELECT tasks.*, courses.course_code, courses.name AS course_name
                FROM tasks JOIN courses ON courses.id = tasks.course_id
                WHERE tasks.user_id = ? AND status = 'MISSED'
+               AND tasks.relevance != 'other_audience'
                ORDER BY actual_deadline DESC"""
     if limit is None:
         return conn.execute(query, (user_id,)).fetchall()
@@ -1030,7 +1036,8 @@ def missed_tasks(
 
 def count_missed_tasks(conn: sqlite3.Connection, *, user_id: int) -> int:
     return conn.execute(
-        "SELECT COUNT(*) AS c FROM tasks WHERE user_id = ? AND status = 'MISSED'", (user_id,)
+        "SELECT COUNT(*) AS c FROM tasks WHERE user_id = ? AND status = 'MISSED' AND relevance != 'other_audience'",
+        (user_id,),
     ).fetchone()["c"]
 
 
@@ -1070,6 +1077,7 @@ def recently_completed_tasks(
         """SELECT tasks.*, courses.course_code, courses.name AS course_name
            FROM tasks JOIN courses ON courses.id = tasks.course_id
            WHERE tasks.user_id = ? AND status = 'COMPLETED'
+           AND tasks.relevance != 'other_audience'
            ORDER BY completed_at DESC LIMIT ?""",
         (user_id, limit),
     ).fetchall()
@@ -1088,6 +1096,7 @@ def upcoming_scheduled_reminders(
            JOIN courses ON courses.id = tasks.course_id
            WHERE reminders.user_id = ?
              AND reminders.status = 'PENDING' AND reminders.scheduled_for > ?
+             AND tasks.relevance != 'other_audience'
            ORDER BY reminders.scheduled_for ASC LIMIT ?""",
         (user_id, now, limit),
     ).fetchall()
@@ -1275,7 +1284,7 @@ def due_pending_reminders(conn: sqlite3.Connection, *, user_id: int, now: str) -
            )
            AND (reminders.reminder_type != 'DEADLINE_REACHED' OR reminders.scheduled_for >= ?)
            AND courses.state IN ('ACTIVE', 'PROVISIONED')
-           AND LOWER(tasks.relevance) != 'other_section'
+           AND LOWER(tasks.relevance) NOT IN ('other_section', 'other_audience')
            ORDER BY reminders.scheduled_for ASC""",
         (user_id, now, now, _stale_cutoff(now)),
     ).fetchall()
@@ -1764,7 +1773,7 @@ def pending_work(conn: sqlite3.Connection, *, user_id: int, limit: int = 30) -> 
            WHERE tasks.user_id = ?
              AND tasks.source_type NOT IN ('announcement', 'material')
              AND tasks.status NOT IN ('COMPLETED', 'CANCELLED', 'MISSED', 'ARCHIVED')
-             AND LOWER(tasks.relevance) != 'other_section'
+             AND LOWER(tasks.relevance) NOT IN ('other_section', 'other_audience')
            ORDER BY tasks.actual_deadline IS NULL, tasks.actual_deadline ASC
            LIMIT ?""",
         (user_id, limit),
