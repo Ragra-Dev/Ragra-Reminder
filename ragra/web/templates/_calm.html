@@ -1,7 +1,7 @@
 {# The plain blue design, laid over the older styles of each page: colour, shape and rows. #}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400..800&amp;display=swap">
 <style>
-  :root { --heading: #0F172A; --text: #0F172A; --muted: #526079; --line: #DCE6F5; }
+  :root { --heading: #0F172A; --text: #0F172A; --muted: #526079; --line: #DCE6F5; --sidebar-blue: linear-gradient(165deg, #163790, #2054CC 70%); }
   html body :is(.appbar .brand, .appbar .tabs a, .hm-nav a) { font-family: "Nunito", "Segoe UI", system-ui, sans-serif; }
   html body { background: #F5F8FF; }
   html body h1, html body h2 { color: #0F172A; }
@@ -64,7 +64,7 @@
     html body.pg-home > .dk-top { margin: 0 0 20px !important; }
     html body > .dk-top { margin-bottom: 20px !important; }
     html body .appbar { top: 0; left: 0; bottom: 0; width: 220px; }
-    html body .appbar-inner { background: linear-gradient(165deg, #163790, #2054CC 70%); border: 0; border-radius: 0; box-shadow: none; padding: 25px 14px; gap: 20px; }
+    html body .appbar-inner { background: var(--sidebar-blue); border: 0; border-radius: 0; box-shadow: none; padding: 25px 14px; gap: 20px; }
     html body .appbar-inner::before { display: none; }
     html body .brand { color: #fff; font-size: 20px; gap: 10px; padding: 0 8px; }
     html body .brand .logo { width: 36px; height: 36px; flex: none; }

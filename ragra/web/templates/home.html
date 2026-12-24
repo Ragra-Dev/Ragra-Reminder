@@ -16,8 +16,8 @@
   @media (min-width: 981px) {
     .hm-actions { gap: clamp(14px, calc((100vw - 981px) / 3), 86px); }
     html body .home .hm-install { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; margin: 0; padding: 0 14px;
-      border: 1px solid #DCE6F5; border-radius: 12px; background: #fff; color: #2563EB; font-size: .95rem; font-weight: 750; white-space: nowrap; }
-    html body .home .hm-install:hover { background: #EFF6FF; border-color: #9DB6ED; }
+      border: 1px solid transparent; border-radius: 12px; background: var(--sidebar-blue); color: #fff; font-size: .95rem; font-weight: 750; white-space: nowrap; }
+    html body .home .hm-install:hover { filter: brightness(1.1); }
     .hm-install:focus-visible { outline: 2px solid #2563EB; outline-offset: 2px; }
   }
   .hm-face { width: 48px; height: 48px; flex: none; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: #DCE8FF; color: #214BB4; font-size: 1.25rem; font-weight: 800; }
