@@ -142,13 +142,12 @@
   <a class="pr-row" href="#notifications"><i class="pr-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg></i><span class="pr-tx"><b>Email</b><small>Reminders in your inbox</small></span>{% if preferences.email_enabled %}<span class="pr-ok">On</span>{% else %}<span class="pr-btn">Turn on</span>{% endif %}</a>
   <a class="pr-row" href="#notifications"><i class="pr-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.7A8.4 8.4 0 1 1 21 11.5z"/></svg></i><span class="pr-tx"><b>WhatsApp</b><small>Reminders as messages</small></span>{% if preferences.whatsapp_enabled %}<span class="pr-ok">On</span>{% else %}<span class="pr-btn">Add number</span>{% endif %}</a>
 </div>
-<h2 class="pr-h">More</h2>
-<div class="pr-box">
-  <button type="button" class="pr-row" data-ragra-install><i class="pr-ic" aria-hidden="true"><img src="/static/icons/icon-192.png?v=5" width="22" height="22" alt=""></i><span class="pr-tx"><b>Install Ragra</b><small>Add it to your home screen</small></span><span class="pr-go" aria-hidden="true">&rsaquo;</span></button>
-  <a class="pr-row" href="/deliveries"><i class="pr-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><span class="pr-tx"><b>Sent notifications</b><small>History of your reminders</small></span><span class="pr-go" aria-hidden="true">&rsaquo;</span></a>
-  <a class="pr-row" href="/contact"><i class="pr-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4a1 1 0 0 0 1 1h3l7 4V5L8 9H5a1 1 0 0 0-1 1z"/><path d="M18 9a4 4 0 0 1 0 6"/></svg></i><span class="pr-tx"><b>Contact us</b><small>Send feedback to the team</small></span><span class="pr-go" aria-hidden="true">&rsaquo;</span></a>
-  <form method="post" action="/logout"><input type="hidden" name="csrf_token" value="{{ csrf_token_for(request) }}"><button type="submit" class="pr-row"><i class="pr-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></i><span class="pr-tx"><b>Sign out</b><small>Leave this device</small></span><span class="pr-go" aria-hidden="true">&rsaquo;</span></button></form>
-</div>
+{% from "_account_actions.html" import actions %}
+<details class="mobile-account-actions pr-box">
+  <summary>Account actions</summary>
+  {{ actions(csrf_token_for(request)) }}
+</details>
+<button type="button" class="mobile-profile-install" data-ragra-install>Install Ragra</button>
 <a class="pr-all" href="#settings">All settings &rsaquo;</a>
 
 <div id="pr-more" hidden>

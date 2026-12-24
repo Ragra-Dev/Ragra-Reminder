@@ -1,0 +1,9 @@
+{% from "_icons.html" import icon %}
+{% macro actions(csrf_token, path="") -%}
+  <a href="/deliveries"{% if path.startswith('/deliveries') %} class="on" aria-current="page"{% endif %}>{{ icon('sent', flat=True) }}Sent notifications</a>
+  <a href="/contact"{% if path.startswith('/contact') %} class="on" aria-current="page"{% endif %}>{{ icon('contact', flat=True) }}Contact us</a>
+  <form method="post" action="/logout">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button type="submit">{{ icon('sign-out', flat=True) }}Sign out</button>
+  </form>
+{%- endmacro %}

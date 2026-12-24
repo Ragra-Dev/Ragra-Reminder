@@ -2,6 +2,7 @@
 {% set _u = nav_user(request) %}
 {% from "_icons.html" import icon, sprite %}
 {% from "_logo.html" import mark %}
+{% from "_account_actions.html" import actions %}
 {{ sprite() }}
 <header class="appbar">
   <div class="appbar-inner">
@@ -11,7 +12,10 @@
       <a href="/chat" {% if _p.startswith('/chat') %}class="on"{% endif %}>{{ icon('chat', flat=True) }}Chat<span class="nb" hidden></span></a>
       <a href="/tasks" {% if _p.rstrip('/') == '/tasks' %}class="on"{% endif %}>{{ icon('tasks', flat=True) }}Tasks</a>
       <a href="/deadlines" {% if _p.startswith('/deadlines') or _p.startswith('/missed') %}class="on"{% endif %}>{{ icon('clock', flat=True) }}Deadlines</a>
-      <a href="/account" {% if _p.startswith('/account') or _p.startswith('/deliveries') or _p.startswith('/contact') %}class="on"{% endif %}>{{ icon('user', flat=True) }}Profile</a>
+      <a href="/account" {% if _p.startswith('/account') %}class="on"{% endif %}>{{ icon('user', flat=True) }}Profile</a>
+      {% if _u %}
+      <div class="sidebar-account-actions">{{ actions(csrf_token_for(request), _p) }}</div>
+      {% endif %}
     </nav>
     {% if _u %}
     <a class="nav-user" href="/account" title="{{ _u.email or _u.name }}">
