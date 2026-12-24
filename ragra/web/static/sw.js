@@ -10,7 +10,7 @@ self.addEventListener("push", function (event) {
   var title = data.title || "Ragra";
   event.waitUntil(self.registration.showNotification(title, {
     body: data.body || "You have a new update.",
-    icon: "/static/icons/icon-192.png",
+    icon: "/static/icons/icon-192.png?v=5",
     badge: "/static/icons/badge-96.png",
     data: { url: data.url || "/chat" },
     tag: data.tag || undefined,
