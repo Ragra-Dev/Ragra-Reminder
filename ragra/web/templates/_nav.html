@@ -12,6 +12,7 @@
       <a href="/tasks" {% if _p.rstrip('/') == '/tasks' %}class="on"{% endif %}>{{ icon('tasks', flat=True) }}Tasks</a>
       <a href="/deadlines" {% if _p.startswith('/deadlines') or _p.startswith('/missed') %}class="on"{% endif %}>{{ icon('clock', flat=True) }}Deadlines</a>
       <a href="/account" {% if _p.startswith('/account') or _p.startswith('/deliveries') or _p.startswith('/contact') %}class="on"{% endif %}>{{ icon('user', flat=True) }}Profile</a>
+      <button type="button" class="sidebar-install" data-ragra-install><img src="/static/icons/icon-192.png?v=5" width="22" height="22" alt="">Install Ragra</button>
     </nav>
     {% if _u %}
     <a class="nav-user" href="/account" title="{{ _u.email or _u.name }}">

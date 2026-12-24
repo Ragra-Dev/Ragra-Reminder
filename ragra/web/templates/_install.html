@@ -1,6 +1,7 @@
-{# Small "Install Ragra" banner. Shown in a phone or desktop browser until the app is
-   installed or the banner is closed. Included once, from _theme.html. #}
+{# Shared installation controls. Included once from _theme.html. #}
 <style>
+  .ragra-installed [data-ragra-install], #install-bar button[hidden] { display: none !important; }
+  [data-ragra-install] img { border-radius: 5px; }
   #install-bar { position: fixed; z-index: 1000; left: 12px; right: 12px; top: calc(10px + env(safe-area-inset-top));
     max-width: 420px; margin: 0 auto; display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 12px;
     background: #fff; color: #0F1E45; border: 1px solid #D6E2F8; border-radius: 14px;
@@ -15,33 +16,60 @@
 <script>
 (function () {
   var KEY = "ragra-install-closed";
-  var standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-  if (standalone) return;
-  try { if (localStorage.getItem(KEY)) return; } catch (e) {}
+  if (window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true) {
+    document.documentElement.classList.add("ragra-installed");
+    return;
+  }
 
   function remember() { try { localStorage.setItem(KEY, "1"); } catch (e) {} }
 
-  var prompt = null;  // Chrome's install event, once it arrives.
+  var prompt = null;
+  var returnFocus = null;
 
-  function show(text, button) {
-    if (!document.body) { document.addEventListener("DOMContentLoaded", function () { show(text, button); }); return; }
-    if (document.getElementById("install-bar")) return;
-    try { if (localStorage.getItem(KEY)) return; } catch (e) {}
+  function getBanner() {
+    var existing = document.getElementById("install-bar");
+    if (existing) return existing;
     var bar = document.createElement("div");
     bar.id = "install-bar";
     bar.setAttribute("role", "dialog");
     bar.setAttribute("aria-label", "Install Ragra");
-    bar.innerHTML = '<img src="/static/icons/icon-192.png?v=5" alt=""><span><b>Install Ragra</b></span>' +
-      (button ? '<button type="button" id="install-go">Install</button>' : '') +
+    bar.innerHTML = '<img src="/static/icons/icon-192.png?v=5" alt=""><span><b>Install Ragra</b><span id="install-copy" role="status"></span></span>' +
+      '<button type="button" id="install-go">Install</button>' +
       '<button type="button" id="install-close" aria-label="Close">&times;</button>';
-    bar.querySelector("span").appendChild(document.createTextNode(text));
     document.body.appendChild(bar);
-    bar.querySelector("#install-close").onclick = function () { remember(); bar.remove(); };
-    if (button) bar.querySelector("#install-go").onclick = function () {
-      if (prompt) { bar.remove(); prompt.prompt(); prompt.userChoice.then(remember); prompt = null; return; }
-      bar.querySelector("span").lastChild.textContent = HOW;
-      this.remove();
+    bar.querySelector("#install-close").onclick = function () {
+      remember();
+      bar.remove();
+      if (returnFocus && returnFocus.isConnected) returnFocus.focus();
+      returnFocus = null;
     };
+    bar.querySelector("#install-go").onclick = function () { install(); };
+    return bar;
+  }
+
+  function showInstructions(trigger) {
+    var bar = getBanner();
+    returnFocus = trigger || returnFocus;
+    bar.querySelector("#install-copy").textContent = HOW;
+    bar.querySelector("#install-go").hidden = true;
+    bar.querySelector("#install-close").focus();
+  }
+
+  function install(trigger) {
+    if (!prompt) {
+      showInstructions(trigger);
+      return;
+    }
+    var installPrompt = prompt;
+    prompt = null;
+    Promise.resolve(installPrompt.prompt()).catch(function () { showInstructions(trigger); });
+  }
+
+  function showAutomatically() {
+    if (!document.body || document.getElementById("install-bar") ||
+        document.documentElement.classList.contains("ragra-installed")) return;
+    try { if (localStorage.getItem(KEY)) return; } catch (e) {}
+    getBanner().querySelector("#install-copy").textContent = TEXT;
   }
 
   // iPhone and iPad have no install prompt, so Install explains the steps.
@@ -58,14 +86,23 @@
   window.addEventListener("beforeinstallprompt", function (event) {
     event.preventDefault();
     prompt = event;
-    show(TEXT, true);
+    var button = document.getElementById("install-go");
+    if (button) button.hidden = false;
+    showAutomatically();
   });
   window.addEventListener("appinstalled", function () {
     remember();
+    document.documentElement.classList.add("ragra-installed");
     var bar = document.getElementById("install-bar");
     if (bar) bar.remove();
   });
 
-  if (ios || android || /chrome|edg/i.test(navigator.userAgent)) show(TEXT, true);
+  document.addEventListener("click", function (event) {
+    var trigger = event.target.closest("[data-ragra-install]");
+    if (trigger) install(trigger);
+  });
+  document.addEventListener("DOMContentLoaded", function () {
+    if (prompt || ios || android || /chrome|edg/i.test(navigator.userAgent)) showAutomatically();
+  });
 })();
 </script>
