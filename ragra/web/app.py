@@ -1126,7 +1126,8 @@ def create_app(
             is_owner = _is_owner(conn, user_id)
         return templates.TemplateResponse(
             request, "contact.html",
-            {"sent": bool(sent), "error": error[:120], "is_owner": is_owner, "kinds": repo.FEEDBACK_KINDS},
+            {"sent": bool(sent), "error": error[:120], "is_owner": is_owner, "kinds": repo.FEEDBACK_KINDS,
+             "feedback_email": feedback_mail.FEEDBACK_EMAIL},
         )
 
     @app.post("/contact/feedback")

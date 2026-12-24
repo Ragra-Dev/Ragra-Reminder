@@ -40,20 +40,20 @@ def client(tmp_path: Path):
 def test_contact_page_shows_both_people_and_the_feedback_box(client):
     html = client.get("/contact").text
     assert "Aoun Abbas" in html and "Hashim Amjid" in html
-    assert 'href="mailto:aounabbassadhana@gmail.com"' in html      # Aoun's email is a tap-to-write link
+    assert 'href="mailto:ragra.remainder@gmail.com"' in html      # Aoun's email is a tap-to-write link
     assert 'href="mailto:hashimamjad047@gmail.com"' in html
     assert 'src="/static/icons/hashim-amjid.jpg"' in html          # Hashim's photo
     assert 'src="/static/icons/aoun-abbas.jpg"' in html            # Aoun's photo
     assert client.get("/static/icons/hashim-amjid.jpg").status_code == 200
     assert client.get("/static/icons/aoun-abbas.jpg").status_code == 200
     assert 'action="/contact/feedback"' in html and "<textarea" in html
-    assert 'href="/account" class="on"' in html                    # Contact us sits under Profile
+    assert 'href="/contact" class="on" aria-current="page"' in html
 
 
 def test_sending_feedback_saves_it_and_confirms(client):
     resp = client.post("/contact/feedback", data={"kind": "bug", "rating": "4", "message": "The deadline page is slow."}, follow_redirects=False)
     assert resp.status_code == 303 and resp.headers["location"] == "/contact?sent=1"
-    assert "saved and sent to the team" in client.get("/contact?sent=1").text
+    assert "Your feedback was saved." in client.get("/contact?sent=1").text
 
     conn = connect(client.db_path)
     row = conn.execute("SELECT * FROM feedback").fetchone()
@@ -138,7 +138,7 @@ def _row(client):
     return row
 
 
-def test_feedback_is_emailed_to_both_team_members(client, monkeypatch):
+def test_feedback_is_emailed_to_the_work_inbox_and_team_members(client, monkeypatch):
     mailers = []
 
     def fake_providers(config, recipients):
@@ -148,12 +148,12 @@ def test_feedback_is_emailed_to_both_team_members(client, monkeypatch):
     monkeypatch.setattr(feedback_mail, "providers_for", fake_providers)
     client.post("/contact/feedback", data={"kind": "bug", "rating": "4", "message": "The deadline page is slow."})
 
-    assert {m.to for m in mailers} == {"aounabbassadhana@gmail.com", "hashimamjad047@gmail.com"}
+    assert {m.to for m in mailers} == {"ragra.remainder@gmail.com", "aounabbassadhana@gmail.com", "hashimamjad047@gmail.com"}
     notification = mailers[0].sent[0][1]
     assert "The deadline page is slow." in notification.text and "Problem" in notification.text
     assert "★★★★☆" in notification.text and "Feedback (problem)" in notification.category
     row = _row(client)
-    assert row["emailed_at"] and row["email_note"] == "Sent to 2 of 2 team members."
+    assert row["emailed_at"] and row["email_note"] == "Sent to 3 of 3 recipients."
 
 
 def test_feedback_is_still_saved_when_email_is_not_set_up(client, monkeypatch):
@@ -170,7 +170,7 @@ def test_a_failed_email_is_recorded_and_never_loses_the_feedback(client, monkeyp
     client.post("/contact/feedback", data={"message": "Something is odd on Missed."})
     row = _row(client)
     assert row["message"] == "Something is odd on Missed." and row["emailed_at"] is None
-    assert "Sent to 0 of 2" in row["email_note"] and "HTTP 401" in row["email_note"]
+    assert "Sent to 0 of 3" in row["email_note"] and "HTTP 401" in row["email_note"]
 
 
 def test_a_crash_while_emailing_is_recorded_not_raised(client, monkeypatch):
@@ -184,7 +184,7 @@ def test_a_crash_while_emailing_is_recorded_not_raised(client, monkeypatch):
 
 def test_recipients_default_to_the_team_and_can_be_overridden(monkeypatch):
     monkeypatch.delenv("RAGRA_FEEDBACK_TO", raising=False)
-    assert feedback_mail.team_recipients() == ["aounabbassadhana@gmail.com", "hashimamjad047@gmail.com"]
+    assert feedback_mail.team_recipients() == ["ragra.remainder@gmail.com", "aounabbassadhana@gmail.com", "hashimamjad047@gmail.com"]
     monkeypatch.setenv("RAGRA_FEEDBACK_TO", "a@x.com, b@y.com ,nonsense")
     assert feedback_mail.team_recipients() == ["a@x.com", "b@y.com"]
 

@@ -56,6 +56,8 @@
   .ct-send:hover { transform: translateY(-1px); }
   .ct-ok, .ct-err { padding: 14px 18px; border-radius: 18px; font-weight: 700; font-size: .92rem; }
   .ct-ok { background: #E9F8F1; border: 1px solid #CDEFE0; color: #0F6B47; }
+  .ct-email { margin: 0; color: var(--ink-2); font-size: .9rem; }
+  .ct-email a { color: #1D4ED8; font-weight: 700; overflow-wrap: anywhere; }
   .ct-err { background: #FFF1F2; border: 1px solid #FFD5D9; color: #C2273B; }
   .ct-owner { font-size: .85rem; } .ct-owner a { font-weight: 700; color: #1D4ED8; }
 
@@ -85,7 +87,9 @@
     {% endfor %}
   </div>
 
-  {% if sent %}<div class="ct-ok" role="status">Thank you! Your message was saved and sent to the team. We read every one.</div>{% endif %}
+  <p class="ct-email">Feedback email <a href="mailto:{{ feedback_email }}">{{ feedback_email }}</a></p>
+
+  {% if sent %}<div class="ct-ok" role="status">Thank you! Your feedback was saved.</div>{% endif %}
   {% if error %}<div class="ct-err" role="alert">{{ error }}</div>{% endif %}
 
   <form class="ct-form" method="post" action="/contact/feedback">

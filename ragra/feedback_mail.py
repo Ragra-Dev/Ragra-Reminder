@@ -5,8 +5,8 @@ adds the email, and never lets an email problem lose or block the feedback. The
 result is written back onto the row (emailed_at / email_note) so the owner's
 inbox shows whether it went out.
 
-Recipients are the team members on the Contact us page. Set RAGRA_FEEDBACK_TO
-(comma separated) on the server to change who receives it. The email goes out
+Recipients are the team inbox and team members on the Contact us page.
+Set RAGRA_FEEDBACK_TO (comma separated) on the server to change who receives it. The email goes out
 through the same sender the reminders use: Brevo (RAGRA_BREVO_API_KEY) or SMTP,
 with RAGRA_EMAIL_FROM as the sender address.
 """
@@ -30,7 +30,8 @@ from ragra.db.connection import connect_closing
 
 log = logging.getLogger(__name__)
 
-TEAM_EMAILS = ("aounabbassadhana@gmail.com", "hashimamjad047@gmail.com")
+FEEDBACK_EMAIL = "ragra.remainder@gmail.com"
+TEAM_EMAILS = (FEEDBACK_EMAIL, "aounabbassadhana@gmail.com", "hashimamjad047@gmail.com")
 KIND_LABELS = {"suggestion": "Suggestion", "bug": "Problem", "praise": "Something they like", "question": "Question"}
 NOT_SET_UP = "Email is not set up on the server, so it was saved but not emailed."
 
@@ -117,7 +118,7 @@ def send_feedback_email(db_path: Path, user_id: int, feedback_id: int) -> None:
             sent = sum(1 for r in results if r.ok)
             emailed = sent > 0
             if sent == len(results):
-                ok_note = f"Sent to {sent} of {len(results)} team members."
+                ok_note = f"Sent to {sent} of {len(results)} recipients."
             else:
                 first = next((r.error for r in results if not r.ok), "unknown error")
                 ok_note = f"Sent to {sent} of {len(results)}. Problem: {_clean(first or 'unknown error', 160)}"
