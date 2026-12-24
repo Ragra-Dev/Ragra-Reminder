@@ -8,14 +8,14 @@
   html body.pg-contact { background: #fff; }
   html body.pg-contact > .ct { container-type: inline-size; width: 100%; max-width: none; }
   .ct-page {
-    --unit: clamp(.64px, .06685cqi, 1px);
+    --unit: calc(clamp(.64px, .06685cqi, 1px) * .95);
     --ink: #071940;
     --muted: #506383;
     --blue: #005bf7;
     --line: #e0e8f4;
     --shadow: 0 4px 10px rgba(12, 42, 96, .10);
-    width: 100%;
-    max-width: 1496px;
+    width: 95%;
+    max-width: 1421px;
     margin-inline: auto;
     padding-top: calc(46 * var(--unit));
     font-family: "Plus Jakarta Sans", "Nunito", system-ui, sans-serif;
