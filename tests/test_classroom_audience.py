@@ -109,3 +109,54 @@ def test_profile_filter_reclassifies_existing_and_future_posts_per_student(tmp_p
         client.post("/account/classroom-filter", data={"section": "", "batch": ""})
         assert "H deadline" in client.get("/deadlines").text
         assert "Other batch meeting" in client.get("/announcements").text
+
+
+
+@pytest.mark.parametrize(
+    "title,description,section,expected",
+    [
+        ("", "Demo slots for section A B C D E F G H are listed below.", "G", "relevant"),
+        ("", "Demo slots for section A B C D E F G H are listed below.", "J", "other_audience"),
+        ("", "A B C\nMake-up class tomorrow.", "G", "other_audience"),
+        ("", "A B C please attend the make-up lab.", "H", "other_audience"),
+        ("", "For all sections in the 23rd Batch.", "G", "other_audience"),
+        ("", "Project dates\nSections:\nA B C D", "C", "relevant"),
+        ("", "Project dates\nSections:\nA B C D", "H", "other_audience"),
+        ("", "Project dates\nA B C: Make-up class tomorrow.", "C", "relevant"),
+        ("", "Project dates\nA B C: Make-up class tomorrow.", "H", "other_audience"),
+        ("", "A B C\n0 0 1\n0 1 0", "H", "relevant"),
+        ("", "Calculate the product of matrices A B C.", "H", "relevant"),
+        ("Lab Task 10 (Sec G)", "", "G", "relevant"),
+        ("Lab Task 10 (Sec G)", "", "H", "other_audience"),
+        ("", "AOA Students F,G,H,J!\nThe demos have concluded.", "G", "relevant"),
+        ("", "Link for H and J demos is uploaded.", "G", "other_audience"),
+        ("", "Dear B, D and J section, you have a quiz.", "J", "relevant"),
+        ("", "Dear B, D and J section, you have a quiz.", "H", "other_audience"),
+        ("", "Project demos for H and J", "G", "other_audience"),
+        ("", "Dear Students (CS-B), fill your slots.\nAttachment: Demo Sheet CS-A,B and E", "A", "other_audience"),
+        ("", "Dear Students (CS-B), fill your slots.", "B", "relevant"),
+        ("", "Dear Students of Section CS-3A", "A", "relevant"),
+        ("", "BSCS 3H\nAll students please come to class", "H", "relevant"),
+        ("", "BSCS 3H\nAll students please come to class", "G", "other_audience"),
+        ("Quiz 7 - CSA", "", "G", "other_audience"),
+        ("Quiz7 Solution-F,G,H,J", "", "G", "relevant"),
+        ("Quiz7 Solution-F,G,H,J", "", "A", "other_audience"),
+        ("DSA course overview", "", "G", "relevant"),
+        ("Makeup Lab (Section G)", "All students are requested to attend.", "H", "other_audience"),
+        ("Section G", "This message is for everyone in today's lab.", "H", "other_audience"),
+        ("Section F,G,H,J", "Section H: Please share the photo.", "G", "relevant"),
+        ("", "TA1 - Section F,G\nTA2 - Section H,J", "H", "relevant"),
+        ("", "TA1 - Section F,G\nTA2 - Section H,J", "E", "other_audience"),
+        ("", "Section G: collect your exam.\nSection F,G,H,J: queries will be resolved.", "H", "relevant"),
+        ("", "Please enter your roll number and section.\nThe room is C-305.", "H", "relevant"),
+        ("", "Quiz from section 6.4, 6.5 and 6.6.", "H", "relevant"),
+        ("", "You gained access to the lab, for all sections.", "H", "relevant"),
+        ("", "The syllabus is attached. Use filename example CS3-A.", "G", "relevant"),
+        ("", "Only the 25th Batch should submit.", "G", "relevant"),
+        ("", "Only the 23rd Batch should submit.", "G", "other_audience"),
+    ],
+)
+def test_shared_classroom_examples(title, description, section, expected):
+    configured = ClassroomFilter.from_inputs(section, "25")
+    result = classify(title, description, "Shared department Classroom", load_profile(), configured)
+    assert result is RelevanceDecision(expected)
