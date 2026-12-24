@@ -4,126 +4,167 @@
 <meta charset="utf-8">
 <title>Ragra - Contact us</title>
 {% include "_theme.html" %}
-{# The two people shown on this page. Change a name, role or tagline here. #}
-{% set team = [
-  {"name": "Aoun Abbas", "role": "Ragra Reminder team", "tag": "Builds and looks after Ragra.", "initials": "AA", "tone": "a", "email": "aounabbassadhana@gmail.com", "photo": "/static/icons/aoun-abbas.jpg", "bg": "#FFCD38"},
-  {"name": "Hashim Amjid", "role": "Ragra Reminder team", "tag": "Builds and looks after Ragra.", "initials": "HA", "tone": "b", "email": "hashimamjad047@gmail.com", "photo": "/static/icons/hashim-amjid.jpg", "bg": "#2563EB"},
-] %}
 <style>
-  .ct { --ink: #0F1B4D; --ink-2: #5A6BA8; --blue: #0B58FD; display: flex; flex-direction: column; gap: 20px; width: 100%; box-sizing: border-box; font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif; }
-  body.pg-contact > .ct { max-width: none !important; margin: 0 !important; }
-  .ct > * { max-width: 900px; min-width: 0; box-sizing: border-box; }
-  .ct-head { display: flex; align-items: center; gap: 14px; }
-  .ct-head .ic { width: 52px; height: 52px; border-radius: 16px; background: #fff; display: grid; place-items: center; box-shadow: 0 10px 24px -14px rgba(37,99,235,.55); flex: none; }
-  .ct-head .ic svg { width: 28px; height: 28px; }
-  .ct-head h1 { margin: 0; font-size: clamp(1.5rem, 3vw, 2rem); color: var(--ink); }
-  .ct-head p { margin: 2px 0 0; color: var(--ink-2); font-size: .9rem; }
-
-  .ct-team { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 16px; }
-  .ct-card { position: relative; overflow: hidden; background: #fff; border-radius: 28px; padding: 22px 22px 20px; text-align: center; box-shadow: 0 14px 30px -18px rgba(37,99,235,.38), 0 2px 6px rgba(15,30,69,.05); }
-  .ct-card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 70px; background: linear-gradient(135deg, #2F6DF3, #1D4ED8); }
-  .ct-av { position: relative; width: 92px; height: 92px; margin: 0 auto 12px; border-radius: 50%; display: grid; place-items: center; font-size: 1.9rem; font-weight: 800; color: #fff;
-    border: 4px solid #fff; box-shadow: 0 12px 24px -10px rgba(37,99,235,.6); background: linear-gradient(135deg, #5B8DEF, #2563EB); }
-  /* a photo sits in the same round frame as the initials, face and shoulders in view */
-  .ct-av.ph { overflow: hidden; width: 116px; height: 116px; }
-  .ct-av.ph img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0%; transform: scale(1.0); transform-origin: 50% 0%; display: block; }
-  .ct-av.b { background: linear-gradient(135deg, #7C5CFA, #5B3FD6); }
-  .ct-card h2 { position: relative; margin: 0; font-size: 1.2rem; color: var(--ink); }
-  .ct-card .role { display: inline-block; margin: 8px 0 10px; padding: 4px 12px; border-radius: 999px; background: #EEF2FD; color: #3B4C93; font-size: .76rem; font-weight: 800; }
-  .ct-card p { margin: 0; color: var(--ink-2); font-size: .88rem; line-height: 1.5; }
-
-  .ct-card .mail { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; margin-top: 14px; padding: 8px 14px; border-radius: 999px; background: #EEF3FF; color: #1D4ED8; font-size: .82rem; font-weight: 700; text-decoration: none; overflow-wrap: anywhere; }
-  .ct-card .mail svg { width: 16px; height: 16px; flex: none; }
-  .ct-card .mail:hover { background: #DCE8FD; }
-
-  .ct-form { background: #fff; border-radius: 28px; padding: 24px 22px; box-shadow: 0 14px 30px -18px rgba(37,99,235,.38), 0 2px 6px rgba(15,30,69,.05); }
-  .ct-form h2 { margin: 0 0 4px; font-size: 1.2rem; color: var(--ink); }
-  .ct-form .sub { margin: 0 0 16px; color: var(--ink-2); font-size: .88rem; }
-  .ct-form .lbl { display: block; margin: 16px 0 8px; font-size: .74rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); }
-  .ct-kinds { display: flex; flex-wrap: wrap; gap: 8px; }
-  .ct-kinds input, .ct-stars input { position: absolute; opacity: 0; pointer-events: none; }
-  .ct-kinds label { padding: 9px 16px; border-radius: 999px; border: 1px solid #DCE4FB; background: #fff; color: var(--ink-2); font-weight: 700; font-size: .85rem; cursor: pointer; transition: all .15s; }
-  .ct-kinds input:checked + label { background: #2563EB; border-color: #2563EB; color: #fff; box-shadow: 0 8px 16px -8px rgba(37,99,235,.7); }
-  .ct-kinds input:focus-visible + label, .ct-stars input:focus-visible + label { outline: 2px solid #2563EB; outline-offset: 2px; }
-  .ct-stars { display: inline-flex; flex-direction: row-reverse; gap: 2px; }
-  .ct-stars label { font-size: 2rem; line-height: 1; color: #D5DDF5; cursor: pointer; transition: color .12s, transform .12s; }
-  .ct-stars label:hover, .ct-stars label:hover ~ label, .ct-stars input:checked ~ label { color: #F5A524; }
-  .ct-stars label:hover { transform: scale(1.12); }
-  .ct-form textarea { width: 100%; box-sizing: border-box; min-height: 150px; padding: 14px 16px; border-radius: 18px; border: 1px solid #DCE4FB; background: #F7F9FF; color: var(--ink); font: inherit; font-size: 1rem; resize: vertical; }
-  .ct-form textarea:focus { outline: 0; border-color: #2563EB; box-shadow: 0 0 0 3px rgba(37,99,235,.18); background: #fff; }
-  .ct-count { margin-top: 6px; text-align: right; font-size: .76rem; color: var(--ink-2); }
-  .ct-send { margin: 14px 0 0; padding: 14px 28px; border: 0; border-radius: 999px; background: #2563EB; color: #fff; font-weight: 800; font-size: .98rem; cursor: pointer; box-shadow: 0 12px 22px -10px rgba(37,99,235,.8); }
-  .ct-send:hover { transform: translateY(-1px); }
-  .ct-ok, .ct-err { padding: 14px 18px; border-radius: 18px; font-weight: 700; font-size: .92rem; }
-  .ct-ok { background: #E9F8F1; border: 1px solid #CDEFE0; color: #0F6B47; }
-  .ct-email { margin: 0; color: var(--ink-2); font-size: .9rem; }
-  .ct-email a { color: #1D4ED8; font-weight: 700; overflow-wrap: anywhere; }
-  .ct-err { background: #FFF1F2; border: 1px solid #FFD5D9; color: #C2273B; }
-  .ct-owner { font-size: .85rem; } .ct-owner a { font-weight: 700; color: #1D4ED8; }
-
-  @media (max-width: 980px) { .ct { margin-top: 10px; } }
-  @media (max-width: 520px) { .ct-form { padding: 20px 16px; } .ct-kinds label { padding: 8px 13px; } }
+  html body.pg-contact { background: #fff; }
+  html body.pg-contact > .ct { container-type: inline-size; width: 100%; max-width: none; }
+  .ct-page {
+    --unit: clamp(.64px, .06685cqi, 1px);
+    --ink: #071940;
+    --muted: #506383;
+    --blue: #005bf7;
+    --line: #e0e8f4;
+    --shadow: 0 4px 10px rgba(12, 42, 96, .10);
+    width: 100%;
+    max-width: 1496px;
+    margin-inline: auto;
+    padding-top: calc(46 * var(--unit));
+    font-family: "Plus Jakarta Sans", "Nunito", system-ui, sans-serif;
+    color: var(--ink);
+  }
+  .ct-page *, .ct-page *::before { box-sizing: border-box; }
+  html body .ct-page :is(h1,h2,h3,p) { margin: 0; color: inherit; }
+  .ct-title::before {
+    content: ""; display: block; width: calc(130 * var(--unit)); height: calc(11 * var(--unit));
+    border-radius: 999px; background: var(--blue); margin-bottom: calc(10 * var(--unit));
+  }
+  html body .ct-title h1 { font-size: calc(86 * var(--unit)); font-weight: 800; line-height: 1.03; letter-spacing: -.035em; }
+  .ct-accent { color: var(--blue); }
+  html body .ct-title p {
+    margin-top: calc(10 * var(--unit)); color: var(--muted); font-size: calc(28 * var(--unit)); line-height: 1.38; letter-spacing: -.035em;
+  }
+  .ct-team { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(20 * var(--unit)); margin-top: calc(28 * var(--unit)); }
+  .ct-person, .ct-feedback {
+    min-width: 0; border: 1px solid var(--line); border-radius: calc(26 * var(--unit)); background: #fff; box-shadow: var(--shadow);
+  }
+  .ct-person {
+    display: flex; align-items: center; gap: calc(34 * var(--unit));
+    min-height: calc(153 * var(--unit)); padding: calc(20 * var(--unit)) calc(30 * var(--unit)) calc(20 * var(--unit)) calc(35 * var(--unit));
+  }
+  .ct-avatar {
+    display: grid; place-items: center; flex: none; width: calc(108 * var(--unit)); aspect-ratio: 1;
+    border-radius: 50%; background: var(--blue); color: #fff; font-size: calc(36 * var(--unit)); font-weight: 800;
+  }
+  .ct-person-info { min-width: 0; flex: 1; }
+  html body .ct-person h2 { font-size: calc(32 * var(--unit)); font-weight: 800; line-height: 1.2; letter-spacing: -.035em; }
+  html body .ct-person p {
+    display: flex; align-items: center; gap: calc(13 * var(--unit)); margin-top: calc(9 * var(--unit)); color: var(--muted);
+    font-size: calc(24 * var(--unit)); line-height: 1.3; letter-spacing: -.04em;
+  }
+  .ct-person p svg { width: calc(30 * var(--unit)); height: calc(26 * var(--unit)); flex: none; color: var(--blue); }
+  .ct-mail {
+    width: calc(88 * var(--unit)); min-height: calc(84 * var(--unit)); flex: none; display: grid; place-items: center;
+    padding-left: calc(20 * var(--unit)); border-left: 1px solid #d1dcee; color: var(--blue);
+  }
+  .ct-mail svg { width: calc(42 * var(--unit)); height: calc(36 * var(--unit)); }
+  .ct-mail:hover { color: #004acb; }
+  .ct-feedback { margin: calc(44 * var(--unit)) calc(4 * var(--unit)) 0; padding: calc(24 * var(--unit)) calc(39 * var(--unit)) calc(23 * var(--unit)); }
+  .ct-feedback-head { display: flex; align-items: center; gap: calc(36 * var(--unit)); margin-bottom: calc(28 * var(--unit)); }
+  .ct-feedback-head > svg { width: calc(100 * var(--unit)); height: calc(94 * var(--unit)); flex: none; color: var(--blue); }
+  html body .ct-feedback h2 { font-size: calc(44 * var(--unit)); font-weight: 800; line-height: 1.2; letter-spacing: -.045em; }
+  html body .ct-feedback-head p { margin-top: calc(8 * var(--unit)); color: var(--muted); font-size: calc(24 * var(--unit)); line-height: 1.4; letter-spacing: -.035em; }
+  html body .ct-page .ct-feedback textarea {
+    display: block; width: 100%; min-height: calc(146 * var(--unit)); margin: 0; padding: calc(19 * var(--unit)) calc(26 * var(--unit));
+    border: 1.5px solid #d3deee; border-radius: calc(17 * var(--unit)); background: #fff; color: var(--ink);
+    font: inherit; font-size: calc(24 * var(--unit)); letter-spacing: -.035em; line-height: 1.55; box-shadow: none; resize: vertical;
+  }
+  .ct-feedback textarea::placeholder { color: var(--muted); opacity: 1; }
+  html body .ct-feedback textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(0,91,247,.12); }
+  html body .ct-feedback .ct-count {
+    margin: calc(12 * var(--unit)) 0 calc(9 * var(--unit)); color: var(--muted); font-size: calc(24 * var(--unit));
+    line-height: 1.3; font-variant-numeric: tabular-nums; text-align: right;
+  }
+  html body .ct-feedback .ct-send {
+    display: inline-flex; align-items: center; justify-content: center; gap: calc(20 * var(--unit)); min-height: calc(81 * var(--unit));
+    margin: 0; padding-inline: calc(38 * var(--unit)); border: 0; border-radius: calc(20 * var(--unit)); background: var(--blue); color: #fff;
+    font: inherit; font-size: calc(24 * var(--unit)); font-weight: 800; letter-spacing: -.025em; box-shadow: none;
+  }
+  .ct-send svg { width: calc(35 * var(--unit)); height: calc(35 * var(--unit)); flex: none; }
+  html body .ct-feedback .ct-send:hover { background: #004fdc; }
+  .ct-page :is(a, button):focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+  html body .ct-feedback .ct-status { margin: 0 0 16px; padding: 12px 14px; border-radius: 10px; background: #e9f8f1; color: #0f6b47; }
+  html body .ct-feedback .ct-status.error { background: #fff1f2; color: #b42318; }
+  .ct-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin: clamp(22px, 4cqi, 55px) 4px 0; font-size: .875rem; }
+  .ct-footer a { margin-inline-start: .3em; color: #1d4ed8; overflow-wrap: anywhere; }
+  @container (max-width: 660px) {
+    .ct-page { padding-top: 23px; }
+    html body .ct-title h1 { font-size: clamp(40px, 10cqi, 55px); }
+    html body .ct-title p { font-size: 16px; letter-spacing: -.02em; }
+    .ct-team { grid-template-columns: 1fr; }
+    .ct-person { padding-inline: 16px; gap: 14px; min-height: 89px; }
+    .ct-avatar { width: 56px; font-size: 20px; }
+    html body .ct-person h2 { font-size: 18px; }
+    html body .ct-person p { gap: 5px; font-size: 13px; }
+    .ct-person p svg { width: 17px; height: 16px; }
+    .ct-mail { width: 44px; min-height: 44px; padding-left: 8px; }
+    .ct-mail svg { width: 25px; height: 24px; }
+    .ct-feedback { margin-inline: 0; padding: 16px; }
+    .ct-feedback-head { align-items: flex-start; gap: 12px; }
+    .ct-feedback-head > svg { width: 47px; height: 47px; }
+    html body .ct-feedback h2 { font-size: 26px; }
+    html body .ct-feedback-head p { font-size: 15px; }
+    html body .ct-page .ct-feedback textarea { min-height: 115px; padding: 12px; font-size: 16px; }
+  }
 </style>
 </head>
 <body class="pg-contact">
 {% include "_nav.html" %}
+{% set team = [
+  {"name": "Aoun Abbas", "initials": "AA", "email": "aounabbassadhana@gmail.com"},
+  {"name": "Hashim Amjid", "initials": "HA", "email": "hashimamjad047@gmail.com"}
+] %}
 
-<div class="ct">
-  <div class="ct-head">
-    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#0B58FD" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 8l9 6 9-6"/></svg></span>
-    <div><h1>Contact us</h1><p>Meet the team behind Ragra, and tell us what you think.</p></div>
+<main class="ct">
+  <div class="ct-page">
+    <header class="ct-title">
+      <h1>Contact <span class="ct-accent">Us</span></h1>
+      <p>Meet the team behind Ragra, and tell us what you think.</p>
+    </header>
+
+    <div class="ct-team" aria-label="Ragra Reminder team">
+      {% for member in team %}
+      <div class="ct-person">
+        <span class="ct-avatar" aria-hidden="true">{{ member.initials }}</span>
+        <div class="ct-person-info">
+          <h2>{{ member.name }}</h2>
+          <p><svg viewBox="0 0 28 24" fill="currentColor" aria-hidden="true"><circle cx="11" cy="7" r="5"/><circle cx="21" cy="9" r="4"/><path d="M2 19a7 7 0 0 1 7-7h4a7 7 0 0 1 7 7v2H2zm18 2v-2a9 9 0 0 0-2-5h3a5 5 0 0 1 5 5v2z"/></svg>Ragra Reminder team</p>
+        </div>
+        <a class="ct-mail" href="mailto:{{ member.email }}" aria-label="Email {{ member.name }}">
+          <svg viewBox="0 0 40 34" aria-hidden="true"><rect x="1" y="1" width="38" height="32" rx="8" fill="currentColor"/><path d="m6 9 14 11L34 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+
+    <form class="ct-feedback" method="post" action="/contact/feedback" aria-labelledby="feedback-heading">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token_for(request) }}">
+      <div class="ct-feedback-head">
+        <svg viewBox="0 0 100 96" aria-hidden="true"><path d="M50 5C22 5 2 23 2 44c0 16 10 28 24 34l1 14c.2 2 3 3 5 1l16-12h2c26 0 48-16 48-38S76 5 50 5Z" fill="currentColor"/><circle cx="35" cy="44" r="8" fill="#fff"/><circle cx="64" cy="44" r="8" fill="#fff"/></svg>
+        <div>
+          <h2 id="feedback-heading">Your <span class="ct-accent">Feedback</span></h2>
+          <p>Write your feedback or suggestion below.</p>
+        </div>
+      </div>
+
+      {% if sent %}<p class="ct-status" role="status">Thank you! Your feedback was saved.</p>{% endif %}
+      {% if error %}<p class="ct-status error" role="alert">{{ error }}</p>{% endif %}
+      <textarea id="msg" name="message" aria-label="Your feedback" maxlength="2000" required minlength="5" placeholder="Write your feedback or suggestion here..."></textarea>
+      <p class="ct-count"><span id="n">0</span> / 2000</p>
+      <button type="submit" class="ct-send">
+        <svg viewBox="0 0 30 30" fill="currentColor" aria-hidden="true"><path d="M27.9 2.6a1.4 1.4 0 0 0-1.5-.3L2.6 12a1.5 1.5 0 0 0 0 2.8l6.3 2.4 13.7-10-10.4 12.1v7a1 1 0 0 0 1.7.7l4-4.1 5.3 4a1.5 1.5 0 0 0 2.3-.9l2.9-22a1.4 1.4 0 0 0-.5-1.4Z"/></svg>
+        Send Feedback
+      </button>
+    </form>
+
+    <footer class="ct-footer">
+      <p>Feedback email <a href="mailto:{{ feedback_email }}">{{ feedback_email }}</a></p>
+      {% if is_owner %}<p>You are the owner. <a href="/contact/inbox">Read all feedback</a></p>{% endif %}
+    </footer>
   </div>
-
-  <div class="ct-team">
-    {% for m in team %}
-    <div class="ct-card">
-      {% if m.photo %}<div class="ct-av ph" style="background: {{ m.bg }}"><img src="{{ m.photo }}" alt="{{ m.name }}" loading="lazy"><span class="ds-in" aria-hidden="true">{{ m.initials }}</span></div>
-      {% else %}<div class="ct-av {{ m.tone }}" aria-hidden="true">{{ m.initials }}</div>{% endif %}
-      <h2>{{ m.name }}</h2>
-      <span class="role">{{ m.role }}</span>
-      <p>{{ m.tag }}</p>
-      {% if m.email %}<a class="mail" href="mailto:{{ m.email }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 8l9 6 9-6"/></svg>{{ m.email }}</a>{% endif %}
-    </div>
-    {% endfor %}
-  </div>
-
-  <p class="ct-email">Feedback email <a href="mailto:{{ feedback_email }}">{{ feedback_email }}</a></p>
-
-  {% if sent %}<div class="ct-ok" role="status">Thank you! Your feedback was saved.</div>{% endif %}
-  {% if error %}<div class="ct-err" role="alert">{{ error }}</div>{% endif %}
-
-  <form class="ct-form" method="post" action="/contact/feedback">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token_for(request) }}">
-    <h2>Send feedback</h2>
-    <p class="sub">Found a problem, or have an idea to make Ragra better? Tell us here.</p>
-
-    <span class="lbl">What is it about?</span>
-    <div class="ct-kinds">
-      <input type="radio" name="kind" id="k-suggestion" value="suggestion" checked><label for="k-suggestion">Suggestion</label>
-      <input type="radio" name="kind" id="k-bug" value="bug"><label for="k-bug">Problem</label>
-      <input type="radio" name="kind" id="k-praise" value="praise"><label for="k-praise">Something I like</label>
-      <input type="radio" name="kind" id="k-question" value="question"><label for="k-question">Question</label>
-    </div>
-
-    <span class="lbl">How is Ragra for you? (optional)</span>
-    <div class="ct-stars" role="radiogroup" aria-label="Rating">
-      {% for n in [5, 4, 3, 2, 1] %}<input type="radio" name="rating" id="r{{ n }}" value="{{ n }}"><label for="r{{ n }}" title="{{ n }} star{{ '' if n == 1 else 's' }}">&#9733;</label>{% endfor %}
-    </div>
-
-    <label class="lbl" for="msg">Your message</label>
-    <textarea id="msg" name="message" maxlength="2000" required minlength="5" placeholder="Write your feedback or suggestion here..."></textarea>
-    <div class="ct-count"><span id="n">0</span> / 2000</div>
-
-    <button type="submit" class="ct-send">Send feedback</button>
-  </form>
-
-  {% if is_owner %}<p class="ct-owner">You are the owner: <a href="/contact/inbox">read all feedback</a></p>{% endif %}
-</div>
-
+</main>
 <script>
 (function () {
-  var t = document.getElementById('msg'), n = document.getElementById('n');
-  if (t && n) t.addEventListener('input', function () { n.textContent = t.value.length; });
+  var textarea = document.getElementById('msg'), count = document.getElementById('n');
+  textarea.addEventListener('input', function () { count.textContent = textarea.value.length; });
   if (history.replaceState && /[?&](sent|error)=/.test(location.search)) history.replaceState(null, '', '/contact');
 })();
 </script>

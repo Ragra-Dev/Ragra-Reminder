@@ -149,26 +149,21 @@
   html body .dd :is(.dd-card, .dd-back) { border: 1px solid #DCE6F5; border-radius: 12px; box-shadow: none; }
   html body .dd .dd-actions :is(.go, .done) { border-radius: 12px; box-shadow: none; background: #2563EB; }
 
-  /* contact */
-  html body .ct :is(.ct-card, .ct-form) { background: #fff; border: 1px solid #DCE6F5; border-radius: 16px; box-shadow: none; }
-  html body .ct button[type=submit] { background: #2563EB; color: #fff; border-radius: 12px; box-shadow: none; }
-  html body .ct .ct-head .ic { border: 1px solid #DCE6F5; box-shadow: none; }
-
   /* ===== exact design: no extra bars, plain titles ===== */
   html body > header.dk-top, html body > header.hm-top { display: none !important; }
-  html body :is(.ui-head .ic, .ui-head .n, .dlp-head .ic, .ct-head .ic) { display: none !important; }
-  html body :is(.ui-head, .dlp-head, .ct-head) { background: none; border: 0; box-shadow: none; padding: 0; margin: 0; }
-  html body :is(.ui-head, .dlp-head, .ct-head) h1 { margin: 0; font-size: 28px; font-weight: 800; }
-  html body :is(.ui-head, .dlp-head, .ct-head) p { margin: 4px 0 0; font-size: 14px; color: #526079; }
+  html body :is(.ui-head .ic, .ui-head .n, .dlp-head .ic) { display: none !important; }
+  html body :is(.ui-head, .dlp-head) { background: none; border: 0; box-shadow: none; padding: 0; margin: 0; }
+  html body :is(.ui-head, .dlp-head) h1 { margin: 0; font-size: 28px; font-weight: 800; }
+  html body :is(.ui-head, .dlp-head) p { margin: 4px 0 0; font-size: 14px; color: #526079; }
   @media (min-width: 981px) {
     html body:has(> .appbar) { padding: 28px 32px 48px 252px; }
     html body > :is(.home, .ui, .dlp, .pf, .dd, .ct) { margin-top: 0 !important; }
   }
   @media (max-width: 980px) {
     html body:has(> .hm-top) { padding-top: 16px; }
-    html body :is(.ui-head, .dlp-head, .ct-head) { display: block; background: #2563EB; margin: -16px -14px 4px; padding: 22px 16px 16px; }
-    html body :is(.ui-head, .dlp-head, .ct-head) :is(h1, p) { color: #fff !important; }
-    html body :is(.ui-head, .dlp-head, .ct-head) h1 { font-size: 24px; }
+    html body :is(.ui-head, .dlp-head) { display: block; background: #2563EB; margin: -16px -14px 4px; padding: 22px 16px 16px; }
+    html body :is(.ui-head, .dlp-head) :is(h1, p) { color: #fff !important; }
+    html body :is(.ui-head, .dlp-head) h1 { font-size: 24px; }
   }
 
   /* home */
@@ -265,8 +260,6 @@
   /* phones hide the bottom bar on the chat, so it needs its own way back */
   @media (max-width: 980px) { html body.pg-chat .cx-head .cx-back { display: grid !important; } }
 
-  html body .ct :is(.ct-kinds, .lbl, .ct-stars, .mail), html body .ct .ct-card p { display: none; }
-
   @media (max-width: 980px) {
     html body > :is(.ui, .dlp, .pf, .ct) { margin-top: 0 !important; padding-top: 0 !important; }
     html body .pf > .ui-head { display: block; }
@@ -298,16 +291,6 @@
   html body .dd .ds-facts dt { color: #526079; } html body .dd .ds-facts dd { margin: 0; font-weight: 700; text-align: right; }
   html body .dd .ds-desc { padding: 16px; background: #fff; border: 1px solid #DCE6F5; border-radius: 16px; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
   html body .dd .dd-actions .go { background: #fff; color: #2563EB; border: 1px solid #DCE6F5; }
-
-  /* design contact: initials, name, one feedback box */
-  html body .ct .ct-team { display: flex; flex-wrap: wrap; gap: 12px; }
-  html body .ct .ct-team .ct-card { flex: 1 1 240px; display: grid; grid-template-columns: 56px 1fr; column-gap: 12px; align-items: center; justify-items: start; padding: 16px; text-align: left; overflow: visible; }
-  html body .ct .ct-card::before { content: none; }
-  html body .ct .ct-card .ct-av { grid-row: span 2; width: 56px; height: 56px; margin: 0; border: 0; box-shadow: none; border-radius: 50%; display: grid; place-items: center; background: #2563EB !important; color: #fff; font-size: 18px; font-weight: 800; }
-  html body .ct .ct-av img { display: none; }
-  html body .ct .ct-card h2 { margin: 0; font-size: 15px; }
-  html body .ct .ct-card .role { margin: 0; padding: 0; background: none; color: #526079; font-size: 13px; font-weight: 400; }
-  html body .ct .ct-form :is(h2, .sub) { display: none; }
 
   /* design chat: no avatar beside messages */
   html body .msg img.who { display: none; }

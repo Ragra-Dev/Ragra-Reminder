@@ -42,10 +42,10 @@ def test_contact_page_shows_both_people_and_the_feedback_box(client):
     assert "Aoun Abbas" in html and "Hashim Amjid" in html
     assert 'href="mailto:ragra.remainder@gmail.com"' in html      # Aoun's email is a tap-to-write link
     assert 'href="mailto:hashimamjad047@gmail.com"' in html
-    assert 'src="/static/icons/hashim-amjid.jpg"' in html          # Hashim's photo
-    assert 'src="/static/icons/aoun-abbas.jpg"' in html            # Aoun's photo
-    assert client.get("/static/icons/hashim-amjid.jpg").status_code == 200
-    assert client.get("/static/icons/aoun-abbas.jpg").status_code == 200
+    assert 'class="ct-avatar" aria-hidden="true">AA</span>' in html
+    assert 'class="ct-avatar" aria-hidden="true">HA</span>' in html
+    assert 'aria-label="Email Aoun Abbas"' in html and 'aria-label="Email Hashim Amjid"' in html
+    assert 'name="rating"' not in html and 'name="kind"' not in html
     assert 'action="/contact/feedback"' in html and "<textarea" in html
     assert 'href="/contact" class="on" aria-current="page"' in html
 
@@ -88,7 +88,7 @@ def test_feedback_is_limited_to_a_few_per_hour(client):
 
 def test_the_inbox_is_hidden_from_everyone_but_the_owner(client):
     assert client.get("/contact/inbox").status_code == 404
-    assert "read all feedback" not in client.get("/contact").text
+    assert 'href="/contact/inbox"' not in client.get("/contact").text
 
 
 def test_the_owner_can_read_everyones_feedback(tmp_path):
@@ -98,7 +98,7 @@ def test_the_owner_can_read_everyones_feedback(tmp_path):
         other = make_user(conn, google_sub="sub-other", display_name="Sana")
         repo.add_feedback(conn, user_id=other, kind="praise", rating=5, message="Love the deadline reminders!")
         conn.close()
-        assert "read all feedback" in c.get("/contact").text
+        assert 'href="/contact/inbox"' in c.get("/contact").text
         page = c.get("/contact/inbox")
         assert page.status_code == 200
         assert "Love the deadline reminders!" in page.text and "Sana" in page.text
