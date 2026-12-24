@@ -47,7 +47,8 @@ from ragra.notifications.preferences import (
     welcome_notification,
     welcome_providers,
 )
-from ragra.relevance.audience import ClassroomFilter, load_filter, save_filter
+from ragra.relevance.audience import ClassroomFilter, load_filter, save_filter, suggest_from_email
+from ragra.relevance.audience_text import DEPARTMENTS
 from ragra.relevance.profile import load_raw_profile, save_profile
 from ragra.timetable.enrollment import EnrolledCourse
 from ragra.timetable.schedule import occurrences_for_local_day, weekly_class_from_row
@@ -1632,6 +1633,8 @@ def create_app(
                 "account_picture": user_row["picture_url"] if user_row else None,
                 "profile": profile,
                 "classroom_filter": classroom_filter,
+                "classroom_filter_suggestion": suggest_from_email((user_row["email"] or "") if user_row else ""),
+                "classroom_departments": DEPARTMENTS,
                 "classroom_filter_saved": request.query_params.get("classroom_filter") == "saved",
                 "enrollment_text": _enrollment_to_text(profile.enrollment),
                 "preferences": preferences,
@@ -1645,13 +1648,22 @@ def create_app(
         )
 
     @app.post("/account/classroom-filter")
-    def update_classroom_filter(request: Request, section: str = Form(""), batch: str = Form("")):
-        try:
-            configured = ClassroomFilter.from_inputs(section, batch)
-        except ValueError as exc:
-            raise HTTPException(status_code=400, detail=str(exc)) from exc
+    def update_classroom_filter(
+        request: Request, section: str = Form(""), batch: str = Form(""),
+        department: str | None = Form(None), semester: str | None = Form(None),
+    ):
         with connect_closing(db_path) as conn:
-            save_filter(conn, user_id=_acting_user(conn, request), configured=configured)
+            user_id = _acting_user(conn, request)
+            previous = load_filter(conn, user_id=user_id)
+            try:
+                configured = ClassroomFilter.from_inputs(
+                    section, batch,
+                    department if department is not None else previous.department,
+                    semester if semester is not None else str(previous.semester or ""),
+                )
+            except ValueError as exc:
+                raise HTTPException(status_code=400, detail=str(exc)) from exc
+            save_filter(conn, user_id=user_id, configured=configured)
         return RedirectResponse("/account?classroom_filter=saved#classroom-filter", status_code=303)
 
     @app.post("/account/profile")

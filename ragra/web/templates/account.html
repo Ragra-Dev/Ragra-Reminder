@@ -183,14 +183,37 @@
 
   <section class="pf-card" id="classroom-filter" aria-labelledby="classroom-filter-heading">
     <h2 id="classroom-filter-heading">Classroom filter</h2>
-    <form class="pf-fields pf-subsection" method="post" action="/account/classroom-filter">
+    <form class="pf-fields pf-subsection" id="classroom-filter-form" method="post" action="/account/classroom-filter">
       <input type="hidden" name="csrf_token" value="{{ csrf_token_for(request) }}">
-      <p class="sub">For shared classes, show posts for your section and batch. General posts stay visible.</p>
+      <p class="sub">Ragra matches the audience named in a post. A post for Section G goes to Section G even when the batch or department is missing.</p>
       <div class="pf-filter-fields">
         <label>Section <input type="text" name="section" maxlength="1" pattern="[A-Za-z]" autocapitalize="characters" placeholder="G" value="{{ classroom_filter.section }}"></label>
         <label>Batch year <input type="text" name="batch" inputmode="numeric" maxlength="4" pattern="([0-9]{2}|20[0-9]{2})" placeholder="2025" value="{{ classroom_filter.batch }}"></label>
+        <label>Department
+          <select name="department">
+            <option value="">Any department</option>
+            {% for department in classroom_departments %}
+            <option value="{{ department }}"{% if classroom_filter.department == department %} selected{% endif %}>{{ department }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>Current semester <input type="number" name="semester" min="1" max="12" step="1" inputmode="numeric" value="{{ classroom_filter.semester or '' }}"></label>
       </div>
-      <p class="hint">Leave a field blank to include every section or batch.</p>
+      <p class="hint">Blank fields include every value for that setting. General posts stay visible.</p>
+      {% if classroom_filter_suggestion.batch %}
+      <button type="button" class="btn-ghost" id="classroom-use-suggestion"
+        data-batch="{{ classroom_filter_suggestion.batch }}" data-semester="{{ classroom_filter_suggestion.semester or '' }}">
+        Use suggested batch {{ classroom_filter_suggestion.batch }}{% if classroom_filter_suggestion.semester %} and semester {{ classroom_filter_suggestion.semester }}{% endif %}
+      </button>
+      <p class="hint">This estimate comes from your FAST email. Edit it before saving if needed.</p>
+      <script>
+      document.getElementById('classroom-use-suggestion').addEventListener('click', function () {
+        this.form.elements.batch.value = this.dataset.batch;
+        if (this.dataset.semester) this.form.elements.semester.value = this.dataset.semester;
+        this.form.elements.semester.focus();
+      });
+      </script>
+      {% endif %}
       {% if classroom_filter_saved %}<p class="flash ok-flash" role="status">Classroom filter saved.</p>{% endif %}
       <button type="submit" class="pf-primary">Save filter</button>
     </form>

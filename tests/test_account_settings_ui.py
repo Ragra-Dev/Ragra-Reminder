@@ -103,7 +103,8 @@ def test_a_new_users_account_page_opens_on_an_empty_profile(db_path, bea):
     match = re.search(r'name="enrollment"[^>]*>(.*?)</textarea>', body, re.DOTALL)
     assert match is not None
     assert match.group(1).strip() == ""
-    assert 'value="CS"' not in body  # Alice's program, not Bea's
+    program = re.search(r'<input[^>]*name="program"[^>]*value="([^"]*)"', body)
+    assert program is not None and program.group(1) == ""  # Bea's saved program is blank
 
 
 def test_the_page_shows_this_users_own_saved_notification_destination(client, db_path, alice):

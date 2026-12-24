@@ -1,11 +1,11 @@
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
 import pytest
 from fastapi.testclient import TestClient
 
 from ragra.db import repo
 from ragra.db.connection import connect_closing
-from ragra.relevance.audience import ClassroomFilter, classify, load_filter
+from ragra.relevance.audience import ClassroomFilter, classify, load_filter, suggest_from_email
 from ragra.relevance.engine import RelevanceDecision
 from ragra.relevance.profile import load_profile
 from ragra.sync.classroom_sync import sync_classroom
@@ -160,3 +160,84 @@ def test_shared_classroom_examples(title, description, section, expected):
     configured = ClassroomFilter.from_inputs(section, "25")
     result = classify(title, description, "Shared department Classroom", load_profile(), configured)
     assert result is RelevanceDecision(expected)
+
+
+@pytest.mark.parametrize(
+    "title,description,visible",
+    [
+        ("Section F", "", True),
+        ("Section H", "", False),
+        ("Quiz for CS-3F", "", True),
+        ("Quiz for CS-5F", "", False),
+        ("Quiz for AI-3F", "", False),
+        ("For CS-F", "", True),
+        ("For AI-F", "", False),
+        ("For BCS-3F", "", True),
+        ("", "Dear students of (CS-3F) and (DS-3H)", True),
+        ("", "Dear students of (DS-3F) and (CS-3H)", False),
+        ("For AI & DS students", "", False),
+        ("", "Announcement only for: BSDS-3A", False),
+        ("For AI and SE: lab instructions", "", False),
+        ("For FSC (CS & DS all sections)", "", True),
+        ("", "For FSC (AI & DS all sections)", False),
+        ("For all sections in Batch 2024", "", False),
+        ("Batch 25", "", True),
+        ("For Semester 3", "", True),
+        ("For Semesters 1, 3 and 5", "", True),
+        ("For Semester 5", "", False),
+        ("Section 3F, 3H", "", True),
+        ("Section 5F", "", False),
+        ("Assignment CS-101", "Section 6.4 of the textbook", True),
+        ("AI workshop tomorrow", "", True),
+        ("For CS-3F", "This is actually for AI-3F", True),
+        ("CS-25-F", "For Batch 24", True),
+        ("", "Section A B C D E F G H", True),
+        ("", "Department of AI: lab attendance", False),
+        ("", "Department seminar for all students", True),
+    ],
+)
+def test_filter_matches_only_explicit_department_batch_and_semester(title, description, visible):
+    configured = ClassroomFilter.from_inputs("F", "25", "CS", "3")
+    decision = classify(title, description, "Shared Classroom", load_profile(), configured)
+    assert (decision is not RelevanceDecision.OTHER_AUDIENCE) is visible
+
+
+@pytest.mark.parametrize("email", ["25i-0701@isb.nu.edu.pk", "i250701@isb.nu.edu.pk"])
+def test_email_suggests_batch_and_semester_with_fall_intake(email):
+    assert suggest_from_email(email, today=date(2026, 12, 24)) == ClassroomFilter(batch="2025", semester=3)
+    assert suggest_from_email(email, today=date(2027, 2, 1)) == ClassroomFilter(batch="2025", semester=4)
+
+
+def test_semester_suggestion_uses_only_fast_roll_numbers():
+    today = date(2026, 12, 24)
+    assert suggest_from_email("i260001@isb.nu.edu.pk", today=today).semester == 1
+    assert suggest_from_email("i240001@isb.nu.edu.pk", today=today).semester == 5
+    assert not suggest_from_email("i250701@example.com", today=today).enabled
+    assert not suggest_from_email("i270701@isb.nu.edu.pk", today=today).enabled
+
+
+def test_profile_persists_chosen_department_and_semester_without_auto_applying_email_guess(tmp_path):
+    db = tmp_path / "cohort.db"
+    with connect_closing(db) as conn:
+        uid = make_user(conn, google_sub="sample-fast-student", display_name="Sample student")
+        conn.execute("UPDATE users SET email = ? WHERE id = ?", ("i250701@isb.nu.edu.pk", uid))
+        conn.commit()
+
+    with TestClient(create_app(db)) as client:
+        sign_in(client, db, user_id=uid)
+        assert "Use suggested batch 2025" in client.get("/account").text
+        with connect_closing(db) as conn:
+            assert not load_filter(conn, user_id=uid).enabled
+
+        data = {"section": "F", "batch": "25", "department": "BSCS", "semester": "3"}
+        assert client.post("/account/classroom-filter", data=data, follow_redirects=False).status_code == 303
+        with connect_closing(db) as conn:
+            assert load_filter(conn, user_id=uid) == ClassroomFilter("F", "2025", "CS", 3)
+
+        assert client.post("/account/classroom-filter", data={**data, "semester": "19"}).status_code == 400
+
+
+def test_repeat_enrollment_can_match_its_named_section_in_another_semester():
+    configured = ClassroomFilter.from_inputs("G", "25", "CS", "3")
+    result = classify("Quiz for CS-1C", "", "OOP Theory", load_profile(), configured)
+    assert result is RelevanceDecision.RELEVANT
