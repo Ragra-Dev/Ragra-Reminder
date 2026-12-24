@@ -56,21 +56,40 @@
   .hm-av img { width: 100%; height: 100%; object-fit: cover; }
   .hm-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; max-width: 840px; margin: 0 auto; height: calc(84px + env(safe-area-inset-bottom)); padding: 0 6px env(safe-area-inset-bottom);
     background: #F8F9FD; border-radius: 30px 30px 0 0; box-shadow: 0 -6px 24px rgba(60,90,200,.10); justify-content: space-around; align-items: flex-start; }
-  .hm-nav a { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; padding-top: 15px; color: #4C559F; font: 500 12.5px/1 "Plus Jakarta Sans", system-ui, sans-serif; text-decoration: none; }
-  .hm-nav a svg { width: 23px; height: 23px; }
-  .hm-nav a.on { color: #0B47F5; font-weight: 700; }
-  .hm-nav a.on::before { content: ""; position: absolute; top: 2px; left: 50%; width: 41px; margin-left: -20.5px; height: 2.5px; border-radius: 2px; background: #0B58FD; }
+  .hm-nav > a { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; padding-top: 15px; color: #4C559F; font: 500 12.5px/1 "Plus Jakarta Sans", system-ui, sans-serif; text-decoration: none; }
+  .hm-nav > a svg { width: 23px; height: 23px; }
+  .hm-nav > a.on { color: #0B47F5; font-weight: 700; }
+  .hm-nav > a.on::before { content: ""; position: absolute; top: 2px; left: 50%; width: 41px; margin-left: -20.5px; height: 2.5px; border-radius: 2px; background: #0B58FD; }
+  .hm-account-menu { position: relative; }
+  .hm-account-menu > summary { display: flex; min-height: 57px; padding-top: 9px; flex-direction: column; align-items: center; gap: 3px;
+    list-style: none; cursor: pointer; color: #2563EB; font: 700 11.5px/1 "Nunito", system-ui, sans-serif; }
+  .hm-account-menu > summary::-webkit-details-marker { display: none; }
+  .hm-account-menu > summary svg { width: 34px; height: 34px; padding: 7px; border-radius: 11px; background: #EAF1FF; }
+  .hm-account-menu:is([open], .on) > summary svg { background: #2563EB; color: #fff; }
+  .hm-account-popover { position: absolute; inset-inline-start: 50%; bottom: calc(100% + 13px); transform: translateX(-50%);
+    width: min(240px, calc(100vw - 28px)); padding: 6px; border: 1px solid #DCE6F5; border-radius: 15px;
+    background: #fff; box-shadow: 0 10px 26px rgba(15,30,69,.20); }
+  .hm-account-popover::after { content: ""; position: absolute; top: 100%; inset-inline-start: calc(50% - 6px);
+    width: 12px; height: 12px; margin-top: -6px; transform: rotate(45deg); background: #fff; border: solid #DCE6F5; border-width: 0 1px 1px 0; }
+  .hm-account-popover form { margin: 0; }
+  html body .hm-account-popover :is(a,button) { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px;
+    padding: 8px 12px; margin: 0; border: 0; border-radius: 9px; background: #fff; color: #0F172A;
+    font: 700 14px/1.3 "Nunito", system-ui, sans-serif; text-align: start; text-decoration: none; box-shadow: none; }
+  html body .hm-account-popover :is(a,button):hover, html body .hm-account-popover a.on { background: #EFF6FF; color: #1D4ED8; }
+  .hm-account-popover svg { width: 20px; height: 20px; flex: none; color: #2563EB; }
+  .hm-account-menu :is(summary,a,button):focus-visible { outline: 2px solid #2563EB; outline-offset: -2px; }
   @media (max-width: 980px) {
     .appbar, .dock { display: none !important; }
     body:has(> .hm-top) { padding: 20px 14px 110px; }
     .hm-top { display: flex; margin: -20px -14px 4px; padding: 20px 14px 10px; height: auto; background: rgba(236,240,254,.88); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
     .hm-nav { display: flex; }
+    .hm-nav.has-account-menu { display: grid; grid-template-columns: repeat(3, minmax(0, 2fr)) 52px repeat(2, minmax(0, 3fr)); }
   }
   @media (max-width: 360px) {
     body:has(> .hm-top) { padding: 14px 10px 104px; }
     .hm-top { margin: -14px -10px 4px; padding: 14px 10px 10px; }
     .hm-top .brand-t { font-size: 17px; line-height: 17px; }
-    .hm-nav a { font-size: 12.5px; }
+    .hm-nav > a { font-size: 12.5px; }
   }
   @media (max-height: 460px) and (orientation: landscape) { .hm-nav { position: static; margin-top: 14px; border-radius: 30px; } body:has(> .hm-top) { padding-bottom: 20px; } }
 
@@ -193,13 +212,39 @@
   }
 })();
 </script>
-<nav class="hm-nav" aria-label="Main">
+<nav class="hm-nav{% if _u %} has-account-menu{% endif %}" aria-label="Main">
   <a href="/" {% if _p == '/' or _p.startswith('/announcements') or _p.startswith('/overview') %}class="on"{% endif %}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
   <a href="/chat" {% if _p.startswith('/chat') %}class="on"{% endif %}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.7A8.4 8.4 0 1 1 21 11.5z"/></svg>Chat</a>
   <a href="/tasks" {% if _p.rstrip('/') == '/tasks' %}class="on"{% endif %}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>Tasks</a>
+  {% if _u %}
+  {% from "_account_actions.html" import actions %}
+  <details class="hm-account-menu{% if _p.startswith('/deliveries') or _p.startswith('/contact') %} on{% endif %}">
+    <summary aria-label="Account menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      Menu
+    </summary>
+    <div class="hm-account-popover">{{ actions(csrf_token_for(request), _p) }}</div>
+  </details>
+  {% endif %}
   <a href="/deadlines" {% if _p.startswith('/deadlines') or _p.startswith('/missed') %}class="on"{% endif %}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Deadlines</a>
-  <a href="/account" {% if _p.startswith('/account') or _p.startswith('/deliveries') or _p.startswith('/contact') %}class="on"{% endif %}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Profile</a>
+  <a href="/account" {% if _p.startswith('/account') %}class="on"{% endif %}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Profile</a>
 </nav>
+{% if _u %}
+<script>
+(function () {
+  var menu = document.querySelector('.hm-account-menu');
+  document.addEventListener('click', function (event) {
+    if (menu.open && !menu.contains(event.target)) menu.open = false;
+  });
+  document.addEventListener('keydown', function (event) {
+    if (menu.open && event.key === 'Escape') {
+      menu.open = false;
+      menu.querySelector('summary').focus();
+    }
+  });
+})();
+</script>
+{% endif %}
 {% set _done = request.cookies.get('rg_done', '') %}
 {% if _done.isdigit() %}
 <div class="rg-undo" id="rg-undo" role="status">
