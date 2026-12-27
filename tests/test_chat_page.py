@@ -13,7 +13,7 @@ from ragra.db.connection import connect_closing
 from ragra.sync.classroom_sync import sync_classroom
 from ragra.web import csrf
 from ragra.web.app import create_app
-from tests.support import make_user, owner_id, sign_in
+from tests.support import found_in_time, make_user, owner_id, sign_in
 from tests.test_relevance_persistence import FakeClassroomClient, _item
 
 
@@ -216,6 +216,7 @@ def test_overdue_includes_work_already_marked_missed(db_path):
     with connect_closing(db_path) as conn:
         user_id = owner_id(conn)
         sync_classroom(conn, FakeClassroomClient(coursework=[item]), user_id=user_id)
+        found_in_time(conn)
         assert repo.missed_tasks(conn, user_id=user_id)
         reply = chat.answer(conn, load_config(), user_id=user_id, text="overdue")
     assert "Old homework" in reply

@@ -225,3 +225,6 @@ Cause: `_calm.html` (current design) waited for Google Fonts while the older lay
 
 ## Faster page loads (2026-12-28)
 Measured: server 35-75 ms per signed-in page; the wait is the trip user -> Vercel (Singapore) -> Azure (Sweden), with pages sent uncompressed (106-123 KB, Announcements 750 KB). Now gzipped by the app, and chat-poll.js is built into the page. `/welcome` before the change: about 0.90-0.97 s in total. Next step if still slow: show fewer announcements per page, or a server nearer to Pakistan.
+
+## Classroom decides what is done; old work hidden (2026-12-28)
+Each sync reads the student's own submissions (`ragra/sync/submissions.py`): TURNED_IN/RETURNED = done and reminders cancelled, taken back = open again. Classroom work shows "Check submission" (`POST /tasks/{id}/check`) instead of "Mark as done"; the manual button returns only when Classroom cannot be read. Missed work already past its deadline when first seen, and news posted more than 7 days before, are hidden (`?all=1` shows them; nothing deleted) and get no new calendar events. Work with no due date is not hidden. Not yet proven against a real Classroom account.

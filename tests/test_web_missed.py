@@ -14,7 +14,7 @@ from ragra.db import repo
 from ragra.db.connection import connect
 from ragra.web.app import MISSED_SECTION_PREVIEW_LIMIT, create_app
 
-from tests.support import owner_id, sign_in
+from tests.support import found_in_time, owner_id, sign_in
 
 
 @pytest.fixture
@@ -37,6 +37,7 @@ def client(tmp_path: Path):
             actual_deadline=deadline, source_published_at=repo.now_iso(), source_updated_at=repo.now_iso(), user_id=owner_id(conn),
         )
         repo.mark_missed(conn, task_id=result.task_id, user_id=owner_id(conn))
+    found_in_time(conn)
     conn.close()
 
     app = create_app(db_path)

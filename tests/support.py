@@ -23,6 +23,17 @@ def owner_id(conn: sqlite3.Connection) -> int:
     return user_id
 
 
+def found_in_time(conn: sqlite3.Connection) -> None:
+    """Make every task look like Ragra has known it for years.
+
+    Work already over when Ragra first sees it is hidden as belonging to the
+    time before the person connected (tests/test_submissions.py). Tests about
+    genuinely missed work or older news use fixed past dates, so they say so.
+    """
+    conn.execute("UPDATE tasks SET created_at = '2019-01-01T00:00:00+00:00'")
+    conn.commit()
+
+
 def make_user(conn: sqlite3.Connection, *, google_sub: str, display_name: str = "Test user") -> int:
     """Create an additional, fully independent account."""
     now = repo.now_iso()

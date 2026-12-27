@@ -29,6 +29,9 @@ class FakeClassroomClient:
     def list_courses(self):
         return [{"id": "course-1", "name": self._course_name, "courseState": "ACTIVE"}]
 
+    def list_submissions(self, course_id):
+        return []
+
     def list_course_work(self, course_id):
         return self._coursework
 

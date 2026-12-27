@@ -15,6 +15,9 @@ class FakeClient:
     def list_courses(self):
         return self._courses
 
+    def list_submissions(self, course_id):
+        return []
+
     def list_course_work(self, course_id):
         return self._coursework.get(course_id, [])
 

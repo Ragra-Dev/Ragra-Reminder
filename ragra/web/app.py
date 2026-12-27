@@ -292,6 +292,7 @@ def _deadline_card(task, now: datetime) -> dict:
         "hours_left": round(hours_left, 3),
         "left": left,
         "id": task["id"],
+        "from_classroom": task["source_type"] == "coursework",
         "title": task["title"],
         "course": task["course_code"] or task["course_name"],
         "month": when_local.strftime("%b"),
@@ -1136,7 +1137,8 @@ def create_app(
             request, "deadline_detail.html",
             {"task": task, "card": card, "reminders": reminder_rows, "history": history_rows,
              "status_label": _STATUS_LABELS.get(task["status"], str(task["status"]).replace("_", " ").capitalize()),
-             "finished": finished, "back_url": back[0], "back_label": back[1]},
+             "finished": finished, "back_url": back[0], "back_label": back[1],
+             "checked": request.query_params.get("checked", "")},
         )
 
     @app.get("/deadlines/{task_id}")
@@ -1193,12 +1195,12 @@ def create_app(
         return templates.TemplateResponse(request, "contact_inbox.html", {"items": items})
 
     @app.get("/missed")
-    def missed_full(request: Request):
+    def missed_full(request: Request, all: int = 0):
         with connect_closing(db_path) as conn:
             # No limit - this user's full list, still only this user's.
-            missed = repo.missed_tasks(conn, user_id=_acting_user(conn, request))
+            missed = repo.missed_tasks(conn, user_id=_acting_user(conn, request), include_past=bool(all))
 
-        return templates.TemplateResponse(request, "missed.html", {"missed": missed})
+        return templates.TemplateResponse(request, "missed.html", {"missed": missed, "showing_all": bool(all)})
 
     @app.get("/brief")
     def brief(request: Request):
@@ -1226,6 +1228,31 @@ def create_app(
         # Lets the next page offer "Undo" for a mistaken tap.
         response.set_cookie("rg_done", str(task_id), max_age=30, samesite="lax")
         return response
+
+    @app.post("/tasks/{task_id}/check")
+    def check_submission(request: Request, task_id: int):
+        """Ask Classroom now whether this work is handed in, instead of
+        waiting for the next sync."""
+        from ragra.adapters import user_clients
+        from ragra.config import load_config
+        from ragra.sync import submissions
+
+        with connect_closing(db_path) as conn:
+            user_id = _acting_user(conn, request)
+            task = repo.get_task_by_id(conn, user_id=user_id, task_id=task_id)
+            if task is None or task["source_type"] != "coursework":
+                raise HTTPException(status_code=404, detail="Task not found")
+            course = conn.execute(
+                "SELECT external_id FROM courses WHERE id = ? AND user_id = ?", (task["course_id"], user_id)
+            ).fetchone()
+            try:
+                client = user_clients.classroom_client_for(conn, load_config(), user_id=user_id)
+                found = client.list_submissions(course["external_id"], task["external_id"])
+                submissions.apply(conn, user_id=user_id, course_id=task["course_id"], submissions=found)
+                result = "yes" if any(submissions.is_handed_in(f) for f in found) else "no"
+            except Exception:  # noqa: BLE001 - not connected, refused or offline: say so on the page
+                result = "unknown"
+        return RedirectResponse(f"/tasks/{task_id}?checked={result}", status_code=303)
 
     @app.post("/tasks/{task_id}/undo")
     def undo_complete_task(request: Request, task_id: int):
@@ -1334,10 +1361,12 @@ def create_app(
     # never summarised, interpreted, or used to invent a deadline.
 
     @app.get("/announcements")
-    def announcements_page(request: Request):
+    def announcements_page(request: Request, all: int = 0):
         with connect_closing(db_path) as conn:
-            rows = repo.open_announcements(conn, user_id=_acting_user(conn, request))
-        return templates.TemplateResponse(request, "announcements.html", {"announcements": rows})
+            rows = repo.open_announcements(conn, user_id=_acting_user(conn, request), include_past=bool(all))
+        return templates.TemplateResponse(
+            request, "announcements.html", {"announcements": rows, "showing_all": bool(all)}
+        )
 
     @app.post("/announcements/{task_id}/create-task")
     def create_task_from_announcement(

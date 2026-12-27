@@ -652,12 +652,32 @@ def manual_tasks(
     ).fetchall()
 
 
+# Work whose deadline had already passed when Ragra first saw it belongs to the
+# time before the person connected. It is kept, but not listed.
+_LIVE_WHEN_FOUND = "(tasks.source_type != 'coursework' OR tasks.actual_deadline > tasks.created_at)"
+
+# A post up to this old when Ragra first saw it still counts as news.
+_NEWS_BEFORE_CONNECT = timedelta(days=7)
+
+
+def _was_news_when_found(row: sqlite3.Row) -> bool:
+    try:
+        posted, found = (
+            datetime.fromisoformat(str(row[name]).replace("Z", "+00:00"))
+            for name in ("source_published_at", "created_at")
+        )
+        return found - posted <= _NEWS_BEFORE_CONNECT
+    except (TypeError, ValueError):
+        return True
+
+
 def open_announcements(
-    conn: sqlite3.Connection, *, user_id: int, limit: int | None = None
+    conn: sqlite3.Connection, *, user_id: int, limit: int | None = None, include_past: bool = False
 ) -> list[sqlite3.Row]:
     """Announcements still awaiting triage, newest first. Archived ones drop
     out; already-actioned ones stay but carry their child task's id so the
-    UI can show that they were handled."""
+    UI can show that they were handled. Posts from well before the person
+    connected are left out unless include_past."""
     sql = """SELECT tasks.*, courses.course_code, courses.name AS course_name,
                     (SELECT child.id FROM tasks child
                       WHERE child.parent_task_id = tasks.id
@@ -669,9 +689,10 @@ def open_announcements(
                AND tasks.status NOT IN ('ARCHIVED', 'CANCELLED')
                AND tasks.relevance != 'other_audience'
              ORDER BY COALESCE(tasks.source_published_at, tasks.created_at) DESC"""
-    if limit is not None:
-        return conn.execute(sql + " LIMIT ?", (user_id, limit)).fetchall()
-    return conn.execute(sql, (user_id,)).fetchall()
+    rows = conn.execute(sql, (user_id,)).fetchall()
+    if not include_past:
+        rows = [row for row in rows if _was_news_when_found(row)]
+    return rows if limit is None else rows[:limit]
 
 
 def archive_task(conn: sqlite3.Connection, *, user_id: int, task_id: int) -> None:
@@ -1009,7 +1030,7 @@ def overdue_tasks(conn: sqlite3.Connection, *, user_id: int, now: str) -> list[s
 
 
 def missed_tasks(
-    conn: sqlite3.Connection, *, user_id: int, limit: int | None = None
+    conn: sqlite3.Connection, *, user_id: int, limit: int | None = None, include_past: bool = False
 ) -> list[sqlite3.Row]:
     """Tasks whose deadline passed without completion (status MISSED - see
     repo.mark_overdue_tasks_as_missed). Distinct from overdue_tasks(): an
@@ -1027,8 +1048,8 @@ def missed_tasks(
     query = """SELECT tasks.*, courses.course_code, courses.name AS course_name
                FROM tasks JOIN courses ON courses.id = tasks.course_id
                WHERE tasks.user_id = ? AND status = 'MISSED'
-               AND tasks.relevance != 'other_audience'
-               ORDER BY actual_deadline DESC"""
+               AND tasks.relevance != 'other_audience' {live}
+               ORDER BY actual_deadline DESC""".format(live="" if include_past else f"AND {_LIVE_WHEN_FOUND}")
     if limit is None:
         return conn.execute(query, (user_id,)).fetchall()
     return conn.execute(query + " LIMIT ?", (user_id, limit)).fetchall()
@@ -1036,7 +1057,8 @@ def missed_tasks(
 
 def count_missed_tasks(conn: sqlite3.Connection, *, user_id: int) -> int:
     return conn.execute(
-        "SELECT COUNT(*) AS c FROM tasks WHERE user_id = ? AND status = 'MISSED' AND relevance != 'other_audience'",
+        f"""SELECT COUNT(*) AS c FROM tasks WHERE user_id = ? AND status = 'MISSED'
+            AND relevance != 'other_audience' AND {_LIVE_WHEN_FOUND}""",
         (user_id,),
     ).fetchone()["c"]
 

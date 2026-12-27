@@ -26,10 +26,11 @@
     </a>
     {% endfor %}
   </div>
-  <p class="ds-note">Submitted it late? Mark it as done from its page.</p>
+  <p class="ds-note">Handed it in late? Ragra checks Classroom and removes it from here.</p>
   {% else %}
   <div class="ui-empty"><div class="e">&#127881;</div><b>Nothing missed</b>Every deadline so far was met. Keep it up!</div>
   {% endif %}
+  {% if not showing_all %}<p class="ds-note"><a href="/missed?all=1">Show older work from before you joined</a></p>{% endif %}
 </div>
 </body>
 </html>

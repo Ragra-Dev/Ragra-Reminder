@@ -67,13 +67,18 @@
     <div>{{ task.course_code or task.course_name }}{% if card %} &middot; {{ card.rel }}, {{ card.time }}{% endif %}</div>
     {% if card and card.left and task.status not in ('COMPLETED', 'MISSED') %}<div class="ds-left">{{ card.left }}</div>{% endif %}
     {% if task.status not in ('COMPLETED', 'CANCELLED') %}
-    <form method="post" action="/tasks/{{ task.id }}/complete">
+    {# Classroom decides about its own work; a tap only counts when Classroom cannot be read. #}
+    {% set _ask = task.source_type == 'coursework' and checked != 'unknown' %}
+    <form method="post" action="/tasks/{{ task.id }}/{{ 'check' if _ask else 'complete' }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token_for(request) }}">
-      <button type="submit">Mark as done</button>
+      <button type="submit">{{ 'Check submission' if _ask else 'Mark as done' }}</button>
     </form>
     {% endif %}
   </div>
 
+  {% if checked == 'yes' and task.status == 'COMPLETED' %}<p class="ds-note" role="status">Classroom shows this as handed in. Its reminders are off.</p>
+  {% elif checked == 'no' and task.status != 'COMPLETED' %}<p class="ds-note" role="status">Not handed in on Classroom yet{% if reminders|selectattr('state', 'equalto', 'Scheduled')|list %}, so reminders stay on{% endif %}.</p>
+  {% elif checked == 'unknown' and task.status != 'COMPLETED' %}<p class="ds-note" role="status">Ragra could not read this from Classroom. If you have handed it in, mark it as done yourself.</p>{% endif %}
   <dl class="ds-facts">
     <div><dt>Course</dt><dd>{{ task.course_name }}</dd></div>
     {% if task.source_published_at %}<div><dt>Posted</dt><dd>{{ task.source_published_at|when }}</dd></div>{% endif %}

@@ -19,7 +19,7 @@ from __future__ import annotations
 import pytest
 
 from ragra.db import repo
-from tests.support import make_user, owner_id
+from tests.support import found_in_time, make_user, owner_id
 
 
 @pytest.fixture
@@ -208,6 +208,7 @@ def test_missed_counts_do_not_include_another_users_work(conn, two_users):
 
     marked = repo.mark_overdue_tasks_as_missed(conn, user_id=alice, now="2026-09-01T00:00:00+00:00")
 
+    found_in_time(conn)
     assert marked == [alice_task]
     assert repo.count_missed_tasks(conn, user_id=alice) == 1
     assert repo.count_missed_tasks(conn, user_id=bea) == 0

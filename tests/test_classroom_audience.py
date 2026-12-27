@@ -48,6 +48,9 @@ class SharedClassroom:
     def list_courses(self):
         return [{"id": "department", "name": "Shared department Classroom"}]
 
+    def list_submissions(self, course_id):
+        return []
+
     def list_course_work(self, course_id):
         due = datetime.now(timezone.utc) + timedelta(days=3)
         return [

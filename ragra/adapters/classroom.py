@@ -344,6 +344,16 @@ class ClassroomGoogleClient:
             "courseWork",
         )
 
+    def list_submissions(self, course_id: str, course_work_id: str = "-") -> list[dict[str, Any]]:
+        """This student's own submissions; "-" means every assignment in the course."""
+        return self._list_all(
+            lambda page_token: self._service.courses()
+            .courseWork()
+            .studentSubmissions()
+            .list(courseId=course_id, courseWorkId=course_work_id, userId="me", pageSize=100, pageToken=page_token),
+            "studentSubmissions",
+        )
+
     def list_announcements(self, course_id: str) -> list[dict[str, Any]]:
         return self._list_all(
             lambda page_token: self._service.courses()

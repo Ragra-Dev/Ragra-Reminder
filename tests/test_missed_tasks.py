@@ -9,7 +9,7 @@ from ragra.db import repo
 from ragra.sync.classroom_sync import sync_classroom
 from tests.test_classroom_sync import COURSE, FakeClient
 
-from tests.support import owner_id
+from tests.support import found_in_time, owner_id
 
 
 def _make_course(conn):
@@ -167,6 +167,7 @@ def test_missed_tasks_ordered_most_recent_deadline_first(conn):
     recent_id = _missed("cw-recent", "Recently Missed Thing", 2)
     mid_id = _missed("cw-mid", "Medium Age Thing", 30)
 
+    found_in_time(conn)
     rows = repo.missed_tasks(conn, user_id=owner_id(conn))
     assert [r["id"] for r in rows] == [recent_id, mid_id, old_id]
 
@@ -188,6 +189,7 @@ def test_missed_tasks_limit_returns_only_the_most_recent(conn):
     # Sorted by days_ago ascending = most recent deadline first.
     expected_top2 = [tid for tid, _ in sorted(ids, key=lambda pair: pair[1])[:2]]
 
+    found_in_time(conn)
     limited = repo.missed_tasks(conn, limit=2, user_id=owner_id(conn))
     assert [r["id"] for r in limited] == expected_top2
     assert repo.count_missed_tasks(conn, user_id=owner_id(conn)) == 5

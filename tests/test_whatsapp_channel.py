@@ -36,7 +36,7 @@ from ragra.reminders.dispatch import dispatch_due_reminders
 from ragra.sync.classroom_sync import sync_classroom
 from ragra.web import whatsapp as wa
 from ragra.web.app import create_app
-from tests.support import make_user, owner_id, sign_in
+from tests.support import found_in_time, make_user, owner_id, sign_in
 from tests.test_discovery_notification import AnnouncementOnlyClient, _coursework
 from tests.test_relevance_persistence import FakeClassroomClient, _item
 
@@ -342,6 +342,7 @@ def test_the_snapshot_includes_missed_work_and_announcements_for_this_user_only(
             _add_task(conn, uid, f"note-{name}", f"{name} Quiz Notice")
             conn.execute("UPDATE tasks SET status = 'MISSED' WHERE title = ?", (f"{name} Late Lab",))
             conn.execute("UPDATE tasks SET source_type = 'announcement' WHERE title = ?", (f"{name} Quiz Notice",))
+        found_in_time(conn)
 
         prompt = chat.snapshot_prompt(conn, user_id=alice, question="news?", now=datetime.now(timezone.utc))
 

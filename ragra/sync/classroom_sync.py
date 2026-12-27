@@ -18,12 +18,14 @@ from ragra.relevance.audience import classify, load_filter, store_decision
 from ragra.relevance.engine import RelevanceDecision, is_relevant
 from ragra.relevance.profile import UserAcademicProfile, load_profile
 from ragra.reminders.engine import compute_reminder_plan
+from ragra.sync import submissions
 from datetime import datetime, timedelta, timezone
 
 
 class ClassroomClient(Protocol):
     def list_courses(self) -> list[dict[str, Any]]: ...
     def list_course_work(self, course_id: str) -> list[dict[str, Any]]: ...
+    def list_submissions(self, course_id: str) -> list[dict[str, Any]]: ...
     def list_announcements(self, course_id: str) -> list[dict[str, Any]]: ...
     def list_course_materials(self, course_id: str) -> list[dict[str, Any]]: ...
 
@@ -36,6 +38,7 @@ class SyncSummary:
     tasks_cancelled: int = 0
     backlog_reminders_suppressed: int = 0
     tasks_marked_missed: int = 0
+    tasks_handed_in: int = 0
     relevance_evaluated: int = 0
     relevance_other_section: int = 0
     deadlines_changed: list[dict] = field(default_factory=list)
@@ -218,6 +221,16 @@ def sync_classroom(
                     )
                 except Exception as exc:  # noqa: BLE001 - isolate one source from the others
                     summary.errors.append(f"{source_type} sync failed for {course_name!r}: {exc}")
+
+            # Before anything is judged missed: handed-in work is done.
+            if "coursework" in seen_by_source:
+                try:
+                    summary.tasks_handed_in += submissions.apply(
+                        conn, user_id=user_id, course_id=course_id,
+                        submissions=client.list_submissions(course["id"]),
+                    )
+                except Exception as exc:  # noqa: BLE001 - same isolation as the sources above
+                    summary.errors.append(f"submission check failed for {course_name!r}: {exc}")
 
             for source_type, seen_ids in seen_by_source.items():
                 cancelled = repo.cancel_tasks_missing_from_source(

@@ -19,9 +19,9 @@
     {% if meta %}<div class="meta">{{ meta }}{% if t.personal_deadline and not done %} <span class="badge personal">plan</span> {{ t.personal_deadline }}{% endif %}</div>{% endif %}
   </div>
   {% if not done %}
-  <form class="inline" method="post" action="/tasks/{{ t.id }}/complete">
+  <form class="inline" method="post" action="/tasks/{{ t.id }}/{{ 'check' if t.source_type == 'coursework' else 'complete' }}">
     <input type="hidden" name="csrf_token" value="{{ csrf }}">
-    <button type="submit">Done</button>
+    <button type="submit">{{ 'Check' if t.source_type == 'coursework' else 'Done' }}</button>
   </form>
   {% endif %}
 </div>

@@ -10,7 +10,7 @@ from ragra.db import repo
 from ragra.db.connection import connect_closing
 from ragra.web.app import create_app
 
-from tests.support import owner_id, sign_in
+from tests.support import found_in_time, owner_id, sign_in
 
 
 @pytest.fixture
@@ -39,6 +39,7 @@ def _announcement(conn, *, external_id="ann-1", title="Quiz on Friday") -> int:
         kind="INFORMATIONAL", actual_deadline=None,
         source_published_at="2026-09-01T10:00:00Z", source_updated_at="2026-09-01T10:00:00Z", user_id=owner_id(conn),
     )
+    found_in_time(conn)
     return result.task_id
 
 

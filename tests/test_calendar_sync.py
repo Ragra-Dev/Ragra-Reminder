@@ -3,7 +3,7 @@ import pytest
 from ragra.db import repo
 from ragra.sync.calendar_sync import sync_task_event
 
-from tests.support import owner_id
+from tests.support import found_in_time, owner_id
 
 
 class FakeCalendarClient:
@@ -48,6 +48,7 @@ def _make_task(conn, *, actual_deadline="2026-09-10T23:59:00+00:00", status="ACT
         source_published_at="2026-08-20T00:00:00+00:00",
         source_updated_at="2026-08-20T00:00:00+00:00", user_id=owner_id(conn),
     )
+    found_in_time(conn)
     if status != "ACTION_REQUIRED":
         conn.execute("UPDATE tasks SET status = ? WHERE id = ?", (status, result.task_id))
         conn.commit()

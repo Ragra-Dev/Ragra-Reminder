@@ -9,7 +9,7 @@ from ragra.db.connection import connect
 from ragra.tz import local_day_bounds
 from ragra.web.app import create_app
 
-from tests.support import owner_id, sign_in
+from tests.support import found_in_time, owner_id, sign_in
 
 
 @pytest.fixture
@@ -175,6 +175,7 @@ def _make_task(conn, *, external_id, title, status=None):
 
 def test_missed_task_appears_in_missed_section(client):
     conn = connect(client.db_path)
+    found_in_time(conn)
     repo.mark_missed(conn, task_id=client.task_id, user_id=owner_id(conn))
     conn.close()
 
@@ -383,6 +384,9 @@ class _FakeClassroom:
 
     def list_student_course_ids(self):
         return set(self.students)
+
+    def list_submissions(self, course_id):
+        return []
 
     def list_course_work(self, course_id):
         if self.coursework_error:
@@ -600,7 +604,7 @@ def test_tapping_a_deadline_opens_its_detail_page_inside_the_deadlines_section(c
     assert page.status_code == 200
     html = page.text
     assert "Lab 4 Report" in html and "Submit the PDF with your results." in html
-    assert "Back to Deadlines" in html and "Open in Classroom" in html and "Mark as done" in html
+    assert "Back to Deadlines" in html and "Open in Classroom" in html and "Check submission" in html
     # the sidebar keeps Deadlines highlighted while the detail is open
     assert 'href="/deadlines" class="on"' in html
 

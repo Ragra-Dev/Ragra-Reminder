@@ -96,6 +96,8 @@ def sync_task_event(
         return "unchanged"
 
     if existing is None:
+        if task["source_type"] == "coursework" and task["actual_deadline"] <= task["created_at"]:
+            return "skipped"  # already over when Ragra first saw it
         event = client.create_event(calendar_id, body)
         repo.record_calendar_event(
             conn, user_id=user_id, task_id=task_id, kind=kind, event_id=event["id"]

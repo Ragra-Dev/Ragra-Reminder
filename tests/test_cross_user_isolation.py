@@ -27,7 +27,7 @@ from ragra.db import repo
 from ragra.db.connection import connect_closing
 from ragra.web import csrf, sessions
 from ragra.web.app import create_app
-from tests.support import make_user, owner_id, sign_in
+from tests.support import found_in_time, make_user, owner_id, sign_in
 
 # Strings that must never appear in the other account's responses. Distinct
 # enough that a substring match is meaningful.
@@ -90,6 +90,7 @@ def accounts(db_path):
                 "announcement": announcement,
                 "course": course_id,
             }
+        found_in_time(conn)
     return data
 
 

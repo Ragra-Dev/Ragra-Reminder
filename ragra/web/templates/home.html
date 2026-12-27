@@ -140,7 +140,7 @@
       <div class="left"><span class="hm-pri {{ _first.level }}">{{ _first.left or _first.rel }}</span></div>
       <div class="hm-btns">
         <a href="/deadlines/{{ _first.id }}">Open</a>
-        <form method="post" action="/tasks/{{ _first.id }}/complete"><input type="hidden" name="csrf_token" value="{{ _tok }}"><button type="submit">Mark as done</button></form>
+        <form method="post" action="/tasks/{{ _first.id }}/{{ 'check' if _first.from_classroom else 'complete' }}"><input type="hidden" name="csrf_token" value="{{ _tok }}"><button type="submit">{{ 'Check submission' if _first.from_classroom else 'Mark as done' }}</button></form>
       </div>
       {% else %}<h2>Nothing due</h2><div>You&rsquo;re all caught up.</div>{% endif %}
     </div>
