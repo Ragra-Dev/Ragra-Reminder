@@ -222,3 +222,6 @@ Owner-only `/users` (404 for others; linked from Profile and Contact): total use
 
 ## Old design flashing on slow connections (2026-12-28)
 Cause: `_calm.html` (current design) waited for Google Fonts while the older layers were already drawn. Now fonts load without blocking, the page stays hidden until `_calm.html` is in, the old bottom bar markup is gone, and HTML is sent `private, no-store`. Test: `tests/test_page_design.py`. Unused templates still in the repo: `task_detail.html`, `_chat_widget.html`.
+
+## Faster page loads (2026-12-28)
+Measured: server 35-75 ms per signed-in page; the wait is the trip user -> Vercel (Singapore) -> Azure (Sweden), with pages sent uncompressed (106-123 KB, Announcements 750 KB). Now gzipped by the app, and chat-poll.js is built into the page. `/welcome` before the change: about 0.90-0.97 s in total. Next step if still slow: show fewer announcements per page, or a server nearer to Pakistan.

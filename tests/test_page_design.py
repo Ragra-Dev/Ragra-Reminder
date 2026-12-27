@@ -29,3 +29,13 @@ def test_browsers_do_not_keep_copies_of_pages(tmp_path):
     for path in ("/", "/tasks", "/welcome", "/privacy"):
         assert "no-store" in client.get(path).headers["cache-control"], path
     assert "no-store" not in client.get("/static/icons/icon-192.png").headers["cache-control"]
+
+
+def test_pages_are_sent_small_and_in_one_piece(tmp_path):
+    client = _client(tmp_path)
+    page = client.get("/tasks", headers={"Accept-Encoding": "gzip"})
+    assert page.headers["content-encoding"] == "gzip"
+    assert int(page.headers["content-length"]) < len(page.content) / 3
+    assert "window.ragraPoll = function" in page.text
+    assert "<script src=" not in page.text
+    assert "content-encoding" not in client.get("/tasks", headers={"Accept-Encoding": "identity"}).headers

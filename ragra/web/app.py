@@ -29,6 +29,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from fastapi import BackgroundTasks, FastAPI, Form, HTTPException, Request
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import PlainTextResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
@@ -325,6 +326,8 @@ def create_app(
     """
     # No public API pages: they list every endpoint to anyone who asks.
     app = FastAPI(title="Ragra", docs_url=None, redoc_url=None, openapi_url=None)
+    # Every page carries its styles (100 KB and up) and crosses two long hops.
+    app.add_middleware(GZipMiddleware, minimum_size=1000, compresslevel=6)
     from ragra.web.static_assets import PublicStaticFiles
 
     app.mount("/static", PublicStaticFiles(directory=str(_STATIC_DIR)), name="static")
@@ -336,6 +339,9 @@ def create_app(
     # in tests/test_csrf.py fails if a form is written without using it.
     # The download is offered only once the APK has been built (android/flex-test).
     templates.env.globals["flex_app_available"] = lambda: (_STATIC_DIR / "ragra-flex.apk").is_file()
+    # Built into the page: as a separate file it held up everything below it.
+    chat_poll_source = (_STATIC_DIR / "chat-poll.js").read_text(encoding="utf-8")
+    templates.env.globals["chat_poll_js"] = lambda: chat_poll_source
     templates.env.globals["csrf_token_for"] = lambda request: csrf.token_for(
         csrf.session_token_from(request)
     )

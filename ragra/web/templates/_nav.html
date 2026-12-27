@@ -36,7 +36,7 @@
 </style>
 {% include "_shell.html" %}
 {% include "_calm.html" %}
-<script src="/static/chat-poll.js"></script>
+<script>{{ chat_poll_js() | safe }}</script>
 <script>
 /* Chat records the last displayed message ID for the navigation badges. */
 (function () {
