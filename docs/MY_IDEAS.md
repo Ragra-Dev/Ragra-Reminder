@@ -198,3 +198,13 @@ Android-only download row on Profile (shows once `ragra/web/static/ragra-flex.ap
 Java/Android SDK on this PC. Not committed or deployed.
 Built 2026-12-27: tools in `E:\android-tools`, APK at `ragra/web/static/ragra-flex.apk` (gitignored, so copy it to the server
 by hand when deploying). Signing key `%USERPROFILE%\.ragra-android\test.keystore`: keep it. Next: try on a real phone.
+
+### Deployed (2026-12-27)
+Live runs `113d5b1` (services app + app-secondary updated; worker untouched). APK copied to the server by hand, served at
+`/static/ragra-flex.apk`. Rollback image `ragra-reminder-app:before-20261227-135636`, DB copy
+`~/Ragra-Reminder/backups/ragra-20261227-135636.db`. Emulator test OK (sign-in page, captcha, signed-out alert).
+Still to do: real sign-in on a phone, measure how long it lasts, then the server session test.
+Later the same day: live runs `68d80d5` (Flex box now shows on every device). Rollback `before-20261227-165407`.
+
+Decided (2026-12-27): marks and transcript show on the website (also in a phone browser); notifications only on the
+phone, none needed on the website. Waiting for saved Flex pages (in `E:\flex-samples`, outside this public repo).

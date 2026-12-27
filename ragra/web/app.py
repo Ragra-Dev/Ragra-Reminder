@@ -54,7 +54,7 @@ from ragra.timetable.enrollment import EnrolledCourse
 from ragra.timetable.schedule import occurrences_for_local_day, weekly_class_from_row
 from ragra.tz import format_stored_local, local_day_bounds, utc_iso
 from ragra import chat as chat_module
-from ragra.web import auth, csrf, google_reconnect, sessions, telegram as telegram_web, whatsapp as whatsapp_web
+from ragra.web import auth, csrf, flex_routes, google_reconnect, sessions, telegram as telegram_web, whatsapp as whatsapp_web
 
 _TEMPLATES_DIR = Path(__file__).parent / "templates"
 _STATIC_DIR = Path(__file__).parent / "static"
@@ -424,6 +424,9 @@ def create_app(
                 )
             return response
 
+        if request.url.path in ("/flex/app/link", "/flex/app/sync"):
+            return await call_next(request)  # authorised by a code or token; see flex_routes
+
         if request.url.path in ("/whatsapp/webhook", "/telegram/webhook"):
             return await call_next(request)  # authenticated by their own secret; checked in the route
 
@@ -486,6 +489,8 @@ def create_app(
             suffix = f"?next={target}" if target != "/" else ""
             return RedirectResponse(f"/welcome{suffix}", status_code=303)
         return PlainTextResponse("Sign-in required", status_code=401)
+
+    flex_routes.register(app, templates, db_path, _acting_user)
 
     @app.get("/healthz", include_in_schema=False)
     def health_check():

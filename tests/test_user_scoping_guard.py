@@ -64,6 +64,7 @@ USER_OWNED_TABLES = (
     "chat_messages",
     "push_subscriptions",
     "feedback",
+    "flex_accounts",
 )
 
 _TABLE_REFERENCE = re.compile(
@@ -172,6 +173,8 @@ def test_the_exemption_markers_are_used_sparingly():
             if any(marker in docstring for marker in EXEMPTION_MARKERS):
                 exempted.append(f"{path.name}:{node.name}")
     assert sorted(exempted) == [
+        "flex.py:link",                  # the one-time code is the key
+        "flex.py:user_for_token",        # the phone app's token is the key
         "repo.py:all_feedback",          # the owner-only feedback inbox (the route 404s for everyone else)
         "repo.py:consume_google_reconnect",
         "repo.py:consume_telegram_link_code",

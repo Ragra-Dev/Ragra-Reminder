@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ragra - Flex</title>
+{% include "_theme.html" %}
+{% include "_ui.html" %}
+<style>
+  .fx { max-width: 760px; margin: 0 auto; display: grid; gap: 14px; }
+  .fx-stack { display: grid; gap: 14px; }
+  .fx h1 { margin: 0; }
+  .fx-card { background: #fff; border: 1px solid #dce6f5; border-radius: 16px; padding: 16px; overflow-x: auto; }
+  .fx-card h2 { margin: 0 0 8px; font-size: 1.05rem; }
+  .fx-card h3 { margin: 12px 0 4px; font-size: .9rem; color: #4F5F88; }
+  .fx table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  .fx th, .fx td { text-align: left; padding: 6px 8px 6px 0; border-bottom: 1px solid #EEF2FA; }
+  .fx-bar { display: flex; flex-wrap: wrap; gap: 8px; }
+  .fx-bar select, .fx-bar button, .fx button { font: inherit; padding: 9px 14px; border-radius: 10px; border: 1px solid #C9D8F5; background: #fff; }
+  .fx button.on, .fx button.go { background: #2563EB; border-color: #2563EB; color: #fff; }
+  .fx-new { font-size: .72rem; font-weight: 700; background: #FEF3C7; color: #92400E; border-radius: 6px; padding: 2px 6px; }
+  .fx-code { font: 700 2rem/1.4 ui-monospace, monospace; letter-spacing: .15em; }
+  .fx [hidden] { display: none !important; }
+</style>
+</head>
+<body class="pg-flex">
+{% include "_nav.html" %}
+{% set _tok = csrf_token_for(request) %}
+<div class="fx">
+  <h1>Flex</h1>
+  {% if synced_at %}<p class="muted">Last checked: {{ synced_at|when }}</p>{% endif %}
+
+  {% if code %}
+  <div class="fx-card">
+    <h2>Type this code in the Ragra Flex app</h2>
+    <div class="fx-code">{{ code }}</div>
+    <p>Open the app, tap <b>Link Ragra</b> and type it. It works once, for 10 minutes.</p>
+  </div>
+  {% endif %}
+
+  {% if not data.marks and not data.transcript %}
+  <div class="fx-card">
+    <h2>Connect your Flex</h2>
+    <ol>
+      <li>On an Android phone, {% if flex_app_available() %}<a href="/static/ragra-flex.apk" download>download the Ragra Flex app</a>{% else %}install the Ragra Flex app{% endif %}.</li>
+      <li>Get a code below and type it in the app under <b>Link Ragra</b>.</li>
+      <li>In the app, tap <b>Connect Flex</b> and sign in on the Flex page.</li>
+    </ol>
+    <p>Your Flex password stays between you and Flex. Ragra stores your marks and grades so it can show them here.</p>
+  </div>
+  {% else %}
+  <div class="fx-bar">
+    <button type="button" class="on" data-tab="marks">Marks</button>
+    <button type="button" data-tab="transcript">Transcript</button>
+  </div>
+
+  <div id="fx-marks" class="fx-stack">
+    <div class="fx-bar">
+      <select id="fx-course" aria-label="Subject"><option value="">All subjects</option>
+        {% for c in data.marks or [] %}<option>{{ c.course }}</option>{% endfor %}</select>
+      <select id="fx-type" aria-label="Type"><option value="">All types</option>
+        {% for t in (data.marks or [])|map(attribute='items')|map('list')|sum(start=[])|map(attribute='type')|unique %}<option>{{ t }}</option>{% endfor %}</select>
+    </div>
+    {% for c in data.marks or [] %}
+    <div class="fx-card" data-course="{{ c.course }}">
+      <h2>{{ c.course }}</h2>
+      {% for kind, rows in c['items']|groupby('type') %}
+      <div data-type="{{ kind }}">
+        <h3>{{ kind }}</h3>
+        <table><tr><th>No.</th><th>Obtained</th><th>Total</th><th>Average</th></tr>
+          {% for i in rows %}<tr><td>{{ i.name }}{% if i.changed and i.changed > recent %} <span class="fx-new">updated</span>{% endif %}</td><td>{{ i.obtained or '-' }}</td><td>{{ i.total or '-' }}</td><td>{{ i.average or '-' }}</td></tr>{% endfor %}
+        </table>
+      </div>
+      {% else %}<p class="muted">No marks yet.</p>{% endfor %}
+    </div>
+    {% else %}<p class="muted">Marks have not been read yet.</p>{% endfor %}
+  </div>
+
+  <div id="fx-transcript" class="fx-stack" hidden>
+    {% for s in (data.transcript or [])|reverse %}
+    <div class="fx-card">
+      <h2>{{ s.semester }}</h2>
+      <table><tr><th>Subject</th><th>Cr. hrs</th><th>Grade</th></tr>
+        {% for c in s.courses %}<tr><td>{{ c.name }}</td><td>{{ c.credits }}</td><td>{{ c.grade or '-' }}</td></tr>{% endfor %}
+      </table>
+      {% if s.summary %}<p class="muted">{{ s.summary|join(' · ') }}</p>{% endif %}
+    </div>
+    {% else %}<p class="muted">Transcript has not been read yet.</p>{% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="fx-bar">
+    <form method="post" action="/flex/pair"><input type="hidden" name="csrf_token" value="{{ _tok }}">
+      <button type="submit" class="go">{{ 'Link another phone' if linked else 'Get a code' }}</button></form>
+    {% if linked or data %}
+    <form method="post" action="/flex/delete" onsubmit="return confirm('Delete your Flex marks from Ragra and unlink the phone?')">
+      <input type="hidden" name="csrf_token" value="{{ _tok }}">
+      <button type="submit">Disconnect and delete my Flex data</button></form>
+    {% endif %}
+  </div>
+</div>
+<script>
+(function () {
+  document.querySelectorAll('[data-tab]').forEach(function (b) {
+    b.onclick = function () {
+      document.querySelectorAll('[data-tab]').forEach(function (o) {
+        o.classList.toggle('on', o === b);
+        document.getElementById('fx-' + o.dataset.tab).hidden = o !== b;
+      });
+    };
+  });
+  var course = document.getElementById('fx-course'), type = document.getElementById('fx-type');
+  if (!course) return;
+  function filter() {
+    document.querySelectorAll('[data-course]').forEach(function (card) {
+      var shown = 0;
+      card.querySelectorAll('[data-type]').forEach(function (g) {
+        g.hidden = !!type.value && g.dataset.type !== type.value;
+        if (!g.hidden) shown++;
+      });
+      card.hidden = (!!course.value && card.dataset.course !== course.value) || (!!type.value && !shown);
+    });
+  }
+  course.onchange = type.onchange = filter;
+})();
+</script>
+</body>
+</html>

@@ -12,7 +12,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 
-/** Checks the session about every 15 minutes, the shortest period Android allows. */
+/** Checks Flex about every 15 minutes, the shortest period Android allows. */
 public class CheckJob extends JobService {
     private static final int ID = 1;
 
@@ -49,27 +49,29 @@ public class CheckJob extends JobService {
         String lasted = Flex.lasted(context);
         if (state == Flex.State.SIGNED_IN) {
             Flex.log(context, "signed in (" + lasted + ")");
+            for (String line : Flex.sync(context)) notify(context, line.hashCode(), line, "Open Ragra to see it.");
         } else if (state == Flex.State.UNKNOWN) {
             Flex.log(context, "could not check");
         } else {
             Flex.log(context, "SIGNED OUT after " + lasted);
             Flex.prefs(context).edit().remove("cookie").apply();
             stop(context);
-            notifySignedOut(context);
+            notify(context, ID, "Flex signed out", "Tap to sign in again.");
         }
         return state;
     }
 
-    private static void notifySignedOut(Context context) {
+    private static void notify(Context context, int id, String title, String text) {
         NotificationManager manager = context.getSystemService(NotificationManager.class);
         manager.createNotificationChannel(
-                new NotificationChannel("flex", "Flex sign-in", NotificationManager.IMPORTANCE_HIGH));
+                new NotificationChannel("flex", "Flex updates", NotificationManager.IMPORTANCE_HIGH));
         PendingIntent open = PendingIntent.getActivity(context, 0,
                 new Intent(context, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
-        manager.notify(ID, new Notification.Builder(context, "flex")
+        manager.notify(id, new Notification.Builder(context, "flex")
                 .setSmallIcon(android.R.drawable.ic_dialog_info)
-                .setContentTitle("Flex signed out")
-                .setContentText("Tap to sign in again.")
+                .setContentTitle(title)
+                .setContentText(text)
+                .setStyle(new Notification.BigTextStyle().bigText(text))
                 .setContentIntent(open)
                 .setAutoCancel(true)
                 .build());

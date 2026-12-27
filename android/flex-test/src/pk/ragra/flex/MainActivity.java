@@ -2,14 +2,12 @@ package pk.ragra.flex;
 
 import android.Manifest;
 import android.app.Activity;
-import android.content.ClipData;
-import android.content.ClipDescription;
-import android.content.ClipboardManager;
+import android.app.AlertDialog;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.PersistableBundle;
+import android.text.InputType;
 import android.view.View;
 import android.webkit.CookieManager;
 import android.webkit.WebResourceRequest;
@@ -17,12 +15,15 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-/** Test app: sign in on the real Flex page, then record how long the session lasts. */
+import org.json.JSONObject;
+
+/** Sign in on the real Flex page; Ragra gets the marks pages and the phone gets the alerts. */
 public class MainActivity extends Activity {
     private WebView web;
     private ScrollView status;
@@ -39,7 +40,7 @@ public class MainActivity extends Activity {
         LinearLayout bar = new LinearLayout(this);
         bar.addView(button("Connect Flex", v -> signIn()));
         bar.addView(button("Check now", v -> checkNow()));
-        bar.addView(button("Copy code", v -> copyCode()));
+        bar.addView(button("Link Ragra", v -> askForCode()));
         bar.addView(button("Disconnect", v -> disconnect()));
         root.addView(bar);
 
@@ -100,7 +101,8 @@ public class MainActivity extends Activity {
 
     private void show() {
         boolean connected = Flex.prefs(this).getString("cookie", null) != null;
-        log.setText((connected ? "Connected for " + Flex.lasted(this) : "Not connected")
+        log.setText((connected ? "Flex: connected for " + Flex.lasted(this) : "Flex: not connected")
+                + (Flex.prefs(this).getString("token", null) != null ? "\nRagra: linked" : "\nRagra: not linked")
                 + "\n\n" + Flex.prefs(this).getString("log", ""));
     }
 
@@ -132,6 +134,10 @@ public class MainActivity extends Activity {
                     CheckJob.start(this);
                     web.loadUrl("about:blank");
                     showStatus();
+                    new Thread(() -> {
+                        Flex.sync(getApplicationContext());
+                        runOnUiThread(this::show);
+                    }).start();
                 } else {
                     Flex.prefs(this).edit().remove("cookie").apply();
                     Toast.makeText(this, "Could not read the marks page yet", Toast.LENGTH_LONG).show();
@@ -148,20 +154,37 @@ public class MainActivity extends Activity {
         }).start();
     }
 
-    /** For the server test only: whoever holds this code is signed in to Flex as you. */
-    private void copyCode() {
-        String cookie = Flex.prefs(this).getString("cookie", null);
-        if (cookie == null) {
-            Toast.makeText(this, "Connect Flex first", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        ClipData clip = ClipData.newPlainText("Flex session", cookie);
-        PersistableBundle extras = new PersistableBundle();
-        extras.putBoolean(Build.VERSION.SDK_INT >= 33 ? ClipDescription.EXTRA_IS_SENSITIVE
-                : "android.content.extra.IS_SENSITIVE", true);
-        clip.getDescription().setExtras(extras);
-        getSystemService(ClipboardManager.class).setPrimaryClip(clip);
-        Toast.makeText(this, "Copied. Treat it like a password.", Toast.LENGTH_LONG).show();
+    private void askForCode() {
+        EditText input = new EditText(this);
+        input.setHint("Code from the Flex tab on Ragra");
+        input.setSingleLine();
+        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
+                | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        new AlertDialog.Builder(this)
+                .setTitle("Link Ragra")
+                .setView(input)
+                .setPositiveButton("Link", (d, w) -> link(input.getText().toString().trim()))
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
+    private void link(String code) {
+        showStatus();
+        new Thread(() -> {
+            try {
+                JSONObject reply = Flex.post("/flex/app/link", null, new JSONObject().put("code", code));
+                if (reply.getInt("status") == 200) {
+                    Flex.prefs(this).edit().putString("token", reply.getString("token")).apply();
+                    Flex.log(this, "linked to Ragra");
+                    Flex.sync(getApplicationContext());
+                } else {
+                    Flex.log(this, reply.optString("error", "Could not link (" + reply.getInt("status") + ")"));
+                }
+            } catch (Exception e) {
+                Flex.log(this, "could not reach Ragra");
+            }
+            runOnUiThread(this::show);
+        }).start();
     }
 
     private void disconnect() {

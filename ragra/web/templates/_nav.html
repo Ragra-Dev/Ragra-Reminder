@@ -12,6 +12,7 @@
       <a href="/chat" {% if _p.startswith('/chat') %}class="on"{% endif %}>{{ icon('chat', flat=True) }}Chat<span class="nb" hidden></span></a>
       <a href="/tasks" {% if _p.rstrip('/') == '/tasks' %}class="on"{% endif %}>{{ icon('tasks', flat=True) }}Tasks</a>
       <a href="/deadlines" {% if _p.startswith('/deadlines') or _p.startswith('/missed') %}class="on"{% endif %}>{{ icon('clock', flat=True) }}Deadlines</a>
+      <a href="/flex" {% if _p.startswith('/flex') %}class="on"{% endif %}>{{ icon('news', flat=True) }}Flex</a>
       <a href="/account" {% if _p.startswith('/account') %}class="on"{% endif %}>{{ icon('user', flat=True) }}Profile</a>
       {% if _u %}
       <div class="sidebar-account-actions">{{ actions(csrf_token_for(request), _p) }}</div>
