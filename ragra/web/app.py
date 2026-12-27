@@ -423,6 +423,10 @@ def create_app(
                     csrf.FALLBACK_COOKIE, fallback, httponly=True, samesite="strict",
                     secure=request.url.scheme == "https", path="/",
                 )
+            if response.headers.get("content-type", "").startswith("text/html"):
+                # Pages are personal and carry their own styles: a stored copy
+                # would bring back old data in an old design.
+                response.headers.setdefault("Cache-Control", "private, no-store")
             return response
 
         if request.url.path in ("/flex/app/link", "/flex/app/sync"):

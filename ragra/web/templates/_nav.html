@@ -3,6 +3,8 @@
 {% from "_icons.html" import icon, sprite %}
 {% from "_logo.html" import mark %}
 {% from "_account_actions.html" import actions %}
+{# Draw nothing until _calm.html, the last layer, has arrived; without it the older layers show. #}
+<style>body { visibility: hidden; }</style>
 {{ sprite() }}
 <header class="appbar">
   <div class="appbar-inner">
@@ -27,19 +29,13 @@
     {% endif %}
   </div>
 </header>
-<nav class="dock" aria-label="Main">
-  <a href="/tasks" {% if _p.rstrip('/') == '/tasks' %}class="on"{% endif %}>{{ icon('tasks') }}Tasks</a>
-  <a href="/announcements" {% if _p.startswith('/announcements') %}class="on"{% endif %}>{{ icon('news') }}News</a>
-  <a href="/" class="center" aria-label="Today">{{ icon('today', flat=True) }}</a>
-  <a href="/chat" {% if _p.startswith('/chat') %}class="on"{% endif %}>{{ icon('chat') }}Chat<span class="nb" hidden></span></a>
-  <a href="/account" {% if _p.startswith('/account') or _p.startswith('/deliveries') %}class="on"{% endif %}>{{ icon('user') }}Profile</a>
-</nav>
 <style>
-  .tabs a, .dock a { position: relative; }
+  .tabs a { position: relative; }
   .nb { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #E5484D; color: #fff; font: 700 .68rem/18px system-ui, sans-serif; text-align: center; }
-  .dock a .nb { position: absolute; top: 0; right: 6px; }
   .nb[hidden] { display: none; }
 </style>
+{% include "_shell.html" %}
+{% include "_calm.html" %}
 <script src="/static/chat-poll.js"></script>
 <script>
 /* Chat records the last displayed message ID for the navigation badges. */
@@ -69,5 +65,3 @@
   });
 })();
 </script>
-{% include "_shell.html" %}
-{% include "_calm.html" %}

@@ -219,3 +219,6 @@ User 5 got 122 HEALTH_ALERT pushes since 2026-12-24. Causes: calendar sync rewro
 
 ## Users page (2026-12-28)
 Owner-only `/users` (404 for others; linked from Profile and Contact): total users, visited today/7/30 days, last visit. `ragra/visits.py`, `ragra/web/users_routes.py`, migration 0042 (`user_visits`: one row per person per campus day, no page names). Privacy page updated. `user_visits` is not in the uncommitted postgres_schema.sql.
+
+## Old design flashing on slow connections (2026-12-28)
+Cause: `_calm.html` (current design) waited for Google Fonts while the older layers were already drawn. Now fonts load without blocking, the page stays hidden until `_calm.html` is in, the old bottom bar markup is gone, and HTML is sent `private, no-store`. Test: `tests/test_page_design.py`. Unused templates still in the repo: `task_detail.html`, `_chat_widget.html`.

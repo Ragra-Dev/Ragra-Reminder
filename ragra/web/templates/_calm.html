@@ -1,5 +1,5 @@
 {# The plain blue design, laid over the older styles of each page: colour, shape and rows. #}
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400..800&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400..800&amp;display=swap" media="print" onload="this.media='all'">
 <style>
   :root { --heading: #0F172A; --text: #0F172A; --muted: #526079; --line: #DCE6F5; --sidebar-blue: linear-gradient(165deg, #163790, #2054CC 70%); }
   html body :is(.appbar .brand, .appbar .tabs a, .hm-nav > a) { font-family: "Nunito", "Segoe UI", system-ui, sans-serif; }
@@ -250,4 +250,6 @@
 
   /* design chat: no avatar beside messages */
   html body .msg img.who { display: none; }
+
+  html body { visibility: visible; }  /* keep last: see _nav.html */
 </style>

@@ -1,0 +1,31 @@
+"""Only the current design is ever shown: never an older layer, never a stored page."""
+
+import re
+
+from fastapi.testclient import TestClient
+
+from ragra.web.app import create_app
+
+
+def _client(tmp_path):
+    return TestClient(create_app(tmp_path / "design.db"), client=("127.0.0.1", 5000), base_url="http://127.0.0.1")
+
+
+def test_nothing_waits_on_the_network_before_the_final_style(tmp_path):
+    client = _client(tmp_path)
+    for path in ("/", "/tasks", "/deadlines", "/account", "/flex", "/contact", "/chat", "/overview"):
+        html = client.get(path).text
+        hidden = html.index("body { visibility: hidden; }")
+        shown = html.index("html body { visibility: visible; }")
+        between = html[hidden:shown]
+        assert "<script src=" not in between, path
+        for link in re.findall(r'<link[^>]*rel="stylesheet"[^>]*>', html):
+            assert 'media="print"' in link, (path, link)
+        assert 'class="dock"' not in html, path
+
+
+def test_browsers_do_not_keep_copies_of_pages(tmp_path):
+    client = _client(tmp_path)
+    for path in ("/", "/tasks", "/welcome", "/privacy"):
+        assert "no-store" in client.get(path).headers["cache-control"], path
+    assert "no-store" not in client.get("/static/icons/icon-192.png").headers["cache-control"]
