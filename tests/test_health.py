@@ -86,7 +86,8 @@ def test_recovery_then_new_failure_streak_alerts_again(conn):
         health.record_result(conn, component="classroom", success=False, error="boom", user_id=owner_id(conn))
     first = health.check_and_alert(conn, providers=[provider], user_id=owner_id(conn))
 
-    # Recovers - re-arms alerting.
+    # A day passes, then it recovers - re-arms alerting.
+    conn.execute("UPDATE pipeline_health SET last_alert_sent_at = '2026-01-01T00:00:00+00:00'")
     health.record_result(conn, component="classroom", success=True, user_id=owner_id(conn))
 
     # Fails again for a new, separate streak.
@@ -96,6 +97,43 @@ def test_recovery_then_new_failure_streak_alerts_again(conn):
 
     assert first == ["classroom"]
     assert second == ["classroom"]
+
+
+def test_flapping_component_alerts_only_once_a_day(conn):
+    provider = FakeProvider(NotifyResult(ok=True))
+    user = owner_id(conn)
+
+    for _ in range(5):
+        for _ in range(health.FAILURE_ALERT_THRESHOLD):
+            health.record_result(conn, component="calendar", success=False, error="boom", user_id=user)
+        health.check_and_alert(conn, providers=[provider], user_id=user)
+        health.record_result(conn, component="calendar", success=True, user_id=user)
+
+    assert len(provider.calls) == 1
+
+
+def test_an_outage_that_never_recovers_is_not_repeated_the_next_day(conn):
+    provider = FakeProvider(NotifyResult(ok=True))
+    user = owner_id(conn)
+    for _ in range(health.FAILURE_ALERT_THRESHOLD):
+        health.record_result(conn, component="calendar", success=False, error="boom", user_id=user)
+    health.check_and_alert(conn, providers=[provider], user_id=user)
+
+    conn.execute("UPDATE pipeline_health SET last_alert_sent_at = '2026-01-01T00:00:00+00:00'")
+
+    assert health.check_and_alert(conn, providers=[provider], user_id=user) == []
+
+
+def test_alert_text_does_not_carry_raw_google_errors(conn):
+    provider = FakeProvider(NotifyResult(ok=True))
+    user = owner_id(conn)
+    raw = '<HttpError 403 when requesting https://example.invalid/x returned "Rate Limit Exceeded">'
+    for _ in range(health.FAILURE_ALERT_THRESHOLD):
+        health.record_result(conn, component="calendar", success=False, error=raw, user_id=user)
+    health.check_and_alert(conn, providers=[provider], user_id=user)
+
+    assert "http" not in provider.calls[0].lower()
+    assert "limiting requests" in provider.calls[0]
 
 
 def test_multiple_failing_components_are_combined_into_one_alert(conn):

@@ -208,3 +208,11 @@ Later the same day: live runs `68d80d5` (Flex box now shows on every device). Ro
 
 Decided (2026-12-27): marks and transcript show on the website (also in a phone browser); notifications only on the
 phone, none needed on the website. Waiting for saved Flex pages (in `E:\flex-samples`, outside this public repo).
+
+### Flex first version deployed (2026-12-27)
+Live runs `bfcd90c`: Flex tab, app 1.0 (Link Ragra, sync, phone alerts). Rollback `ragra-reminder-app:before-20261227-175415`.
+Parser built from the public Jugaadu-Flex-2 page structure, NOT yet checked against a real account. If marks do not
+show, check `ragra/flex.py` first (server-only fix). `flex_accounts` is not yet in the uncommitted postgres_schema.sql.
+
+## Repeated error alerts fix (2026-12-28)
+User 5 got 122 HEALTH_ALERT pushes since 2026-12-24. Causes: calendar sync rewrote every event each run (Google rate limit), and one success re-armed the alert. Fix in `ragra/health.py` (max one a day, plain wording), `ragra/sync/calendar_sync.py` + migration 0041 (`body_hash`, skip unchanged events). Tested, committed and deployed 2026-12-28. Still open: one Classroom course returns 403 on every run; `body_hash` is not in the uncommitted postgres_schema.sql.

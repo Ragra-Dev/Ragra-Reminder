@@ -9,6 +9,8 @@ work was due.
 
 from __future__ import annotations
 
+import hashlib
+import json
 import sqlite3
 from datetime import datetime, timedelta
 from typing import Any
@@ -36,6 +38,14 @@ def _event_body(task: sqlite3.Row) -> dict[str, Any]:
     }
 
 
+def _remember_body(conn: sqlite3.Connection, user_id: int, event_id: str, body_hash: str) -> None:
+    conn.execute(
+        "UPDATE calendar_events SET body_hash = ? WHERE user_id = ? AND google_event_id = ?",
+        (body_hash, user_id, event_id),
+    )
+    conn.commit()
+
+
 def sync_task_event(
     conn: sqlite3.Connection,
     client: CalendarClient,
@@ -47,7 +57,7 @@ def sync_task_event(
 ) -> str:
     """Reconcile a single task's calendar event.
 
-    Returns 'created', 'updated', 'removed', or 'skipped'.
+    Returns 'created', 'updated', 'unchanged', 'removed', or 'skipped'.
 
     `calendar_id` names a calendar in the *caller's* Google account, so the
     task lookup is scoped to user_id: writing one user's deadline into
@@ -78,18 +88,26 @@ def sync_task_event(
         return "skipped"
 
     body = _event_body(task)
+    body_hash = hashlib.sha256(json.dumps(body, sort_keys=True).encode("utf-8")).hexdigest()
+
+    # Writing an identical event again every run is what exhausts Google's
+    # rate limit, so only send what changed.
+    if existing is not None and existing["body_hash"] == body_hash:
+        return "unchanged"
 
     if existing is None:
         event = client.create_event(calendar_id, body)
         repo.record_calendar_event(
             conn, user_id=user_id, task_id=task_id, kind=kind, event_id=event["id"]
         )
+        _remember_body(conn, user_id, event["id"], body_hash)
         return "created"
 
     client.update_event(calendar_id, existing["google_event_id"], body)
     repo.record_calendar_event(
         conn, user_id=user_id, task_id=task_id, kind=kind, event_id=existing["google_event_id"]
     )
+    _remember_body(conn, user_id, existing["google_event_id"], body_hash)
     return "updated"
 
 
@@ -113,7 +131,7 @@ def sync_all_task_events(
         ).fetchall()
     }
 
-    counts = {"created": 0, "updated": 0, "removed": 0, "skipped": 0}
+    counts = {"created": 0, "updated": 0, "unchanged": 0, "removed": 0, "skipped": 0}
     for task_id in sorted(task_ids):
         outcome = sync_task_event(
             conn, client, user_id=user_id, calendar_id=calendar_id, task_id=task_id

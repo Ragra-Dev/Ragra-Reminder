@@ -15,12 +15,14 @@ streak to zero and re-arms alerting for a future failure; a failed run
 increments the streak. Once the streak reaches FAILURE_ALERT_THRESHOLD, the
 next check sends one alert and records last_alert_sent_at so it is not
 sent again until the component recovers (streak resets) and later fails
-again.
+again - and never more than once a day, so a component that keeps flipping
+between working and failing cannot flood someone's phone.
 """
 
 from __future__ import annotations
 
 import sqlite3
+from datetime import datetime, timedelta, timezone
 
 from ragra.adapters.notify import Notification, NotificationProvider, send_to_all_providers
 from ragra.db import repo
@@ -29,6 +31,21 @@ from ragra.db import repo
 # long enough to ignore a single transient blip, short enough that a real
 # outage doesn't go unnoticed for the day.
 FAILURE_ALERT_THRESHOLD = 3
+
+# The shortest gap between two alerts about the same component.
+ALERT_COOLDOWN = timedelta(hours=24)
+
+
+def _plain_reason(error: str | None) -> str:
+    """What a person can read. Raw Google API errors carry URLs and JSON."""
+    text = error or ""
+    if "rate limit" in text.lower() or "ratelimit" in text.lower():
+        return "Google is limiting requests for now; Ragra will keep trying"
+    if "403" in text:
+        return "Google refused access to some items"
+    if not text or "HttpError" in text or "http" in text.lower():
+        return "it keeps failing; Ragra will keep trying"
+    return text[:200]
 
 
 def record_result(
@@ -49,12 +66,11 @@ def record_result(
     if success:
         conn.execute(
             """INSERT INTO pipeline_health
-                 (user_id, component, consecutive_failures, last_success_at, last_alert_sent_at)
-               VALUES (?, ?, 0, ?, NULL)
+                 (user_id, component, consecutive_failures, last_success_at)
+               VALUES (?, ?, 0, ?)
                ON CONFLICT(user_id, component) DO UPDATE SET
                  consecutive_failures = 0,
-                 last_success_at = excluded.last_success_at,
-                 last_alert_sent_at = NULL""",
+                 last_success_at = excluded.last_success_at""",
             (user_id, component, now),
         )
         conn.commit()
@@ -91,17 +107,20 @@ def check_and_alert(
 
     rows = conn.execute(
         """SELECT * FROM pipeline_health
-           WHERE user_id = ? AND consecutive_failures >= ? AND last_alert_sent_at IS NULL""",
-        (user_id, FAILURE_ALERT_THRESHOLD),
+           WHERE user_id = ? AND consecutive_failures >= ?
+             AND (last_alert_sent_at IS NULL
+                  OR (last_success_at > last_alert_sent_at AND last_alert_sent_at < ?))""",
+        (user_id, FAILURE_ALERT_THRESHOLD,
+         (datetime.now(timezone.utc) - ALERT_COOLDOWN).isoformat()),
     ).fetchall()
     if not rows:
         return []
 
     lines = [
-        f"- {r['component']}: failing {r['consecutive_failures']} consecutive runs ({r['last_error'] or 'no error detail'})"
+        f"- {r['component']}: {_plain_reason(r['last_error'])}"
         for r in rows
     ]
-    message = "Ragra health alert - needs attention:\n" + "\n".join(lines)
+    message = "Ragra could not update some things:\n" + "\n".join(lines)
     notification = Notification(text=message, category="HEALTH_ALERT")
 
     def _record(provider_name: str, result) -> None:

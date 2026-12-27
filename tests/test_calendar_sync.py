@@ -67,7 +67,7 @@ def test_creates_event_for_new_task_with_deadline(conn):
     assert row["google_event_id"] in client.events
 
 
-def test_repeated_sync_updates_does_not_duplicate(conn):
+def test_repeated_sync_does_not_duplicate_or_rewrite(conn):
     task_id = _make_task(conn)
     client = FakeCalendarClient()
 
@@ -75,9 +75,9 @@ def test_repeated_sync_updates_does_not_duplicate(conn):
     sync_task_event(conn, client, calendar_id="primary", task_id=task_id, user_id=owner_id(conn))
     outcome = sync_task_event(conn, client, calendar_id="primary", task_id=task_id, user_id=owner_id(conn))
 
-    assert outcome == "updated"
+    assert outcome == "unchanged"
     assert client.create_calls == 1
-    assert client.update_calls == 2
+    assert client.update_calls == 0
     assert len(client.events) == 1
 
     rows = conn.execute("SELECT COUNT(*) AS c FROM calendar_events WHERE task_id = ?", (task_id,)).fetchall()
@@ -151,7 +151,7 @@ def test_missed_task_keeps_its_calendar_event(conn):
     repo.mark_missed(conn, task_id=task_id, user_id=owner_id(conn))
     outcome = sync_task_event(conn, client, calendar_id="primary", task_id=task_id, user_id=owner_id(conn))
 
-    assert outcome == "updated"
+    assert outcome == "unchanged"
     assert len(client.events) == 1
 
 
