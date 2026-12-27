@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ragra - Users</title>
+{% include "_theme.html" %}
+{% include "_ui.html" %}
+<style>
+  .us { max-width: 860px; margin: 0 auto; display: grid; gap: 14px; }
+  .us h1 { margin: 0; }
+  .us-nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+  .us-card { background: #fff; border: 1px solid #dce6f5; border-radius: 16px; padding: 16px; min-width: 0; }
+  .us-nums strong { display: block; font-size: 1.8rem; line-height: 1.2; }
+  .us-nums span, .us .note { color: #4F5F88; font-size: .88rem; }
+  .us .note { margin: 0; }
+  .us-table { overflow-x: auto; }
+  .us table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  .us th, .us td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #e8eef8; white-space: nowrap; }
+  .us th { color: #4F5F88; font-size: .8rem; }
+  .us tr:last-child td { border-bottom: 0; }
+</style>
+</head>
+<body>
+{% include "_nav.html" %}
+<div class="us">
+  <h1>Users</h1>
+  <div class="us-nums">
+    <div class="us-card"><strong>{{ total }}</strong><span>Total users</span></div>
+    <div class="us-card"><strong>{{ today }}</strong><span>Visited today</span></div>
+    <div class="us-card"><strong>{{ week }}</strong><span>Visited in 7 days</span></div>
+    <div class="us-card"><strong>{{ month }}</strong><span>Visited in 30 days</span></div>
+    <div class="us-card"><strong>{{ new_week }}</strong><span>Joined in 7 days</span></div>
+  </div>
+  <div class="us-card us-table">
+    <table>
+      <thead><tr><th>Name</th><th>Last visit</th><th>Joined</th><th>Days active (30)</th></tr></thead>
+      <tbody>
+      {% for p in people %}
+        <tr><td>{{ p.display_name or p.email or "Unknown" }}</td><td>{{ p.last_at | when if p.last_at else "Not recorded yet" }}</td>
+          <td>{{ p.created_at | when }}</td><td>{{ p.days_30 }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="note">Counting started on 28 Dec 2026, so the 7 and 30 day numbers fill up over time. Only you can open this page.</p>
+</div>
+</body>
+</html>

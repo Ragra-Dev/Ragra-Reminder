@@ -54,7 +54,7 @@ from ragra.timetable.enrollment import EnrolledCourse
 from ragra.timetable.schedule import occurrences_for_local_day, weekly_class_from_row
 from ragra.tz import format_stored_local, local_day_bounds, utc_iso
 from ragra import chat as chat_module
-from ragra.web import auth, csrf, flex_routes, google_reconnect, sessions, telegram as telegram_web, whatsapp as whatsapp_web
+from ragra.web import auth, csrf, flex_routes, users_routes, google_reconnect, sessions, telegram as telegram_web, whatsapp as whatsapp_web
 
 _TEMPLATES_DIR = Path(__file__).parent / "templates"
 _STATIC_DIR = Path(__file__).parent / "static"
@@ -1078,6 +1078,8 @@ def create_app(
         owner = getattr(settings, "owner_email", None)
         row = repo.get_user(conn, user_id=user_id)
         return bool(owner and row is not None and (row["email"] or "").strip().lower() == owner)
+
+    users_routes.register(app, templates, db_path, _acting_user, _is_owner)
 
     # --- One assignment: the same clean page from Deadlines, Tasks, chat links and reminders ----
     _REMINDER_LABELS = {

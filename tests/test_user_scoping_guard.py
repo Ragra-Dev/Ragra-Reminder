@@ -65,6 +65,7 @@ USER_OWNED_TABLES = (
     "push_subscriptions",
     "feedback",
     "flex_accounts",
+    "user_visits",
 )
 
 _TABLE_REFERENCE = re.compile(
@@ -185,6 +186,7 @@ def test_the_exemption_markers_are_used_sparingly():
         "sessions.py:lookup_session",
         "sessions.py:purge_expired_sessions",
         "sessions.py:revoke_session",
+        "visits.py:summary",             # the owner-only Users page (the route 404s for everyone else)
     ], f"the set of scoping exemptions changed: {sorted(exempted)}"
 
 

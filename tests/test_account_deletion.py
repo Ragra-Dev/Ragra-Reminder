@@ -18,7 +18,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from ragra import flex
+from ragra import flex, visits
 from ragra import accounts, crypto
 from ragra.adapters import google_credentials as gc
 from ragra.db import repo
@@ -109,6 +109,7 @@ def _populate(conn, user_id: int, key: bytes, *, label: str) -> dict:
     repo.add_feedback(conn, user_id=user_id, kind="suggestion", rating=5, message="Please add dark mode.")
     repo.save_push_subscription(conn, user_id=user_id, endpoint="https://push.example.com/x", p256dh="a", auth="b")
     flex.new_code(conn, user_id=user_id)
+    visits.record(conn, user_id=user_id)
     save_profile(
         conn, user_id=user_id, program="CS", batch_year="2025",
         enrollment_start_year=2025, enrollment_start_term="FALL",

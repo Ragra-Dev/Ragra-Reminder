@@ -181,6 +181,15 @@
     {% endif %}
   </section>
 
+  {% if viewer_is_owner(request) %}
+  <section class="pf-card" id="owner-users" aria-labelledby="owner-users-heading">
+    <h2 id="owner-users-heading">Your users</h2>
+    <div class="pf-row">
+      <div><h3><a href="/users">Users and visits</a></h3><p class="hint">How many people use Ragra, and when they last came. Only you see this.</p></div>
+    </div>
+  </section>
+  {% endif %}
+
   {% if flex_app_available() %}
   <section class="pf-card" id="flex-app" aria-labelledby="flex-app-heading">
     <h2 id="flex-app-heading">Student Flex</h2>

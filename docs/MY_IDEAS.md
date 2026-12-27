@@ -216,3 +216,6 @@ show, check `ragra/flex.py` first (server-only fix). `flex_accounts` is not yet 
 
 ## Repeated error alerts fix (2026-12-28)
 User 5 got 122 HEALTH_ALERT pushes since 2026-12-24. Causes: calendar sync rewrote every event each run (Google rate limit), and one success re-armed the alert. Fix in `ragra/health.py` (max one a day, plain wording), `ragra/sync/calendar_sync.py` + migration 0041 (`body_hash`, skip unchanged events). Tested, committed and deployed 2026-12-28. Still open: one Classroom course returns 403 on every run; `body_hash` is not in the uncommitted postgres_schema.sql.
+
+## Users page (2026-12-28)
+Owner-only `/users` (404 for others; linked from Profile and Contact): total users, visited today/7/30 days, last visit. `ragra/visits.py`, `ragra/web/users_routes.py`, migration 0042 (`user_visits`: one row per person per campus day, no page names). Privacy page updated. `user_visits` is not in the uncommitted postgres_schema.sql.
