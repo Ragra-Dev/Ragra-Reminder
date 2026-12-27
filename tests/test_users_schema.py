@@ -20,6 +20,8 @@ def test_users_table_exists_with_expected_columns(conn):
 
     assert set(columns) == {
         "id", "google_sub", "email", "display_name", "created_at", "updated_at", "picture_url",
+        "classroom_filter_department", "classroom_filter_batch",
+        "classroom_filter_section", "classroom_filter_semester",
     }
     assert columns["created_at"]["notnull"] == 1
     assert columns["updated_at"]["notnull"] == 1
@@ -125,3 +127,13 @@ def test_unlinked_user_id_is_none_once_every_user_is_linked(conn):
 
 def test_get_user_returns_none_for_unknown_id(conn):
     assert repo.get_user(conn, user_id=999999) is None
+
+
+def test_api_listing_pages_are_not_public(tmp_path):
+    from fastapi.testclient import TestClient
+
+    from ragra.web.app import create_app
+
+    client = TestClient(create_app(tmp_path / "docs.db"), base_url="http://127.0.0.1", client=("127.0.0.1", 5000))
+    for path in ("/docs", "/redoc", "/openapi.json"):
+        assert client.get(path).status_code == 404

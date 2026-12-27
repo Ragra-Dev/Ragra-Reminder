@@ -323,7 +323,8 @@ def create_app(
     PKCE/ownership handling is testable without a real Classroom/Calendar
     consent round trip.
     """
-    app = FastAPI(title="Ragra")
+    # No public API pages: they list every endpoint to anyone who asks.
+    app = FastAPI(title="Ragra", docs_url=None, redoc_url=None, openapi_url=None)
     from ragra.web.static_assets import PublicStaticFiles
 
     app.mount("/static", PublicStaticFiles(directory=str(_STATIC_DIR)), name="static")
