@@ -169,3 +169,32 @@ Other account settings (delete account, permissions, alert forms, clear chat) si
 Added "Updates (2026-12-17)" sections to `ROADMAP.md` and `docs/PROJECT_STATUS.md` (973 tests pass). Not committed.
 Install banner (`_install.html`) deployed: live runs `b38365b`. Rollback image `ragra-reminder-app:before-20261216-213608`. Next: try install and notifications on a real phone.
 Deployed `91bb370` (sign-in page before Google, banner on first load). Rollback image `ragra-reminder-app:before-20261216-215113`. Still to try on a real phone.
+Deployed `78c34a5`: Install steps on iPhone, bottom bar on chat, back button on phone pages (`_back.html`), app icon opens Home. Rollback image `ragra-reminder-app:before-20261216-221903`.
+
+## Local run (2026-12-27)
+Dashboard runs locally with `python -m ragra.cli serve` (Python 3.11). 1062 tests pass, 2 skipped, 1 fails: `tests/test_users_schema.py` still lacks the `classroom_filter_*` columns added in `e027bec`. PostgreSQL support is still uncommitted.
+
+## New idea (2026-12-27): connect Student Flex (not built yet, details to confirm)
+Someone suggested connecting Ragra to FAST Flex (flexstudent.nu.edu.pk):
+- Notify when marks are added or changed: subject and type only (quiz, assignment, sessional, project, etc.).
+- At semester end, notify when a subject's grade is listed.
+- Never show the marks or the grade in Ragra, only that they were updated.
+Open: how to read Flex (its sign-in has a captcha), and phone vs laptop.
+
+Update (2026-12-27): I want a "Connect Flex" button like Google Classroom (read only). Ragra reads marks and
+transcript, shows them in a new section (name not decided) with filters, checks every so often and notifies.
+Notifications never include the values.
+Checked: flexstudent.nu.edu.pk/Login uses a password plus Cloudflare Turnstile (tied to their site), sets an
+`ASP.NET_SessionId` cookie, and has no Google-style permission screen. Next: test how long a sign-in lasts.
+
+Update (2026-12-27): no laptop needed; alerts must reach the phone. When Flex signs out, notify the user to sign
+in again. Proposed (waiting for my yes): small Android app only for Flex sign-in, which passes the session (not the
+password) to the Ragra server; the server checks and sends the notifications. Untested: whether Flex accepts that
+session from the server, and how long it lasts.
+
+### Flex test app (2026-12-27)
+Written: `android/flex-test/` (build with `build.sh`), `scripts/flex_session_test.py` (server-side session test),
+Android-only download row on Profile (shows once `ragra/web/static/ragra-flex.apk` exists). NOT compiled yet: no
+Java/Android SDK on this PC. Not committed or deployed.
+Built 2026-12-27: tools in `E:\android-tools`, APK at `ragra/web/static/ragra-flex.apk` (gitignored, so copy it to the server
+by hand when deploying). Signing key `%USERPROFILE%\.ragra-android\test.keystore`: keep it. Next: try on a real phone.

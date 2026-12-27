@@ -28,3 +28,7 @@ secrets/
 # Private development material - never commit; local-only per project policy
 CLAUDE.md
 .claude/
+
+# Android test app build output
+android/*/build/
+*.apk

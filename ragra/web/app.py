@@ -333,6 +333,8 @@ def create_app(
     # Every template gets the current request's CSRF token, so a form can
     # never be written without one being available - and the structural test
     # in tests/test_csrf.py fails if a form is written without using it.
+    # The download is offered only once the APK has been built (android/flex-test).
+    templates.env.globals["flex_app_available"] = lambda: (_STATIC_DIR / "ragra-flex.apk").is_file()
     templates.env.globals["csrf_token_for"] = lambda request: csrf.token_for(
         csrf.session_token_from(request)
     )

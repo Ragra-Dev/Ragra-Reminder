@@ -16,4 +16,8 @@ class PublicStaticFiles(StaticFiles):
                 response.headers["Cache-Control"] = "public, max-age=300"
             elif asset == Path("sw.js"):
                 response.headers["Cache-Control"] = "no-cache"
+            elif asset.suffix == ".apk":
+                # Without this Android saves the download as text and will not install it.
+                response.headers["Content-Type"] = "application/vnd.android.package-archive"
+                response.headers["Cache-Control"] = "no-cache"
         return response
