@@ -7,7 +7,6 @@
 {% include "_ui.html" %}
 <style>
   .us { max-width: 860px; margin: 0 auto; display: grid; gap: 14px; }
-  .us h1 { margin: 0; }
   .us-nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
   .us-card { background: #fff; border: 1px solid #dce6f5; border-radius: 16px; padding: 16px; min-width: 0; }
   .us-nums strong { display: block; font-size: 1.8rem; line-height: 1.2; }
@@ -23,7 +22,7 @@
 <body>
 {% include "_nav.html" %}
 <div class="us">
-  <h1>Users</h1>
+  <div class="ui-head"><div><h1>Users</h1><p>Who uses Ragra, and when they last came</p></div></div>
   <div class="us-nums">
     <div class="us-card"><strong>{{ total }}</strong><span>Total users</span></div>
     <div class="us-card"><strong>{{ today }}</strong><span>Visited today</span></div>

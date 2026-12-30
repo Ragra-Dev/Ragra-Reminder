@@ -15,17 +15,10 @@
   .cx-head { display: flex; align-items: center; gap: 14px; padding: 16px 20px; border-bottom: 1px solid var(--line); background: #fff; }
   .cx-back { display: none; width: 38px; height: 38px; border-radius: 50%; place-items: center; color: var(--ink); text-decoration: none; background: #F1F5FF; flex: none; }
   .cx-back svg { width: 20px; height: 20px; }
-  .cx-av { position: relative; width: 50px; height: 50px; flex: none; }
-  .cx-av img { width: 100%; height: 100%; border-radius: 28%; display: block; }
-  .cx-av::after { content: ""; position: absolute; right: -2px; bottom: -2px; width: 13px; height: 13px; border-radius: 50%; background: #22C55E; border: 3px solid #fff; }
   .cx-title { flex: 1; min-width: 0; }
   .cx-title b { display: block; font-size: 1.08rem; color: var(--ink); line-height: 1.25; }
   .cx-title span { font-size: .8rem; color: #16A34A; font-weight: 600; }
   .cx-title span i { font-style: normal; color: var(--ink-2); font-weight: 500; }
-  .cx-clear { display: inline-flex; align-items: center; gap: 7px; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--ink-2);
-    font: 600 .82rem/1 inherit; box-shadow: none; margin: 0; }
-  .cx-clear:hover { color: #D62F3A; border-color: #FFD5D9; background: #FFF5F6; transform: none; }
-  .cx-clear svg { width: 16px; height: 16px; }
 
   /* thread */
   .cx-thread { flex: 1; overflow-y: auto; padding: 22px 22px 10px; display: flex; flex-direction: column; gap: 14px;
@@ -99,13 +92,8 @@
       background: linear-gradient(135deg, #2F6DF3, #1D4ED8); box-shadow: 0 4px 14px -6px rgba(29,78,216,.6); z-index: 2; }
     .cx-back { display: grid; width: 40px; height: 40px; background: transparent; color: #fff; }
     .cx-back svg { width: 24px; height: 24px; }
-    .cx-av { width: 42px; height: 42px; }
-    .cx-av::after { border-color: #2558E1; }
     .cx-title b { color: #fff; font-size: 1.05rem; }
     .cx-title span { color: #CFE3FF; } .cx-title span i { color: #CFE3FF; }
-    .cx-clear { background: rgba(255,255,255,.16); border: 0; color: #fff; padding: 10px; }
-    .cx-clear span { display: none; }
-    .cx-clear:hover { background: rgba(255,255,255,.28); color: #fff; border: 0; }
 
     .cx-thread { padding: 14px 10px 8px; gap: 8px; background:
       radial-gradient(circle at 20% 15%, rgba(37,99,235,.06) 0 2px, transparent 3px) 0 0 / 38px 38px,

@@ -41,9 +41,46 @@ def test_pages_are_sent_small_and_in_one_piece(tmp_path):
     assert "content-encoding" not in client.get("/tasks", headers={"Accept-Encoding": "identity"}).headers
 
 
-def test_phone_bar_has_home_in_the_middle_and_chat_in_the_menu(tmp_path):
+def test_phone_bar_has_the_menu_in_the_middle_with_chat_inside(tmp_path):
     bar = _client(tmp_path).get("/tasks").text.split('<nav class="hm-nav')[1].split("</nav>")[0]
-    places, menu = bar.split("<details")
-    order = [places.index(f'href="{path}"') for path in ("/tasks", "/deadlines", "/", "/account")]
-    assert order == sorted(order)
-    assert 'href="/chat"' not in places and 'href="/chat"' in menu
+    left, rest = bar.split("<details")
+    menu, right = rest.split("</details>")
+    assert left.index('href="/"') < left.index('href="/tasks"')
+    assert right.index('href="/deadlines"') < right.index('href="/account"')
+    assert 'href="/chat"' in menu and 'href="/chat"' not in left + right
+
+
+def test_profile_is_short_groups_and_keeps_owner_only_settings_away_from_others(tmp_path):
+    from ragra.db.connection import connect_closing
+    from tests.support import make_user, sign_in
+
+    db = tmp_path / "design.db"
+    client = TestClient(create_app(db))
+    with connect_closing(db) as conn:
+        uid = make_user(conn, google_sub="profile-reader", display_name="Student")
+    sign_in(client, db, user_id=uid)
+    html = client.get("/account").text
+    assert re.findall(r'<h2 id="[^"]*">([^<]+)</h2>', html) == ["Google", "Alerts", "My classes", "More"]
+    assert "Hermes target" not in html and 'href="/users"' not in html
+    assert "<details open" not in html
+
+
+def test_home_counts_work_that_is_overdue_but_not_yet_marked_missed(tmp_path):
+    from datetime import datetime, timedelta, timezone
+
+    from ragra.db import repo
+    from ragra.db.connection import connect_closing
+
+    client = _client(tmp_path)
+    with connect_closing(tmp_path / "design.db") as conn:
+        uid = repo.unlinked_user_id(conn)
+        course = repo.upsert_course(conn, user_id=uid, external_id="c", name="OOP", section=None, teacher=None,
+                                    course_code="CS1004", state="ACTIVE")
+        repo.upsert_task_from_source(
+            conn, user_id=uid, course_id=course, source_type="coursework", external_id="late", title="Late lab",
+            description=None, link=None, kind="ACTIONABLE",
+            actual_deadline=(datetime.now(timezone.utc) - timedelta(hours=1)).isoformat(),
+            source_published_at=None, source_updated_at=None)
+        conn.commit()
+    tile = client.get("/").text.split("hm-tile bad")[1].split("</a>")[0]
+    assert "<b>1</b>" in tile and 'href="/deadlines"' in tile

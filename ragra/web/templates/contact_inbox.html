@@ -8,8 +8,6 @@
   .ib { --ink: #0F1B4D; --ink-2: #5A6BA8; display: flex; flex-direction: column; gap: 14px; width: 100%; box-sizing: border-box; font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif; }
   body.pg-contact > .ib { max-width: none !important; margin: 0 !important; }
   .ib > * { max-width: 900px; min-width: 0; box-sizing: border-box; }
-  .ib h1 { margin: 0; font-size: clamp(1.4rem, 3vw, 1.9rem); color: var(--ink); }
-  .ib a.back { font-weight: 700; font-size: .88rem; color: #1D4ED8; text-decoration: none; }
   .ib-item { background: #fff; border-radius: 22px; padding: 16px 20px; box-shadow: 0 14px 30px -18px rgba(37,99,235,.3), 0 2px 6px rgba(15,30,69,.04); }
   .ib-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
   .ib-top .k { padding: 3px 11px; border-radius: 999px; background: #EEF2FD; color: #3B4C93; font-size: .74rem; font-weight: 800; text-transform: capitalize; }
@@ -25,8 +23,7 @@
 <body class="pg-contact">
 {% include "_nav.html" %}
 <div class="ib">
-  <a class="back" href="/contact">&larr; Back to Contact us</a>
-  <h1>Feedback inbox <small style="font-size:.5em;color:#5A6BA8">({{ items|length }})</small></h1>
+  <div class="ui-head"><div><h1>Feedback inbox</h1><p>{{ items|length }} message{{ "" if items|length == 1 else "s" }}</p></div></div>
   {% for i in items %}
   <div class="ib-item">
     <div class="ib-top">

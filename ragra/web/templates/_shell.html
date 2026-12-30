@@ -8,8 +8,8 @@
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 845' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2398BCFD'/%3E%3Cstop offset='1' stop-color='%23578DFB'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23EAF0FF' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23A9C4FD'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 0h390v120C300 60 200 150 120 110S20 40 0 60z' fill='%23F3F5FE' opacity='.8'/%3E%3Cpath d='M390 95c-38 25-55 70-34 130s22 70 34 90z' fill='url(%23a)' opacity='.85'/%3E%3Cpath d='M390 625c-70 0-150 30-215 120c90-40 160-50 215-45z' fill='url(%23b)' opacity='.75'/%3E%3C/svg%3E") top center / 100% 100% no-repeat fixed,
       linear-gradient(180deg, #E6EBFD 0%, #ECF0FE 45%, #EEF1FE 100%) fixed; }
   :root { --clay: #FFFFFF; --heading: #0F1B4D; --text: #0F1E45; }
-  .task, .item, .field, .reminder-row, .history-row, section, .priority, .fold, .profile-card, .feature, .doc, .clay,
-  .task[class*="tone-"], .item[class*="tone-"], .field[class*="tone-"], .fold[class*="tone-"], .profile-card[class*="tone-"], section[class*="tone-"], .reminder-row[class*="tone-"] {
+  .task, .item, .field, .reminder-row, section, .priority, .fold, .feature, .doc, .clay,
+  .task[class*="tone-"], .item[class*="tone-"], .field[class*="tone-"], .fold[class*="tone-"], section[class*="tone-"], .reminder-row[class*="tone-"] {
     background: rgba(255,255,255,.94); border: 0; border-radius: 24px; box-shadow: 0 14px 30px -18px rgba(37,99,235,.38), 0 2px 6px rgba(15,30,69,.05); }
   section, .doc { border-radius: 28px; }
   .task:hover { transform: none; box-shadow: 0 18px 34px -16px rgba(37,99,235,.45), 0 2px 6px rgba(15,30,69,.05); }
@@ -21,10 +21,9 @@
   /* buttons: flat, rounded */
   button, .btn { background: #E4EAFB; color: #1D4ED8; box-shadow: none; }
   button:hover, .btn:hover { transform: none; filter: brightness(.97); box-shadow: none; }
-  section button[type=submit], .new-task button[type=submit], .btn-primary, .fold button[type=submit], .btn-secondary, .task button[type=submit] {
+  section button[type=submit], .fold button[type=submit], .task button[type=submit] {
     background: #2563EB; color: #fff; text-shadow: none; box-shadow: 0 8px 16px -6px rgba(37,99,235,.55); }
-  .btn-secondary:hover, .task button[type=submit]:hover, .btn-primary:hover { box-shadow: 0 8px 16px -6px rgba(37,99,235,.55); }
-  .btn-sun { background: #FBBF24; color: #3d2a00; text-shadow: none; box-shadow: 0 8px 16px -6px rgba(217,154,0,.55); }
+  .task button[type=submit]:hover { box-shadow: 0 8px 16px -6px rgba(37,99,235,.55); }
   .btn-ghost { background: transparent; color: var(--muted); }
   .danger button, button.btn-danger { background: #E5484D; box-shadow: 0 8px 16px -6px rgba(214,47,58,.5); }
 
@@ -79,7 +78,7 @@
   .hm-account-popover svg { width: 20px; height: 20px; flex: none; color: #2563EB; }
   .hm-account-menu :is(summary,a,button):focus-visible { outline: 2px solid #2563EB; outline-offset: -2px; }
   @media (max-width: 980px) {
-    .appbar, .dock { display: none !important; }
+    .appbar { display: none !important; }
     body:has(> .hm-top) { padding: 20px 14px 110px; }
     .hm-top { display: flex; margin: -20px -14px 4px; padding: 20px 14px 10px; height: auto; background: rgba(236,240,254,.88); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
     .hm-nav { display: flex; }
@@ -212,21 +211,21 @@
 })();
 </script>
 <nav class="hm-nav{% if _u %} has-account-menu{% endif %}" aria-label="Main">
-  {# Five equal places with Home in the middle; Chat lives in the menu. #}
+  {# Five equal places with the menu in the middle; Chat lives inside it. #}
+  <a href="/" {% if _p == '/' or _p.startswith('/announcements') or _p.startswith('/overview') %}class="on"{% endif %}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
   <a href="/tasks" {% if _p.rstrip('/') == '/tasks' %}class="on"{% endif %}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>Tasks</a>
-  <a href="/deadlines" {% if _p.startswith('/deadlines') or _p.startswith('/missed') %}class="on"{% endif %}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Deadlines</a>
-  <a href="/" {% if _p == '/' or _p.startswith('/announcements') or _p.startswith('/overview') %}class="hm-home on"{% else %}class="hm-home"{% endif %}><span class="hm-home-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Home</a>
-  <a href="/account" {% if _p.startswith('/account') %}class="on"{% endif %}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Profile</a>
   {% if _u %}
   {% from "_account_actions.html" import actions %}
   <details class="hm-account-menu{% if _p.startswith(('/chat', '/flex', '/deliveries', '/contact')) %} on{% endif %}">
     <summary>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      <span class="hm-mid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span>
       Menu<span class="nb" hidden></span>
     </summary>
     <div class="hm-account-popover"><a href="/chat" {% if _p.startswith('/chat') %} class="on" aria-current="page"{% endif %}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.7A8.4 8.4 0 1 1 21 11.5z"/></svg>Chat<span class="nb" hidden></span></a><a href="/flex"{% if _p.startswith('/flex') %} class="on" aria-current="page"{% endif %}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16M9 15v-4M14 15V8M19 15v-6"/></svg>Flex marks</a>{{ actions(csrf_token_for(request), _p) }}</div>
   </details>
   {% endif %}
+  <a href="/deadlines" {% if _p.startswith('/deadlines') or _p.startswith('/missed') %}class="on"{% endif %}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Deadlines</a>
+  <a href="/account" {% if _p.startswith('/account') %}class="on"{% endif %}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Profile</a>
 </nav>
 {% if _u %}
 <script>

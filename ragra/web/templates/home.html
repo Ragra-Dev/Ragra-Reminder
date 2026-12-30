@@ -86,10 +86,7 @@
   .hm-post div { min-width: 0; font-size: .9rem; }
   .hm-post b { display: block; font-size: .82rem; }
 
-  .hm-add { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
-  .home .hm-add input, .home .hm-input input[type=text] { height: 48px; margin: 0; padding: 0 14px; border: 1px solid #DCE6F5; border-radius: 10px; background: #fff; min-width: 0; }
-  .home .hm-add input[type=text] { flex: 1 1 160px; width: auto; }
-  .home .hm-add button { height: 48px; margin: 0; padding: 0 22px; border-radius: 10px; background: #2563EB; color: #fff; }
+  .home .hm-input input[type=text] { height: 48px; margin: 0; padding: 0 14px; border: 1px solid #DCE6F5; border-radius: 10px; background: #fff; min-width: 0; }
   .hm-bubble { padding: 14px 16px; font-size: .9rem; color: #526079; margin-bottom: 8px; }
   .hm-bubble b { display: block; color: #0F172A; }
   .hm-bubble .tx { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; }
@@ -98,12 +95,6 @@
   .home .hm-input button { width: 48px; height: 48px; flex: none; margin: 0; padding: 0; border-radius: 10px; background: #2563EB; color: #fff; display: grid; place-items: center; }
   .hm-input button svg { width: 18px; height: 18px; }
 
-  .hm-setup { padding: 16px 18px; }
-  .hm-setup ol { list-style: none; margin: 10px 0 0; padding: 0; }
-  .hm-setup li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid #DCE6F5; font-size: .9rem; }
-  .hm-setup li a { font-weight: 700; white-space: nowrap; }
-  .hm-setup li small { display: block; color: #526079; }
-  .hm-setup .ok { color: #166534; font-weight: 700; }
 
   @media (max-width: 760px) { .hm-grid { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 400px) {
@@ -148,7 +139,7 @@
       <div class="hm-tiles">
         <a class="hm-card hm-tile today" href="/deadlines"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><div><b>{{ due_today|length }}</b><span>Due today</span></div></a>
         <a class="hm-card hm-tile" href="/deadlines"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></i><div><b>{{ due_today|length + due_soon|length }}</b><span>This week</span></div></a>
-        <a class="hm-card hm-tile{{ ' bad' if missed_total }}" href="/missed"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg></i><div><b>{{ missed_total }}</b><span>Overdue</span></div></a>
+        <a class="hm-card hm-tile{{ ' bad' if missed_total or overdue }}" href="{{ '/deadlines' if overdue else '/missed' }}"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg></i><div><b>{{ missed_total + overdue|length }}</b><span>Overdue</span></div></a>
         <a class="hm-card hm-tile news" href="/announcements"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4a1 1 0 0 0 1 1h3l7 4V5L8 9H5a1 1 0 0 0-1 1z"/><path d="M18 9a4 4 0 0 1 0 6"/></svg></i><div><b>{{ home.announcements }}</b><span>New announcements</span></div></a>
       </div>
       {% set _all = home.done + due_today|length + due_soon|length %}

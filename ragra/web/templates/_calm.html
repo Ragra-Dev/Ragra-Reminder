@@ -42,7 +42,6 @@
   html body .tabset > input:checked ~ .seg label { box-shadow: none; text-shadow: none; }
   html body :is(input[type=text], input[type=date], input[type=email], input[type=tel], input[type=password], select, textarea) { border-radius: 8px; }
   html body :is(.dlp-warn, .dlp-ok, .dlp-head .ic) { border-radius: 10px; box-shadow: none; }
-  html body .dlp-warn .wi { animation: none; border-radius: 8px; }
   html body .dlp-group > h2 { color: #2563EB; }
   html body .dlp-group > h2 .dot { background: #2563EB; }
 
@@ -62,21 +61,19 @@
   html body .hm-nav > a.on, html body .hm-account-menu:is([open], .on) > summary { color: #2563EB; font-weight: 800; }
   html body .hm-account-menu:is([open], .on) > summary svg { background: none; color: inherit; }
   html body .hm-nav > a.on::before { content: none; }
-  /* Home: raised blue circle in the middle */
-  html body .hm-nav > a.hm-home { padding-top: 0; gap: 4px; }
-  .hm-home-ic { display: grid; place-items: center; width: 58px; height: 58px; margin-top: -14px; border: 4px solid #fff; border-radius: 50%; box-sizing: border-box;
+  /* Menu: raised blue circle in the middle */
+  html body .hm-account-menu > summary { padding-top: 0; gap: 4px; }
+  .hm-mid { display: grid; place-items: center; width: 58px; height: 58px; margin-top: -14px; border: 4px solid #fff; border-radius: 50%; box-sizing: border-box;
     background: #2563EB; color: #fff; box-shadow: 0 6px 14px rgba(37,99,235,.35); }
-  .hm-home-ic svg { width: 28px; height: 28px; }
-  html body .hm-nav > a.hm-home.on .hm-home-ic { background: #1D4ED8; }
+  html body .hm-account-menu > summary .hm-mid svg { width: 26px; height: 26px; color: #fff; }
+  html body .hm-account-menu:is([open], .on) > summary .hm-mid { background: #1D4ED8; }
   /* the chat fills the screen down to the bar, so the circle stays inside it there */
-  html body.pg-chat .hm-home-ic { width: 48px; height: 48px; margin-top: 2px; border-width: 2px; }
-  html body.pg-chat .hm-home-ic svg { width: 26px; height: 26px; }
+  html body.pg-chat .hm-mid { width: 48px; height: 48px; margin-top: 2px; border-width: 2px; }
   /* unread chat count, on the menu button and on Chat inside it */
-  .hm-account-menu > summary .nb { position: absolute; top: 8px; left: calc(50% + 6px); }
+  .hm-account-menu > summary .nb { position: absolute; top: -12px; left: calc(50% + 12px); min-width: 10px; padding: 0 4px; border: 2px solid #fff; box-sizing: content-box; }
+  html body.pg-chat .hm-account-menu > summary .nb { top: 0; }
   .hm-account-popover .nb { margin-inline-start: auto; }
-  /* the menu is the last place, so its box opens towards the middle */
-  html body .hm-account-popover { inset-inline: auto 6px; transform: none; bottom: calc(100% + 10px); }
-  html body .hm-account-popover::after { inset-inline: auto calc(10vw - 12px); }
+  html body .hm-account-popover { bottom: calc(100% + 24px); }
 
   /* desktop: solid blue sidebar, white top bar */
   @media (min-width: 981px) {
@@ -175,6 +172,9 @@
     html body :is(.ui-head, .dlp-head) { display: block; background: #2563EB; margin: -16px -14px 4px; padding: 22px 16px 16px; }
     html body :is(.ui-head, .dlp-head) :is(h1, p) { color: #fff !important; }
     html body :is(.ui-head, .dlp-head) h1 { font-size: 24px; }
+    /* the back button sits in the blue header, beside the title */
+    html body.has-back:has(:is(.ui-head, .dlp-head)) { padding-top: 16px !important; }
+    html body.has-back :is(.ui-head, .dlp-head) { box-sizing: border-box; min-height: 74px; padding: calc(12px + env(safe-area-inset-top)) 16px 14px 70px; }
   }
 
   /* home */
@@ -186,6 +186,8 @@
   /* deadlines: three chips */
   html body .dlp-filter button { min-height: 44px; padding: 0 18px; border-radius: 22px; border: 1px solid #D1D5DB; background: #fff; color: #0F172A; font-weight: 700; }
   html body .dlp-filter button.on { background: #2563EB; border-color: #2563EB; color: #fff; }
+  html body .dlp-group > h2 { border: 0; padding: 0; }
+  html body .dlp-filter button { box-shadow: none !important; }
   html body .dlp-group > h2 .n, html body .dlp-group > h2 .dot { display: none; }
 
   /* tasks */
@@ -271,5 +273,35 @@
   /* design chat: no avatar beside messages */
   html body .msg img.who { display: none; }
 
+  /* touch: no grey flash or double-tap wait; the pressed thing itself reacts */
+  html { -webkit-tap-highlight-color: transparent; }
+  html body :is(a, button, summary, label, select, input) { touch-action: manipulation; }
+  html body :is(button, summary, .hm-nav a) { -webkit-user-select: none; user-select: none; }
+  @media (pointer: coarse) {
+    html body :is(button, .btn, .btn-ghost, .cta) { transition: transform .12s ease, background-color .12s ease, opacity .12s ease; }
+    html body :is(button, .btn, .btn-ghost, .cta):active { transform: scale(.96); opacity: .85; }
+    html body .hm-nav > a > svg, html body .hm-mid { transition: transform .12s ease; }
+    html body .hm-nav > a:active { color: #2563EB; }
+    html body .hm-nav > a:active > svg, html body .hm-account-menu > summary:active .hm-mid { transform: scale(.88); }
+    html body .hm-account-popover :is(a, button) { min-height: 48px; }
+    html body .hm-account-popover :is(a, button):active { background: #DBE8FF; transform: none; opacity: 1; }
+    html body :is(a.ds-row, a.dl, a.pf-line, summary.pf-line):active { background: #EFF6FF; }
+    html body :is(a.ui-title, .home a):active { opacity: .7; }
+
+    /* at least 44px for a finger */
+    html body :is(button, .btn, .btn-ghost, select, input[type=number]):not(.tick) { min-height: 44px; }
+    html body .btn-ghost { display: inline-flex; align-items: center; }
+    html body #go-back, html body .cx-head .cx-back { width: 44px; height: 44px; }
+    html body .pg-links a { min-height: 44px; }
+    html body input[type=checkbox] { width: 24px; height: 24px; }
+    /* small to look at, larger to touch */
+    html body :is(.ui .tick, .hm-h a, .ui .ds-note a) { position: relative; }
+    html body :is(.ui .tick, .hm-h a, .ui .ds-note a)::after { content: ""; position: absolute; inset: 50% -8px auto; height: 44px; transform: translateY(-50%); }
+    html body .ui .tick::after { inset: 50% auto auto 50%; width: 44px; transform: translate(-50%, -50%); }
+  }
+  @media (prefers-reduced-motion: reduce) { html body :is(button, .btn, .btn-ghost, .cta, .hm-mid, .hm-nav svg) { transition: none; } }
+
   html body { visibility: visible; }  /* keep last: see _nav.html */
 </style>
+{# iPhone shows :active styles only on pages that listen for touches. #}
+<script>document.addEventListener("touchstart", function () {}, { passive: true });</script>

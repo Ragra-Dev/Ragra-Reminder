@@ -16,7 +16,6 @@
     {% if announcements %}<span class="n" title="Waiting">{{ announcements|length }}</span>{% endif %}
   </div>
 
-  {% if not showing_all %}<p class="ds-note"><a href="/announcements?all=1">Show older news from before you joined</a></p>{% endif %}
   {% if announcements %}
   {% set _courses = announcements|map(attribute='course_name')|unique|list %}
   {% if _courses|length > 1 %}
@@ -59,6 +58,7 @@
   {% else %}
   <div class="ui-empty"><div class="e">&#128237;</div><b>All caught up</b>New Classroom announcements will appear here.</div>
   {% endif %}
+  {% if not showing_all %}<p class="ds-note"><a href="/announcements?all=1">Show older news from before you joined</a></p>{% endif %}
 </div>
 <script>
 document.querySelectorAll('.an-filter button').forEach(function (b) {

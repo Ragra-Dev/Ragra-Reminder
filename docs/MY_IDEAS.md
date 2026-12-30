@@ -243,3 +243,15 @@ Tested on the emulator with a pretend Flex. Still to do: a real phone with Chrom
 Bottom bar is five equal places: Tasks, Deadlines, Home (raised, centre), Profile, Menu. Chat moved into Menu, with the unread
 count on both. Contact us now uses the shared list-page look (`_ui.html`) instead of its own.
 Rollback image `ragra-reminder-app:before-20261230-213916`, DB copy `~/Ragra-Reminder/backups/ragra-20261230-213916.db`.
+
+## Menu in the middle, better touch (deployed 2026-12-31)
+Bar order is now Home, Tasks, Menu (raised, centre), Deadlines, Profile. On touch screens buttons react when pressed and are at
+least 44px to touch (rules at the end of `_calm.html`).
+
+## Profile rebuilt, clean-up (deployed 2026-12-31)
+Profile is now four short groups (Google, Alerts, My classes, More); each row says its state and opens on tap. Hermes shows only to
+the owner or someone already using it. Phone pages: back button sits inside the blue header. Flex, Users and the inbox got the same header.
+Home "Overdue" now also counts overdue work not yet moved to Missed. Removed `task_detail.html`, `_chat_widget.html` and unused CSS
+(checked pixel by pixel). Left alone, nobody links to them: `/overview` and the old pictures in `static/icons` (robot, ragra-bot,
+bot-avatar, logo-mark, logo-96, two team photos).
+Rollback image `ragra-reminder-app:before-20261230-221038`, DB copy `~/Ragra-Reminder/backups/ragra-20261230-221038.db`.

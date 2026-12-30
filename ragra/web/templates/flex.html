@@ -8,12 +8,14 @@
 <style>
   .fx { max-width: 760px; margin: 0 auto; display: grid; gap: 14px; }
   .fx-stack { display: grid; gap: 14px; }
-  .fx h1 { margin: 0; }
   .fx-card { background: #fff; border: 1px solid #dce6f5; border-radius: 16px; padding: 16px; overflow-x: auto; }
   .fx-card h2 { margin: 0 0 8px; font-size: 1.05rem; }
   .fx-card h3 { margin: 12px 0 4px; font-size: .9rem; color: #4F5F88; }
-  .fx table { width: 100%; border-collapse: collapse; font-size: .9rem; }
-  .fx th, .fx td { text-align: left; padding: 6px 8px 6px 0; border-bottom: 1px solid #EEF2FA; }
+  .fx .fx-card table { display: table; width: 100%; margin: 0; border: 0; border-radius: 0; border-collapse: collapse; font-size: .9rem; }
+  .fx .fx-card :is(th, td) { text-align: right; padding: 9px 8px; border: 0; border-bottom: 1px solid #EEF2FA; background: none; font-variant-numeric: tabular-nums; }
+  .fx .fx-card th { color: #526079; font-size: .78rem; font-weight: 700; text-transform: none; letter-spacing: 0; }
+  .fx .fx-card :is(th, td):first-child { text-align: left; padding-left: 0; }
+  .fx .fx-card tr:last-child td { border-bottom: 0; }
   .fx-bar { display: flex; flex-wrap: wrap; gap: 8px; }
   .fx-bar select, .fx-bar button, .fx button { font: inherit; padding: 9px 14px; border-radius: 10px; border: 1px solid #C9D8F5; background: #fff; }
   .fx button.on, .fx button.go { background: #2563EB; border-color: #2563EB; color: #fff; }
@@ -25,6 +27,7 @@
   .pg-flex #install-bar { display: none; }
   html:not(.fx-android) .on-android, html:not(.fx-ios) .on-ios,
   html.fx-android .on-other, html.fx-ios .on-other { display: none !important; }
+  .fx-pick select { flex: 1 1 0; min-width: 0; }
   .fx [hidden] { display: none !important; }
 </style>
 <script>
@@ -39,8 +42,7 @@
 {% include "_nav.html" %}
 {% set _tok = csrf_token_for(request) %}
 <div class="fx">
-  <h1>Flex</h1>
-  {% if synced_at %}<p class="muted">Last checked: {{ synced_at|when }}</p>{% endif %}
+  <div class="ui-head"><div><h1>Flex</h1><p>{% if synced_at %}Last checked {{ synced_at|when }}{% else %}Your marks and transcript{% endif %}</p></div></div>
 
   {% set has_data = data.marks or data.transcript %}
   {% if not has_data %}
@@ -68,7 +70,7 @@
   </div>
 
   <div id="fx-marks" class="fx-stack">
-    <div class="fx-bar">
+    <div class="fx-bar fx-pick">
       <select id="fx-course" aria-label="Subject"><option value="">All subjects</option>
         {% for c in data.marks or [] %}<option>{{ c.course }}</option>{% endfor %}</select>
       <select id="fx-type" aria-label="Type"><option value="">All types</option>

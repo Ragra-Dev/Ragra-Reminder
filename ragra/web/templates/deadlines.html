@@ -23,32 +23,10 @@
   .dlp-filter button.on b { background: rgba(255,255,255,.22); color: #fff; }
   .dlp-filter button:hover { transform: none; }
 
-  .dlp-filter .sep { flex: none; width: 1px; margin: 4px 4px; background: #DCE4FB; }
-  .dlp-filter button.tl { border-style: dashed; }
-  .dlp-filter button.tl.on { border-style: solid; }
 
   /* warning: due within 3 hours */
-  .dlp-warn { display: flex; gap: 14px; padding: 16px 20px; border-radius: 22px; background: linear-gradient(135deg, #FFF4E0, #FFE6E0); border: 1px solid #FFD2C2;
-    box-shadow: 0 14px 30px -20px rgba(229,72,77,.6); }
-  .dlp-warn .wi { width: 44px; height: 44px; flex: none; border-radius: 14px; display: grid; place-items: center; background: #E5484D; color: #fff; animation: dlp-pulse 1.8s ease-in-out infinite; }
-  .dlp-warn .wi svg { width: 24px; height: 24px; }
   @keyframes dlp-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(229,72,77,.45); } 50% { box-shadow: 0 0 0 10px rgba(229,72,77,0); } }
-  .dlp-warn > div { flex: 1; min-width: 0; }
-  .dlp-warn h2 { margin: 0 0 2px; font-size: 1rem; color: #9F1239; }
-  .dlp-warn p { margin: 0 0 8px; font-size: .85rem; color: #9A3B3B; }
-  .dlp-warn ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-  .dlp-warn li a { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 12px; background: rgba(255,255,255,.75); color: #5A1A1A; text-decoration: none; font-weight: 600; font-size: .9rem; }
-  .dlp-warn li a:hover { background: #fff; }
-  .dlp-warn li .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .dlp-warn li .lf { flex: none; padding: 3px 10px; border-radius: 999px; background: #E5484D; color: #fff; font-size: .74rem; font-weight: 800; }
-  .dl-left { display: inline-block; margin-left: 8px; padding: 2px 9px; border-radius: 999px; background: #FFE9D0; color: #B45309; font-size: .72rem; font-weight: 800; }
-  .dl-left.hot { background: #FFE0E3; color: #C2273B; }
 
-  .dlp-ok { display: flex; align-items: center; gap: 14px; padding: 12px 18px; border-radius: 20px; background: #E9F8F1; border: 1px solid #CDEFE0; }
-  .dlp-ok .wi { width: 36px; height: 36px; flex: none; border-radius: 12px; display: grid; place-items: center; background: #22A06B; color: #fff; }
-  .dlp-ok .wi svg { width: 20px; height: 20px; }
-  .dlp-ok b { display: block; font-size: .92rem; color: #0F6B47; }
-  .dlp-ok span { font-size: .82rem; color: #3E7F65; }
 
   .dlp-sync-note { margin: 0; font-size: .85rem; color: #6B6A7F; }
   .dlp-sync-note a { font-weight: 700; color: #1D4ED8; }
@@ -58,10 +36,6 @@
   .dlp-group > h2 { display: flex; align-items: center; gap: 10px; margin: 0; padding: 16px 0 12px; border-bottom: 1px solid #EEF2FD; font-size: 1.02rem; color: var(--ink); }
   .dlp-group > h2 .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--blue); }
   .dlp-group > h2 .n { margin-left: auto; font-size: .78rem; font-weight: 700; color: var(--ink-2); }
-  .dlp-group.g-overdue > h2 .dot { background: #E5484D; }
-  .dlp-group.g-today > h2 .dot { background: #F59E0B; }
-  .dlp-group.g-tomorrow > h2 .dot { background: #8B5CF6; }
-  .dlp-group.g-later > h2 .dot { background: #94A3B8; }
 
   /* one deadline: a plain row */
   .dl { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-top: 1px solid #DCE6F5; text-decoration: none; color: inherit; }

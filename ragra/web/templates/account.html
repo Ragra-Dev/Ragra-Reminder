@@ -5,52 +5,46 @@
 <title>Ragra - Profile</title>
 {% include "_theme.html" %}
 <style>
-  html body.pg-account > main.pf { max-width: 920px; width: 100%; margin: 0 auto; color: #0f172a; font-family: "Nunito", "Segoe UI", system-ui, sans-serif; }
-  .pf { display: grid; gap: 16px; }
-  .pf h1, .pf h2, .pf h3, .pf p { margin: 0; }
-  .pf h1 { font-size: clamp(1.6rem, 3vw, 2rem); font-weight: 800; }
-  .pf h2 { font-size: 1.08rem; font-weight: 800; }
-  .pf h3 { font-size: .96rem; font-weight: 800; }
-  .pf .pf-card { width: 100%; min-width: 0; margin: 0; padding: clamp(16px, 3vw, 24px); border: 1px solid #dce6f5; border-radius: 16px; background: #fff; box-shadow: none; }
-  .pf-me { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
-  .pf-me .avatar { display: grid; place-items: center; flex: none; width: 55px; height: 55px; border-radius: 50%; background: #2563eb; color: white; object-fit: cover; font-size: 1.3rem; font-weight: 800; }
-  .pf-name { font-size: 1.15rem; font-weight: 800; }
-  .pf-email, .pf .hint, .pf .sub { color: #526079; font-size: .85rem; overflow-wrap: anywhere; }
-  .pf-identity { flex: 1; min-width: 120px; }
-  .pf .mobile-profile-install { display: none; }
-  @media (max-width: 980px) { .pf .mobile-profile-install { display: inline-flex; } }
-  .pf-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid #e3ebf7; }
-  .pf-row > div { min-width: 0; }
-  .pf-row form, .pf-controls button, .pf-disclosure button, .pf-subsection button { margin: 0; }
-  .pf-row form { flex-shrink: 0; }
-  .cstat { font-size: .83rem; font-weight: 700; color: #526079; }
-  .cstat.ok { color: #166534; }
-  .cstat.bad { color: #9a3412; }
-  .pf .pf-primary { background: #2563eb; color: #fff; }
-  html body .pf .btn-ghost { background: #eff6ff; color: #1d4ed8; box-shadow: none; }
-  .pf button, .pf-disclosure summary { min-height: 42px; }
-  .pf .pi.bad { min-height: 32px; }
-  .pf-disclosure { border-top: 1px solid #e3ebf7; }
-  .pf-row + .pf-disclosure { border-top: 0; }
-  .pf-disclosure summary { display: list-item; padding: 12px 0; font-weight: 800; cursor: pointer; }
-  .pf-disclosure-body { display: grid; gap: 12px; padding: 0 0 12px; }
+  html body.pg-account > main.pf { max-width: 760px; width: 100%; margin: 0 auto; font-family: "Nunito", "Segoe UI", system-ui, sans-serif; }
+  .pf { display: grid; gap: 18px; }
+  .pf :is(h2, h3, p, label, form, button) { margin: 0; }
+  /* one group = a small heading and a box of rows */
+  html body .pf section { margin: 0; padding: 0; background: none; border: 0; min-width: 0; }
+  html body .pf section > h2 { margin: 0 4px 8px; font-size: .85rem; font-weight: 800; color: #526079; }
+  .pf-box { background: #fff; border: 1px solid #DCE6F5; border-radius: 16px; overflow: hidden; }
+  .pf-box > * + * { border-top: 1px solid #E3EBF7; }
+  .pf-line { display: flex; align-items: center; gap: 12px; min-height: 60px; box-sizing: border-box; padding: 10px 16px; color: #0F172A; text-decoration: none; }
+  html body .pf summary.pf-line { list-style: none; cursor: pointer; }
+  .pf summary.pf-line::-webkit-details-marker { display: none; }
+  .pf-tx { flex: 1; min-width: 0; line-height: 1.35; }
+  .pf-tx b, .pf-tx h3 { display: block; font-size: .98rem; font-weight: 800; color: #0F172A; }
+  .pf-tx small, .pf-tx .cstat { font-size: .83rem; color: #526079; overflow-wrap: anywhere; }
+  .pf-tx .cstat { font-weight: 700; } .pf-tx .cstat.ok { color: #166534; } .pf-tx .cstat.bad { color: #9A3412; }
+  /* the arrow: right for a link, down for a row that opens */
+  .pf :is(summary, a).pf-line::after { content: ""; flex: none; width: 8px; height: 8px; margin-right: 3px; border: solid #7C8DB5; border-width: 2px 2px 0 0; transform: rotate(45deg); transition: transform .15s ease; }
+  .pf summary.pf-line::after { transform: rotate(135deg); }
+  .pf details[open] > summary.pf-line::after { transform: rotate(-45deg); }
+  .pf a.pf-line.pf-delete b { color: #B42318; }
+  .pf-body { display: grid; gap: 12px; padding: 4px 16px 18px; }
+  .pf .hint { color: #526079; font-size: .85rem; line-height: 1.5; overflow-wrap: anywhere; }
+  .pf-me { display: flex; align-items: center; gap: 14px; padding: 16px; }
+  .pf-me .avatar { display: grid; place-items: center; flex: none; width: 56px; height: 56px; border-radius: 50%; background: #2563EB; color: #fff; object-fit: cover; font-size: 1.3rem; font-weight: 800; }
+  .pf-me b { font-size: 1.15rem; }
+  .pf-install { display: none; }
+  @media (max-width: 980px) { .pf-install { display: flex; } }
   .pf-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .pf-subsection { display: grid; gap: 9px; padding-top: 14px; }
-  .pf-subsection + .pf-subsection { margin-top: 14px; border-top: 1px solid #e3ebf7; }
-  .pf label { margin: 0; overflow-wrap: anywhere; }
-  .pf .pf-check { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+  html body .pf button:not(.pi) { margin: 0; min-height: 44px; padding: 0 18px; border-radius: 10px; font-weight: 700; }
+  html body .pf .pf-primary { background: #2563EB; color: #fff; }
+  html body .pf .btn-ghost { background: #EFF6FF; color: #1D4ED8; box-shadow: none; }
+  html body .pf form > button { justify-self: start; }
+  .pf .pf-check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 700; }
   .pf .pf-check input { margin: 0; }
-  .pf .pf-fields, .pf .pf-fields label:not(.pf-check) { display: grid; gap: 7px; }
-  .pf .pf-fields { gap: 12px; }
-  .pf .pf-filter-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .pf .pf-fields :is(input:not([type=hidden]):not([type=checkbox]), select, textarea) { width: 100%; margin: 0; }
-  .pf .pf-fields :is(button, .btn) { justify-self: start; }
-  .pf .mini { margin: 0; }
-  .pf .mini summary { min-height: 30px; padding: 4px 0; }
-  .pf .mini > :not(summary) { margin-top: 8px; }
+  .pf .pf-body label:not(.pf-check) { display: grid; gap: 6px; font-weight: 700; font-size: .88rem; }
+  .pf-filter-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  html body .pf .pf-body :is(input:not([type=hidden]):not([type=checkbox]), select, textarea) { width: 100%; min-height: 46px; box-sizing: border-box; margin: 0; padding: 10px 12px; border: 1px solid #C9D8F0; border-radius: 10px; background: #fff; color: #0F172A; font: 600 16px/1.4 "Nunito", "Segoe UI", system-ui, sans-serif; }
+  html body .pf .pf-body textarea { font: 500 14px/1.5 ui-monospace, Consolas, monospace; }
   .pf .flash { margin: 0; }
-  .pf .danger-link { color: #b42318; font-weight: 800; }
-  .pf :is(a, button, summary):focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+  .pf :is(a, button, summary):focus-visible { outline: 2px solid #2563EB; outline-offset: -2px; }
   .ci .grp { margin-top: 14px; } .ci h3 { margin: 0 0 8px; font-size: .78rem; letter-spacing: .04em; text-transform: uppercase; color: #5A6BA8; }
   .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
   .tile { padding: 12px 14px; border-radius: 16px; background: #F3F8FF; display: flex; flex-direction: column; gap: 2px; }
@@ -81,24 +75,33 @@
 {% include "_nav.html" %}
 
 <main class="pf">
-  <h1>Profile</h1>
-  <div class="pf-card pf-me">
-    {% if account_picture %}<img class="avatar" src="{{ account_picture }}" alt="" referrerpolicy="no-referrer" width="55" height="55">
-    {% else %}<span class="avatar" aria-hidden="true">{{ (display_name or account_email or "?")[:1]|upper }}</span>{% endif %}
-    <div class="pf-identity">
-      <div class="pf-name">{{ display_name or "Your account" }}</div>
-      {% if account_email %}<p class="pf-email">{{ account_email }}</p>{% endif %}
+  <div class="ui-head"><div><h1>Profile</h1><p>Your account, alerts and classes</p></div></div>
+  {% set _saved = request.query_params.get('saved') %}
+  {% if _saved == 'welcome' %}<p class="flash ok-flash">&#10003; Saved. A welcome message is on its way.</p>
+  {% elif _saved == 'nosend' %}<p class="flash warn-flash">Saved, but the server has no way to send yet.</p>
+  {% elif _saved == 'notelegram' %}<p class="flash warn-flash">Telegram isn't set up on this server.</p>
+  {% elif _saved == 'badnumber' %}<p class="flash warn-flash">Not a valid number. Use e.g. +92 300 1234567.</p>
+  {% elif _saved == 'saved' or classroom_filter_saved %}<p class="flash ok-flash" role="status">&#10003; Saved.</p>{% endif %}
+  <div class="pf-box">
+    <div class="pf-me">
+      {% if account_picture %}<img class="avatar" src="{{ account_picture }}" alt="" referrerpolicy="no-referrer" width="56" height="56">
+      {% else %}<span class="avatar" aria-hidden="true">{{ (display_name or account_email or "?")[:1]|upper }}</span>{% endif %}
+      <div class="pf-tx"><b>{{ display_name or "Your account" }}</b>{% if account_email %}<small>{{ account_email }}</small>{% endif %}</div>
     </div>
-    <button type="button" class="mobile-profile-install btn-ghost" data-ragra-install>Install Ragra</button>
+    <div class="pf-line pf-install" data-ragra-install>
+      <div class="pf-tx"><b>Ragra on your home screen</b><small>Opens like an app</small></div>
+      <button type="button" class="btn-ghost">Install</button>
+    </div>
   </div>
 
-  <section class="pf-card" id="google" aria-labelledby="google-heading">
-    <h2 id="google-heading">Google connections</h2>
+  <section id="google" aria-labelledby="google-heading">
+    <h2 id="google-heading">Google</h2>
+    <div class="pf-box">
     {% for service, status in google_status.items() %}
     {% set connected = status.state == 'healthy' %}
     {% set action = 'Connect' if status.state == 'not_connected' else 'Reconnect' %}
-    <div class="pf-row">
-      <div>
+    <div class="pf-line">
+      <div class="pf-tx">
         <h3>{{ service | capitalize }}</h3>
         <span class="cstat {{ 'ok' if connected else 'bad' }}">{{ 'Connected' if connected else ('Not connected' if status.state == 'not_connected' else 'Needs reconnecting') }}</span>
         {% if status.detail and not connected %}<p class="hint">{{ status.detail }}</p>{% endif %}
@@ -109,12 +112,11 @@
       </form>
     </div>
     {% endfor %}
-
+    {% set _missing = permissions | rejectattr('granted') | list | length %}
     <details class="pf-disclosure" id="permissions">
-      <summary>Permissions</summary>
-      <div class="pf-disclosure-body">
-        <div class="pf-controls"><button type="button" class="btn-ghost" id="cc-btn">Check now</button></div>
-  <div id="perm-notes" class="perm-notes" aria-live="polite"></div>
+      <summary class="pf-line"><span class="pf-tx"><b>Permissions</b><small>{{ 'Connect Google first' if not permissions else (_missing ~ ' not allowed' if _missing else 'All allowed') }}</small></span></summary>
+      <div class="pf-body">
+        <div id="perm-notes" class="perm-notes" aria-live="polite"></div>
   <ul class="perm" id="perm-list">
     {% for p in permissions %}
     <li class="{{ 'ok' if p.granted else 'miss' }}">
@@ -127,17 +129,145 @@
     <li class="none"><span class="tx"><span>Connect a Google service above to see its permissions.</span></span></li>
     {% endfor %}
   </ul>
+        <div class="pf-controls"><button type="button" class="btn-ghost" id="cc-btn">Check now</button></div>
       </div>
     </details>
-
     {% if google_status.classroom.state != 'not_connected' %}
     <details class="pf-disclosure" id="classroom-info">
-      <summary>Classroom information</summary>
-      <div class="pf-disclosure-body">
-        <div class="pf-controls"><button type="button" class="btn-ghost" id="ci-refresh">Refresh</button></div>
+      <summary class="pf-line"><span class="pf-tx"><b>What Ragra found</b><small>Your classes and work, in numbers</small></span></summary>
+      <div class="pf-body">
         <div id="ci-body" class="ci" aria-live="polite"></div>
+        <div class="pf-controls"><button type="button" class="btn-ghost" id="ci-refresh">Refresh</button></div>
       </div>
     </details>
+    {% endif %}
+    </div>
+  </section>
+
+  <section id="notifications" aria-labelledby="notifications-heading">
+    <h2 id="notifications-heading">Alerts</h2>
+    <div class="pf-box">
+    <div id="push-card">
+      <div class="pf-line"><div class="pf-tx"><b>Phone notifications</b><small id="push-status" role="status">Checking&hellip;</small></div>
+        <button type="button" id="push-on" class="pf-primary" hidden>Turn on</button>
+      </div>
+      <div class="pf-body" id="push-more" hidden>
+        <p class="hint" id="push-help" hidden>On iPhone, add Ragra to your Home Screen, then open it from there to turn on alerts.</p>
+        <div class="pf-controls">
+          <button type="button" id="push-test" class="btn-ghost" hidden>Send a test</button>
+          <button type="button" id="push-off" class="btn-ghost" hidden>Turn off</button>
+        </div>
+      </div>
+    </div>
+    <details class="pf-disclosure" id="email-reminders">
+      <summary class="pf-line"><span class="pf-tx"><b>Email reminders</b><small>{{ 'On' if preferences.email_enabled else 'Off' }}{% if preferences.email_enabled and preferences.email_to %} &middot; {{ preferences.email_to }}{% endif %}</small></span></summary>
+      <form class="pf-body" method="post" action="/account/notifications">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token_for(request) }}">
+        <label class="pf-check"><input type="checkbox" id="email_enabled" name="email_enabled" value="1" {% if preferences.email_enabled %}checked{% endif %}> Send me email reminders</label>
+        {% if preferences.email_to %}
+        <p class="hint">Saved email: {{ preferences.email_to }}</p>
+        <input type="hidden" name="email_to" value="{{ preferences.email_to }}">
+        <label>Change email <input type="text" name="email_change" inputmode="email" placeholder="you@example.com" autocomplete="email"></label>
+        {% else %}
+        <label>Email address <input type="text" name="email_to" inputmode="email" placeholder="you@example.com" autocomplete="email"></label>
+        {% endif %}
+        {% if preferences.whatsapp_enabled %}<input type="hidden" name="whatsapp_enabled" value="1">{% endif %}
+        {% if preferences.whatsapp_to %}<input type="hidden" name="whatsapp_to" value="{{ preferences.whatsapp_to }}">{% endif %}
+        {% if preferences.telegram_enabled %}<input type="hidden" name="telegram_enabled" value="1">{% endif %}
+        {# Hermes only works for Ragra running on its owner's computer, so nobody else is asked about it. #}
+        {% if viewer_is_owner(request) or preferences.hermes_enabled or preferences.hermes_target %}
+        <label class="pf-check"><input type="checkbox" id="hermes_enabled" name="hermes_enabled" value="1" {% if preferences.hermes_enabled %}checked{% endif %}> Also send through Hermes (Ragra on your own computer)</label>
+        {% if preferences.hermes_target %}
+        <p class="hint">Saved Hermes target: {{ preferences.hermes_target }}</p>
+        <input type="hidden" name="hermes_target" value="{{ preferences.hermes_target }}">
+        <label>Change Hermes target <input type="text" name="hermes_change" placeholder="whatsapp:+92..."></label>
+        {% else %}
+        <label>Hermes target <input type="text" name="hermes_target" placeholder="whatsapp:+92..."></label>
+        {% endif %}
+        {% endif %}
+        <button type="submit" class="pf-primary">Save</button>
+      </form>
+    </details>
+    </div>
+  </section>
+
+  <section id="classes" aria-labelledby="classes-heading">
+    <h2 id="classes-heading">My classes</h2>
+    <div class="pf-box">
+    {% set f = classroom_filter %}
+    <details class="pf-disclosure" id="classroom-filter">
+      <summary class="pf-line"><span class="pf-tx"><b>My section</b><small>{% if f.section or f.batch or f.department or f.semester %}{{ [('Section ' ~ f.section) if f.section, ('Batch ' ~ f.batch) if f.batch, f.department, ('Semester ' ~ f.semester) if f.semester] | select | join(' · ') }}{% else %}Not set, so posts for every section show{% endif %}</small></span></summary>
+      <form class="pf-body" id="classroom-filter-form" method="post" action="/account/classroom-filter">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token_for(request) }}">
+        <p class="hint">Hides posts meant for other sections. Posts for everyone always show. Leave a box empty if you are not sure.</p>
+      <div class="pf-filter-fields">
+        <label>Section <input type="text" name="section" maxlength="1" pattern="[A-Za-z]" autocapitalize="characters" placeholder="G" value="{{ classroom_filter.section }}"></label>
+        <label>Batch year <input type="text" name="batch" inputmode="numeric" maxlength="4" pattern="([0-9]{2}|20[0-9]{2})" placeholder="2025" value="{{ classroom_filter.batch }}"></label>
+        <label>Department
+          <select name="department">
+            <option value="">Any</option>
+            {% for department in classroom_departments %}
+            <option value="{{ department }}"{% if classroom_filter.department == department %} selected{% endif %}>{{ department }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>Current semester <input type="number" name="semester" min="1" max="12" step="1" inputmode="numeric" value="{{ classroom_filter.semester or '' }}"></label>
+      </div>
+        {% if classroom_filter_suggestion.batch %}
+        <button type="button" class="btn-ghost" id="classroom-use-suggestion"
+          data-batch="{{ classroom_filter_suggestion.batch }}" data-semester="{{ classroom_filter_suggestion.semester or '' }}">
+          Use suggested batch {{ classroom_filter_suggestion.batch }}{% if classroom_filter_suggestion.semester %} and semester {{ classroom_filter_suggestion.semester }}{% endif %}
+        </button>
+        <script>
+      document.getElementById('classroom-use-suggestion').addEventListener('click', function () {
+        this.form.elements.batch.value = this.dataset.batch;
+        if (this.dataset.semester) this.form.elements.semester.value = this.dataset.semester;
+        this.form.elements.semester.focus();
+      });
+      </script>
+        {% endif %}
+        <button type="submit" class="pf-primary">Save</button>
+      </form>
+    </details>
+    <details class="pf-disclosure" id="course-list">
+      <summary class="pf-line"><span class="pf-tx"><b>Course list</b><small>{% set _n = enrollment_text.splitlines() | select | list | length %}{{ _n ~ ' course' ~ ('' if _n == 1 else 's') if _n else 'Optional, for repeat courses and timetables' }}</small></span></summary>
+      <form class="pf-body" method="post" action="/account/profile">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token_for(request) }}">
+    <label>Program <input type="text" name="program" value="{{ profile.program }}" required></label>
+    <label>Batch year <input type="text" name="batch_year" value="{{ profile.batch_year or '' }}"></label>
+    <label>Start year <input type="text" name="enrollment_start_year" value="{{ profile.enrollment_start_year }}"></label>
+    <label>Start term
+      <select name="enrollment_start_term">
+        <option value="FALL" {% if profile.enrollment_start_term == "FALL" %}selected{% endif %}>FALL</option>
+        <option value="SPRING" {% if profile.enrollment_start_term == "SPRING" %}selected{% endif %}>SPRING</option>
+      </select>
+    </label>
+    <label>Courses, one per line
+      <textarea name="enrollment" rows="5" placeholder="Digital Logic Design | CS-G | REGULAR | 2025 | DLD,Digital Logic">{{ enrollment_text }}</textarea>
+    </label>
+    <p class="hint">Format: <code>Course | Section | REGULAR or REPEAT | batch (optional) | aliases (optional)</code></p>
+        <button class="pf-primary" type="submit">Save</button>
+      </form>
+    </details>
+    </div>
+  </section>
+
+  <section id="settings" aria-labelledby="settings-heading">
+    <h2 id="settings-heading">More</h2>
+    <div class="pf-box">
+      <a class="pf-line" href="/help"><span class="pf-tx"><b>Help</b><small>How to get started, and common problems</small></span></a>
+      <a class="pf-line" href="/privacy"><span class="pf-tx"><b>Privacy</b><small>What Ragra keeps, and why</small></span></a>
+      {% if viewer_is_owner(request) %}<a class="pf-line" href="/users"><span class="pf-tx"><b>Users and visits</b><small>Only you see this</small></span></a>{% endif %}
+      <form class="pf-line" method="post" action="/chat/clear" onsubmit="return confirm('Clear your whole chat with Ragra?')">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token_for(request) }}">
+        <span class="pf-tx"><b>Chat history</b><small>Remove your messages with Ragra Bot</small></span>
+        <button type="submit" class="btn-ghost">Clear</button>
+      </form>
+      <a class="pf-line pf-delete" href="/account/delete"><span class="pf-tx"><b>Delete my account</b><small>Removes your account and its data for good</small></span></a>
+    </div>
+  </section>
+</main>
+{% if google_status.classroom.state != 'not_connected' %}
 <script>
 (function () {
   var body = document.getElementById('ci-body'), refresh = document.getElementById('ci-refresh');
@@ -178,65 +308,7 @@
   });
 })();
 </script>
-    {% endif %}
-  </section>
-
-  {% if viewer_is_owner(request) %}
-  <section class="pf-card" id="owner-users" aria-labelledby="owner-users-heading">
-    <h2 id="owner-users-heading">Your users</h2>
-    <div class="pf-row">
-      <div><h3><a href="/users">Users and visits</a></h3><p class="hint">How many people use Ragra, and when they last came. Only you see this.</p></div>
-    </div>
-  </section>
-  {% endif %}
-
-  {% if flex_app_available() %}
-  <section class="pf-card" id="flex-app" aria-labelledby="flex-app-heading">
-    <h2 id="flex-app-heading">Student Flex</h2>
-    <div class="pf-row">
-      <div><h3><a href="/flex">Marks and transcript</a></h3><p class="hint">See your marks and grades in Ragra. Connecting needs an Android phone.</p></div>
-      <a class="btn-ghost" href="/flex">Open</a>
-    </div>
-  </section>
-  {% endif %}
-
-  <section class="pf-card" id="classroom-filter" aria-labelledby="classroom-filter-heading">
-    <h2 id="classroom-filter-heading">Classroom filter</h2>
-    <form class="pf-fields pf-subsection" id="classroom-filter-form" method="post" action="/account/classroom-filter">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token_for(request) }}">
-      <p class="sub">Ragra matches the audience named in a post. A post for Section G goes to Section G even when the batch or department is missing.</p>
-      <div class="pf-filter-fields">
-        <label>Section <input type="text" name="section" maxlength="1" pattern="[A-Za-z]" autocapitalize="characters" placeholder="G" value="{{ classroom_filter.section }}"></label>
-        <label>Batch year <input type="text" name="batch" inputmode="numeric" maxlength="4" pattern="([0-9]{2}|20[0-9]{2})" placeholder="2025" value="{{ classroom_filter.batch }}"></label>
-        <label>Department
-          <select name="department">
-            <option value="">Any department</option>
-            {% for department in classroom_departments %}
-            <option value="{{ department }}"{% if classroom_filter.department == department %} selected{% endif %}>{{ department }}</option>
-            {% endfor %}
-          </select>
-        </label>
-        <label>Current semester <input type="number" name="semester" min="1" max="12" step="1" inputmode="numeric" value="{{ classroom_filter.semester or '' }}"></label>
-      </div>
-      <p class="hint">Blank fields include every value for that setting. General posts stay visible.</p>
-      {% if classroom_filter_suggestion.batch %}
-      <button type="button" class="btn-ghost" id="classroom-use-suggestion"
-        data-batch="{{ classroom_filter_suggestion.batch }}" data-semester="{{ classroom_filter_suggestion.semester or '' }}">
-        Use suggested batch {{ classroom_filter_suggestion.batch }}{% if classroom_filter_suggestion.semester %} and semester {{ classroom_filter_suggestion.semester }}{% endif %}
-      </button>
-      <p class="hint">This estimate comes from your FAST email. Edit it before saving if needed.</p>
-      <script>
-      document.getElementById('classroom-use-suggestion').addEventListener('click', function () {
-        this.form.elements.batch.value = this.dataset.batch;
-        if (this.dataset.semester) this.form.elements.semester.value = this.dataset.semester;
-        this.form.elements.semester.focus();
-      });
-      </script>
-      {% endif %}
-      {% if classroom_filter_saved %}<p class="flash ok-flash" role="status">Classroom filter saved.</p>{% endif %}
-      <button type="submit" class="pf-primary">Save filter</button>
-    </form>
-  </section>
+{% endif %}
 <script>
 (function () {
   var btn = document.getElementById('cc-btn'), list = document.getElementById('perm-list'), notes = document.getElementById('perm-notes');
@@ -276,62 +348,6 @@
   });
 })();
 </script>
-  <section class="pf-card" id="notifications" aria-labelledby="notifications-heading">
-    <h2 id="notifications-heading">Notifications</h2>
-    <div class="pf-subsection" id="push-card">
-      <h3>Phone notifications</h3>
-      <p id="push-status" class="sub" role="status">Checking&hellip;</p>
-      <div class="pf-controls">
-        <button type="button" id="push-on" class="pf-primary" hidden>Turn on notifications</button>
-        <button type="button" id="push-off" class="btn-ghost" hidden>Turn off</button>
-        <button type="button" id="push-test" class="btn-ghost" hidden>Send a test</button>
-      </div>
-      <p class="sub" id="push-help" hidden>On iPhone, add Ragra to your Home Screen, then open it from there to turn on alerts.</p>
-    </div>
-    <div class="pf-subsection">
-      <h3>Email reminders</h3>
-  {% set _saved = request.query_params.get('saved') %}
-  {% if _saved == 'welcome' %}<p class="flash ok-flash">&#10003; Saved. A welcome message is on its way.</p>
-  {% elif _saved == 'nosend' %}<p class="flash warn-flash">Saved, but the server has no way to send yet.</p>
-  {% elif _saved == 'notelegram' %}<p class="flash warn-flash">Telegram isn't set up on this server.</p>
-  {% elif _saved == 'badnumber' %}<p class="flash warn-flash">Not a valid number. Use e.g. +92 300 1234567.</p>
-  {% elif _saved == 'saved' %}<p class="flash ok-flash">&#10003; Saved.</p>{% endif %}
-  <form class="pf-fields" method="post" action="/account/notifications">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token_for(request) }}">
-      <label class="pf-check"><input type="checkbox" id="email_enabled" name="email_enabled" value="1" {% if preferences.email_enabled %}checked{% endif %}> Receive email reminders</label>
-      {% if preferences.email_to %}
-      <p class="sub">Saved email {{ preferences.email_to }}</p>
-      <input type="hidden" name="email_to" value="{{ preferences.email_to }}">
-      <details class="mini">
-        <summary>Change email</summary>
-        <label>Email address <input type="text" name="email_change" placeholder="you@example.com" autocomplete="email"></label>
-      </details>
-      {% else %}
-      <label>Email address <input type="text" name="email_to" placeholder="you@example.com" autocomplete="email"></label>
-      {% endif %}
-
-      {% if preferences.whatsapp_enabled %}<input type="hidden" name="whatsapp_enabled" value="1">{% endif %}
-      {% if preferences.whatsapp_to %}<input type="hidden" name="whatsapp_to" value="{{ preferences.whatsapp_to }}">{% endif %}
-      {% if preferences.telegram_enabled %}<input type="hidden" name="telegram_enabled" value="1">{% endif %}
-
-      <details class="pf-disclosure">
-        <summary>Hermes</summary>
-        <div class="pf-fields pf-disclosure-body">
-          <p class="sub">For Ragra running on your computer.</p>
-          <label class="pf-check"><input type="checkbox" id="hermes_enabled" name="hermes_enabled" value="1" {% if preferences.hermes_enabled %}checked{% endif %}> Receive Hermes reminders</label>
-          {% if preferences.hermes_target %}
-          <p class="sub">{{ preferences.hermes_target }}</p>
-          <input type="hidden" name="hermes_target" value="{{ preferences.hermes_target }}">
-          <label>Change Hermes target <input type="text" name="hermes_change" placeholder="whatsapp:+92..."></label>
-          {% else %}
-          <label>Hermes target <input type="text" name="hermes_target" placeholder="whatsapp:+92..."></label>
-          {% endif %}
-        </div>
-      </details>
-      <button type="submit" class="pf-primary">Save notifications</button>
-    </form>
-    </div>
-  </section>
 <script>
 (function () {
   var TOKEN = {{ csrf_token_for(request)|tojson }};
@@ -350,12 +366,13 @@
   }
   function show(msg, canOn, canOff) {
     st.textContent = msg; on.hidden = !canOn; off.hidden = !canOff; test.hidden = !canOff;
+    document.getElementById('push-more').hidden = !canOff && help.hidden;
   }
   function requireSuccess(response) {
     if (!response.ok) throw new Error(response.error || 'Could not update notifications.');
   }
   if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
-    show('This browser cannot show notifications.', false, false); help.hidden = false; return;
+    help.hidden = false; show('This browser cannot show notifications.', false, false); return;
   }
   function refresh() {
     return fetch('/push/key', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (k) {
@@ -399,58 +416,15 @@
   refresh();
 })();
 </script>
-  <section class="pf-card" id="settings" aria-labelledby="settings-heading">
-    <h2 id="settings-heading">Advanced settings</h2>
-    <details class="pf-disclosure">
-      <summary>Academic details</summary>
-  <form class="pf-fields pf-disclosure-body" method="post" action="/account/profile">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token_for(request) }}">
-    <label>Program <input type="text" name="program" value="{{ profile.program }}" required></label>
-    <label>Batch year <input type="text" name="batch_year" value="{{ profile.batch_year or '' }}"></label>
-    <label>Start year <input type="text" name="enrollment_start_year" value="{{ profile.enrollment_start_year }}"></label>
-    <label>Start term
-      <select name="enrollment_start_term">
-        <option value="FALL" {% if profile.enrollment_start_term == "FALL" %}selected{% endif %}>FALL</option>
-        <option value="SPRING" {% if profile.enrollment_start_term == "SPRING" %}selected{% endif %}>SPRING</option>
-      </select>
-    </label>
-    <label>Courses, one per line
-      <textarea name="enrollment" rows="5" placeholder="Digital Logic Design | CS-G | REGULAR | 2025 | DLD,Digital Logic">{{ enrollment_text }}</textarea>
-    </label>
-    <p class="hint">Format: <code>Course | Section | REGULAR or REPEAT | batch (optional) | aliases (optional)</code></p>
-    <button class="btn-primary" type="submit">Save details</button>
-  </form>
-</details>
-    <details class="pf-disclosure">
-      <summary>Chat history</summary>
-      <form class="pf-fields pf-disclosure-body" method="post" action="/chat/clear" onsubmit="return confirm('Clear this conversation?')">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token_for(request) }}">
-        <button type="submit" class="btn-ghost">Clear chat</button>
-      </form>
-    </details>
-    <details class="pf-disclosure">
-      <summary>Delete account</summary>
-      <div class="pf-disclosure-body">
-        <p class="sub">Permanently remove your account and its data.</p>
-        <a class="danger-link" href="/account/delete">Delete my account</a>
-      </div>
-    </details>
-  </section>
-</main>
-
 <script>
 (function () {
-  function showSection() {
-    if (location.hash === '#google' || location.hash === '#permissions') {
-      document.getElementById('permissions').open = true;
-    }
-    if (location.hash === '#classroom-info') {
-      var section = document.getElementById('classroom-info');
-      if (section) section.open = true;
-    }
+  // A link to a part of this page opens it: #permissions, #classroom-info, #classroom-filter ...
+  function openPart() {
+    var part = document.getElementById((location.hash === '#google' ? 'permissions' : location.hash.slice(1)) || 'none');
+    if (part && part.tagName === 'DETAILS') part.open = true;
   }
-  addEventListener('hashchange', showSection);
-  showSection();
+  addEventListener('hashchange', openPart);
+  openPart();
 })();
 </script>
 </body>
