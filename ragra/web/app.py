@@ -436,7 +436,7 @@ def create_app(
                 response.headers.setdefault("Cache-Control", "private, no-store")
             return response
 
-        if request.url.path in ("/flex/app/link", "/flex/app/sync"):
+        if request.url.path in ("/flex/app/account", "/flex/app/link", "/flex/app/sync"):
             return await call_next(request)  # authorised by a code or token; see flex_routes
 
         if request.url.path in ("/whatsapp/webhook", "/telegram/webhook"):

@@ -59,22 +59,30 @@ def test_first_read_is_silent_then_changes_are_named_without_values():
 def test_code_links_one_phone_once_and_expires(conn):
     code = flex.new_code(conn, user_id=1)
     assert flex.link(conn, code="WRONG123") is None
+    assert flex.code_owner(conn, code="WRONG123") is None
+    assert flex.code_owner(conn, code=code) == flex.code_owner(conn, code=code) != None  # asking does not spend it
     token = flex.link(conn, code=code.lower())
+    assert flex.code_owner(conn, code=code) is None
     assert flex.user_for_token(conn, token=token) == 1
     assert flex.link(conn, code=code) is None
     old = flex.new_code(conn, user_id=1, now=datetime.now(timezone.utc) - timedelta(hours=1))
+    assert flex.code_owner(conn, code=old) is None
     assert flex.link(conn, code=old) is None
 
 
 def test_link_sync_show_and_delete(tmp_path):
     client = TestClient(create_app(tmp_path / "flex.db"), client=("127.0.0.1", 5000),
                         base_url="http://127.0.0.1")
-    assert "Connect your Flex" in client.get("/flex").text
+    first_page = client.get("/flex").text
+    assert "data-connect" in first_page and "X-CSRF-Token" in first_page
+    assert "Connecting Flex needs an Android phone for now." in first_page
     token_of = lambda: csrf.token_for(csrf.session_token_from(type("R", (), {"cookies": client.cookies})()))
-    page = client.post("/flex/pair", data={"csrf_token": token_of()}).text
-    code = page.split('class="fx-code">')[1].split("<")[0]
+    assert client.post("/flex/connect").status_code == 403
+    code = client.post("/flex/connect", headers={"X-CSRF-Token": token_of()}).json()["code"]
 
     phone = TestClient(client.app)
+    assert phone.post("/flex/app/account", json={"code": code}).json()["account"]
+    assert phone.post("/flex/app/account", json={"code": "NOPE"}).status_code == 401
     token = phone.post("/flex/app/link", json={"code": code}).json()["token"]
     auth = {"Authorization": f"Bearer {token}"}
     first = phone.post("/flex/app/sync", headers=auth,

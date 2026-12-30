@@ -215,7 +215,7 @@ def test_every_state_changing_route_refuses_a_request_without_a_token(client, db
     actually has."""
     unprotected = []
     for method, path in _state_changing_routes(create_app(db_path)):
-        if path in ("/flex/app/link", "/flex/app/sync"):
+        if path in ("/flex/app/account", "/flex/app/link", "/flex/app/sync"):
             continue  # the phone app sends no cookie; a code or token authorises it (test_flex)
         # Path parameters are irrelevant: the check runs before routing
         # reaches the handler, so any concrete value exercises it.

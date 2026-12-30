@@ -1,7 +1,7 @@
 # My ideas and where I left off
 
 Read this first when resuming work. Update it at the end of every session.
-Last updated: 2026-12-14
+Last updated: 2026-12-31
 
 ## Hosting decision (2026-12-12)
 Oracle Cloud is NOT possible. Backend goes on **Azure**; a **Vercel** project (`vercel.json`, rewrites to Azure)
@@ -228,3 +228,12 @@ Measured: server 35-75 ms per signed-in page; the wait is the trip user -> Verce
 
 ## Classroom decides what is done; old work hidden (2026-12-28)
 Each sync reads the student's own submissions (`ragra/sync/submissions.py`): TURNED_IN/RETURNED = done and reminders cancelled, taken back = open again. Classroom work shows "Check submission" (`POST /tasks/{id}/check`) instead of "Mark as done"; the manual button returns only when Classroom cannot be read. Missed work already past its deadline when first seen, and news posted more than 7 days before, are hidden (`?all=1` shows them; nothing deleted) and get no new calendar events. Work with no due date is not hidden. Not yet proven against a real Classroom account.
+
+## One-button Connect Flex (2026-12-31, NOT committed or deployed)
+A friend got confused by two installs plus a code. Now the Flex tab has one **Connect Flex** button (Android) that opens
+the app through an `intent://` link carrying the one-time code; the app shows the Ragra account to confirm, the user signs in
+to Flex, and the app closes back to Ragra. No code to type (`/flex/pair` is gone, `/flex/connect` and `/flex/app/account` are new).
+iPhone: the tab only says connecting needs an Android phone. The iPhone Shortcut idea was dropped as too confusing.
+App 1.1 (versionCode 3) built at `ragra/web/static/ragra-flex.apk`. Deploy the site and APK together: 1.0 has no link to open, and
+the new page has no code for it (people already linked on 1.0 keep syncing). Hold the app's headline for the log.
+Tested on the emulator with a pretend Flex. Still to do: a real phone with Chrome, and a real Flex account.

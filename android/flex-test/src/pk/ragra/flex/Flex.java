@@ -110,11 +110,14 @@ final class Flex {
         List<String> updates = new ArrayList<>();
         String token = prefs(context).getString("token", null);
         if (token == null) {
-            log(context, "signed in, but not linked to Ragra");
+            problem(context, "Open Ragra and tap Connect Flex to finish.");
             return updates;
         }
         Page marks = fetch(context, MARKS);
-        if (marks.state != State.SIGNED_IN) return updates;
+        if (marks.state != State.SIGNED_IN) {
+            problem(context, "Could not read Flex. Try again in a while.");
+            return updates;
+        }
         Page transcript = fetch(context, TRANSCRIPT);
         try {
             JSONObject reply = post("/flex/app/sync", token, new JSONObject()
@@ -127,12 +130,14 @@ final class Flex {
                 log(context, "sent to Ragra"
                         + (reply.getBoolean("marks") ? "" : ", marks page not recognised")
                         + (reply.getBoolean("transcript") ? "" : ", transcript not recognised"));
+                prefs(context).edit().putLong("synced", System.currentTimeMillis()).remove("problem").apply();
+                if (!reply.getBoolean("marks")) problem(context, "Ragra could not understand your marks page.");
             } else {
                 if (status == 401) prefs(context).edit().remove("token").apply();
-                log(context, reply.optString("error", "Ragra error " + status));
+                problem(context, reply.optString("error", "Ragra error " + status));
             }
         } catch (Exception e) {
-            log(context, "could not reach Ragra");
+            problem(context, "Could not reach Ragra. Check your internet.");
         }
         return updates;
     }
@@ -153,6 +158,12 @@ final class Flex {
     private static void put(Map<String, String> jar, String pair) {
         int eq = pair.indexOf('=');
         if (eq > 0) jar.put(pair.substring(0, eq).trim(), pair.substring(eq + 1));
+    }
+
+    /** Something the user should see; a successful sync clears it. */
+    static void problem(Context context, String line) {
+        prefs(context).edit().putString("problem", line).apply();
+        log(context, line);
     }
 
     static void log(Context context, String line) {

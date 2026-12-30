@@ -1,7 +1,7 @@
-"""The Flex tab, and the two calls the phone app makes.
+"""The Flex tab, and the three calls the phone app makes.
 
-/flex/app/* carry no session cookie, so they are exempt from CSRF: the first
-is authorised by a one-time code, the second by the phone's token.
+/flex/app/* carry no session cookie, so they are exempt from CSRF: account and
+link are authorised by a one-time code, sync by the phone's token.
 """
 
 from __future__ import annotations
@@ -17,6 +17,7 @@ from ragra import flex
 from ragra.db.connection import connect_closing
 
 _MAX_BODY = 3 * 1024 * 1024
+_BAD_CODE = "This link has expired. Open Ragra and tap Connect Flex again."
 
 
 async def _json_body(request: Request) -> dict | None:
@@ -33,11 +34,11 @@ async def _json_body(request: Request) -> dict | None:
 
 
 def register(app, templates, db_path, acting_user) -> None:
-    def render(request: Request, user_id: int, conn, code: str | None = None):
+    def render(request: Request, user_id: int, conn):
         state = flex.account(conn, user_id=user_id)
         recent = (datetime.now(timezone.utc) - timedelta(days=2)).isoformat()
         return templates.TemplateResponse(
-            request, "flex.html", {**state, "code": code, "recent": recent},
+            request, "flex.html", {**state, "recent": recent},
             headers={"Cache-Control": "no-store"},
         )
 
@@ -46,18 +47,33 @@ def register(app, templates, db_path, acting_user) -> None:
         with connect_closing(db_path) as conn:
             return render(request, acting_user(conn, request), conn)
 
-    @app.post("/flex/pair", response_class=HTMLResponse)
-    def flex_pair(request: Request):
+    @app.post("/flex/connect")
+    def flex_connect(request: Request):
+        """The code the Connect Flex button passes to the app."""
         with connect_closing(db_path) as conn:
-            user_id = acting_user(conn, request)
-            code = flex.new_code(conn, user_id=user_id)
-            return render(request, user_id, conn, code)
+            code = flex.new_code(conn, user_id=acting_user(conn, request))
+        return JSONResponse({"code": code}, headers={"Cache-Control": "no-store"})
 
     @app.post("/flex/delete")
     def flex_delete(request: Request):
         with connect_closing(db_path) as conn:
             flex.forget(conn, user_id=acting_user(conn, request))
         return RedirectResponse("/flex", status_code=303)
+
+    @app.post("/flex/app/account")
+    async def flex_app_account(request: Request):
+        """Lets the app show whose account it is about to link."""
+        body = await _json_body(request)
+        code = str((body or {}).get("code", ""))
+
+        def look():
+            with connect_closing(db_path) as conn:
+                return flex.code_owner(conn, code=code)
+
+        owner = await run_in_threadpool(look)
+        if owner is None:
+            return JSONResponse({"error": _BAD_CODE}, status_code=401)
+        return JSONResponse({"account": owner})
 
     @app.post("/flex/app/link")
     async def flex_app_link(request: Request):
@@ -70,7 +86,7 @@ def register(app, templates, db_path, acting_user) -> None:
 
         token = await run_in_threadpool(swap)
         if token is None:
-            return JSONResponse({"error": "That code is wrong or has expired."}, status_code=401)
+            return JSONResponse({"error": _BAD_CODE}, status_code=401)
         return JSONResponse({"token": token})
 
     @app.post("/flex/app/sync")

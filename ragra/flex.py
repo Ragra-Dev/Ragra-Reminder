@@ -221,7 +221,7 @@ def account(conn, *, user_id: int) -> dict:
 
 
 def new_code(conn, *, user_id: int, now: datetime | None = None) -> str:
-    """A one-time code to type into the phone app."""
+    """A one-time code. The Connect Flex button hands it to the phone app."""
     now = now or datetime.now(timezone.utc)
     code = "".join(secrets.choice(_CODE_ALPHABET) for _ in range(8))
     expires = (now + timedelta(minutes=_CODE_MINUTES)).isoformat()
@@ -233,6 +233,18 @@ def new_code(conn, *, user_id: int, now: datetime | None = None) -> str:
     )
     conn.commit()
     return code
+
+
+def code_owner(conn, *, code: str, now: datetime | None = None) -> str | None:
+    """Which account a valid code links to, so the app can ask before linking.
+    ragra:token-scoped - the code is the key. The code is not used up."""
+    now = now or datetime.now(timezone.utc)
+    row = conn.execute(
+        "SELECT u.email, u.display_name FROM flex_accounts f JOIN users u ON u.id = f.user_id "
+        "WHERE f.code_hash = ? AND f.code_expires_at > ?",
+        (_hash(code.strip().upper()), now.isoformat()),
+    ).fetchone()
+    return (row["email"] or row["display_name"] or "Ragra account") if row else None
 
 
 def link(conn, *, code: str, now: datetime | None = None) -> str | None:

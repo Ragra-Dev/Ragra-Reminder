@@ -3,11 +3,16 @@ package pk.ragra.flex;
 import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.text.InputType;
+import android.text.format.DateUtils;
+import android.view.Gravity;
 import android.view.View;
 import android.webkit.CookieManager;
 import android.webkit.WebResourceRequest;
@@ -15,20 +20,25 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Button;
-import android.widget.EditText;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import org.json.JSONObject;
 
-/** Sign in on the real Flex page; Ragra gets the marks pages and the phone gets the alerts. */
+/**
+ * Opened by the Connect Flex button on Ragra: confirm the account, sign in on the
+ * real Flex page, and go back to Ragra. Opened by itself it shows one status and
+ * the one button that makes sense.
+ */
 public class MainActivity extends Activity {
+    private static final int BLUE = Color.rgb(37, 99, 235);
+
     private WebView web;
-    private ScrollView status;
-    private TextView log;
-    private boolean checking;
+    private LinearLayout status;
+    private TextView headline, detail;
+    private Button main, open, disconnect;
+    private boolean checking, busy, fromRagra;
 
     @Override
     protected void onCreate(Bundle saved) {
@@ -36,13 +46,6 @@ public class MainActivity extends Activity {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setFitsSystemWindows(true);
-
-        LinearLayout bar = new LinearLayout(this);
-        bar.addView(button("Connect Flex", v -> signIn()));
-        bar.addView(button("Check now", v -> checkNow()));
-        bar.addView(button("Link Ragra", v -> askForCode()));
-        bar.addView(button("Disconnect", v -> disconnect()));
-        root.addView(bar);
 
         web = new WebView(this);
         WebSettings settings = web.getSettings();
@@ -70,18 +73,51 @@ public class MainActivity extends Activity {
         web.setVisibility(View.GONE);
         root.addView(web, new LinearLayout.LayoutParams(-1, 0, 1));
 
-        status = new ScrollView(this);
-        log = new TextView(this);
-        log.setPadding(32, 32, 32, 32);
-        log.setTextSize(15);
-        status.addView(log);
+        int pad = dp(24);
+        status = new LinearLayout(this);
+        status.setOrientation(LinearLayout.VERTICAL);
+        status.setGravity(Gravity.CENTER_VERTICAL);
+        status.setPadding(pad, pad, pad, pad);
+        headline = new TextView(this);
+        headline.setTextSize(24);
+        headline.setTextColor(Color.rgb(15, 30, 69));
+        // Hold the headline to read the log when something goes wrong.
+        headline.setOnLongClickListener(v -> {
+            new AlertDialog.Builder(this).setTitle("Details")
+                    .setMessage(Flex.prefs(this).getString("log", "")).show();
+            return true;
+        });
+        detail = new TextView(this);
+        detail.setTextSize(16);
+        detail.setPadding(0, dp(8), 0, pad);
+        main = button();
+        main.setTextColor(Color.WHITE);
+        main.setBackgroundTintList(ColorStateList.valueOf(BLUE));
+        open = button();
+        open.setText("Open Ragra");
+        open.setOnClickListener(v -> openRagra());
+        disconnect = button();
+        disconnect.setText("Disconnect");
+        disconnect.setOnClickListener(v -> new AlertDialog.Builder(this)
+                .setMessage("Stop checking Flex on this phone? Marks already in Ragra stay there.")
+                .setPositiveButton("Disconnect", (d, w) -> disconnect())
+                .setNegativeButton("Cancel", null).show());
+        for (View v : new View[] {headline, detail, main, open, disconnect}) {
+            status.addView(v, new LinearLayout.LayoutParams(-1, -2));
+        }
         root.addView(status, new LinearLayout.LayoutParams(-1, 0, 1));
         setContentView(root);
 
-        if (Build.VERSION.SDK_INT >= 33
-                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(new String[] {Manifest.permission.POST_NOTIFICATIONS}, 1);
+        // Reopening from the recent apps list repeats the old link; its code is spent.
+        if (saved == null && (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) {
+            handle(getIntent());
         }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        handle(intent);
     }
 
     @Override
@@ -90,32 +126,167 @@ public class MainActivity extends Activity {
         show();
     }
 
-    private Button button(String text, View.OnClickListener action) {
+    @Override
+    public void onBackPressed() {
+        if (web.getVisibility() == View.VISIBLE) showStatus();
+        else super.onBackPressed();
+    }
+
+    private int dp(int size) {
+        return Math.round(size * getResources().getDisplayMetrics().density);
+    }
+
+    private Button button() {
         Button b = new Button(this);
-        b.setText(text);
-        b.setTextSize(12);
-        b.setOnClickListener(action);
-        b.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1));
+        b.setAllCaps(false);
+        b.setTextSize(16);
         return b;
     }
 
     private void show() {
-        boolean connected = Flex.prefs(this).getString("cookie", null) != null;
-        log.setText((connected ? "Flex: connected for " + Flex.lasted(this) : "Flex: not connected")
-                + (Flex.prefs(this).getString("token", null) != null ? "\nRagra: linked" : "\nRagra: not linked")
-                + "\n\n" + Flex.prefs(this).getString("log", ""));
+        SharedPreferences prefs = Flex.prefs(this);
+        boolean linked = prefs.getString("token", null) != null;
+        boolean connected = linked && prefs.getString("cookie", null) != null;
+        String account = prefs.getString("account", "");
+        long synced = prefs.getLong("synced", 0);
+        String text;
+        if (connected) {
+            headline.setText("Connected");
+            text = (synced == 0 ? "Not checked yet" : "Last checked " + DateUtils.getRelativeTimeSpanString(
+                    synced, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS))
+                    + (account.isEmpty() ? "" : "\n" + account);
+            main.setText("Check now");
+            main.setOnClickListener(v -> checkNow());
+        } else if (linked) {
+            headline.setText("Sign in to Flex");
+            text = "Ragra checks your marks while you stay signed in.";
+            main.setText("Sign in to Flex");
+            main.setOnClickListener(v -> signIn());
+        } else {
+            headline.setText("Not connected");
+            text = "Open Ragra and tap Connect Flex.";
+            main.setText("Open Ragra");
+            main.setOnClickListener(v -> openRagra());
+        }
+        String problem = prefs.getString("problem", "");
+        detail.setText(busy ? "Please wait…" : problem.isEmpty() ? text : text + "\n\n" + problem);
+        main.setEnabled(!busy);
+        disconnect.setEnabled(!busy);
+        open.setVisibility(linked ? View.VISIBLE : View.GONE);
+        disconnect.setVisibility(linked ? View.VISIBLE : View.GONE);
     }
 
-    private void signIn() {
-        web.setVisibility(View.VISIBLE);
-        status.setVisibility(View.GONE);
-        web.loadUrl(Flex.LOGIN);
+    private void setBusy(boolean now) {
+        busy = now;
+        show();
     }
 
     private void showStatus() {
         web.setVisibility(View.GONE);
         status.setVisibility(View.VISIBLE);
         show();
+    }
+
+    private void openRagra() {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(Flex.RAGRA + "/flex")));
+        } catch (android.content.ActivityNotFoundException e) {
+            Toast.makeText(this, "Open " + Flex.RAGRA + " in your browser", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    // --- Connecting from Ragra ---
+
+    private void handle(Intent intent) {
+        Uri link = intent.getData();
+        String code = link == null || !"ragraflex".equals(link.getScheme()) ? null : link.getQueryParameter("code");
+        if (code == null || busy) return;
+        showStatus();
+        setBusy(true);
+        new Thread(() -> {
+            String account = null;
+            try {
+                JSONObject reply = Flex.post("/flex/app/account", null, new JSONObject().put("code", code));
+                if (reply.getInt("status") == 200) account = reply.getString("account");
+                else Flex.problem(this, reply.optString("error", "Ragra error " + reply.getInt("status")));
+            } catch (Exception e) {
+                Flex.problem(this, "Could not reach Ragra. Check your internet.");
+            }
+            String found = account;
+            runOnUiThread(() -> {
+                setBusy(false);
+                if (found != null && !isFinishing()) confirm(code, found);
+            });
+        }).start();
+    }
+
+    /**
+     * Any web page can open this app with a code of its own, so the account, which
+     * comes from Ragra and not from the link, is always shown before marks go to it.
+     */
+    private void confirm(String code, String account) {
+        new AlertDialog.Builder(this)
+                .setTitle("Connect Flex to this Ragra account?")
+                .setMessage(account + "\n\nYour marks and grades will show there.")
+                .setPositiveButton("Connect", (d, w) -> link(code, account))
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
+    private void link(String code, String account) {
+        setBusy(true);
+        new Thread(() -> {
+            boolean linked = false;
+            try {
+                JSONObject reply = Flex.post("/flex/app/link", null, new JSONObject().put("code", code));
+                if (reply.getInt("status") == 200) {
+                    save(account, reply.getString("token"));
+                    Flex.log(this, "linked to Ragra");
+                    linked = true;
+                } else {
+                    Flex.problem(this, reply.optString("error", "Ragra error " + reply.getInt("status")));
+                }
+            } catch (Exception e) {
+                Flex.problem(this, "Could not reach Ragra. Check your internet.");
+            }
+            boolean signedIn = linked && Flex.check(this) == Flex.State.SIGNED_IN;
+            boolean ok = linked;
+            runOnUiThread(() -> {
+                setBusy(false);
+                if (!ok) return;
+                fromRagra = true;
+                askForAlerts();
+                if (signedIn) syncAndReturn();
+                else signIn();
+            });
+        }).start();
+    }
+
+    private void save(String account, String token) {
+        synchronized (CheckJob.class) { // a running check would write the old cookie back
+            SharedPreferences prefs = Flex.prefs(this);
+            SharedPreferences.Editor edit = prefs.edit();
+            // Another Ragra account may mean another student: never send it the old sign-in's marks.
+            if (!account.equals(prefs.getString("account", null))) {
+                edit.remove("cookie").remove("since").remove("synced");
+                CookieManager.getInstance().removeAllCookies(null);
+                CheckJob.stop(this);
+            }
+            edit.putString("token", token).putString("account", account).remove("problem").apply();
+        }
+    }
+
+    private void askForAlerts() {
+        if (Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[] {Manifest.permission.POST_NOTIFICATIONS}, 1);
+        }
+    }
+
+    private void signIn() {
+        web.setVisibility(View.VISIBLE);
+        status.setVisibility(View.GONE);
+        web.loadUrl(Flex.LOGIN);
     }
 
     /** Keeps the session cookie, never the password, then proves it works before saying so. */
@@ -131,13 +302,9 @@ public class MainActivity extends Activity {
                 if (state == Flex.State.SIGNED_IN) {
                     Flex.prefs(this).edit().putLong("since", System.currentTimeMillis()).apply();
                     Flex.log(this, "connected");
-                    CheckJob.start(this);
                     web.loadUrl("about:blank");
                     showStatus();
-                    new Thread(() -> {
-                        Flex.sync(getApplicationContext());
-                        runOnUiThread(this::show);
-                    }).start();
+                    syncAndReturn();
                 } else {
                     Flex.prefs(this).edit().remove("cookie").apply();
                     Toast.makeText(this, "Could not read the marks page yet", Toast.LENGTH_LONG).show();
@@ -146,44 +313,30 @@ public class MainActivity extends Activity {
         }).start();
     }
 
-    private void checkNow() {
-        showStatus();
+    /** Sends the marks, then goes back to Ragra unless there is a problem to read here. */
+    private void syncAndReturn() {
+        setBusy(true);
+        CheckJob.start(this);
         new Thread(() -> {
-            CheckJob.run(getApplicationContext());
-            runOnUiThread(this::show);
+            Flex.sync(getApplicationContext());
+            runOnUiThread(() -> {
+                setBusy(false);
+                if (!Flex.prefs(this).getString("problem", "").isEmpty()) return;
+                Toast.makeText(this, "Flex connected", Toast.LENGTH_LONG).show();
+                // Closing returns to the browser that opened us, where the user is signed in.
+                if (fromRagra) finish();
+                else openRagra();
+            });
         }).start();
     }
 
-    private void askForCode() {
-        EditText input = new EditText(this);
-        input.setHint("Code from the Flex tab on Ragra");
-        input.setSingleLine();
-        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
-                | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-        new AlertDialog.Builder(this)
-                .setTitle("Link Ragra")
-                .setView(input)
-                .setPositiveButton("Link", (d, w) -> link(input.getText().toString().trim()))
-                .setNegativeButton("Cancel", null)
-                .show();
-    }
-
-    private void link(String code) {
-        showStatus();
+    private void checkNow() {
+        setBusy(true);
         new Thread(() -> {
-            try {
-                JSONObject reply = Flex.post("/flex/app/link", null, new JSONObject().put("code", code));
-                if (reply.getInt("status") == 200) {
-                    Flex.prefs(this).edit().putString("token", reply.getString("token")).apply();
-                    Flex.log(this, "linked to Ragra");
-                    Flex.sync(getApplicationContext());
-                } else {
-                    Flex.log(this, reply.optString("error", "Could not link (" + reply.getInt("status") + ")"));
-                }
-            } catch (Exception e) {
-                Flex.log(this, "could not reach Ragra");
+            if (CheckJob.run(getApplicationContext()) == Flex.State.UNKNOWN) {
+                Flex.problem(this, "Could not reach Flex. Check your internet.");
             }
-            runOnUiThread(this::show);
+            runOnUiThread(() -> setBusy(false));
         }).start();
     }
 

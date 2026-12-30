@@ -18,9 +18,22 @@
   .fx-bar select, .fx-bar button, .fx button { font: inherit; padding: 9px 14px; border-radius: 10px; border: 1px solid #C9D8F5; background: #fff; }
   .fx button.on, .fx button.go { background: #2563EB; border-color: #2563EB; color: #fff; }
   .fx-new { font-size: .72rem; font-weight: 700; background: #FEF3C7; color: #92400E; border-radius: 6px; padding: 2px 6px; }
-  .fx-code { font: 700 2rem/1.4 ui-monospace, monospace; letter-spacing: .15em; }
+  .fx button.go { padding: 12px 22px; font-weight: 700; }
+  .fx-missing { background: #FEF3C7; color: #92400E; border-radius: 10px; padding: 10px 12px; }
+  .fx-error { color: #B91C1C; }
+  /* Two things to install on one page confused people. */
+  .pg-flex #install-bar { display: none; }
+  html:not(.fx-android) .on-android, html:not(.fx-ios) .on-ios,
+  html.fx-android .on-other, html.fx-ios .on-other { display: none !important; }
   .fx [hidden] { display: none !important; }
 </style>
+<script>
+  // Only Android can run the app that reads Flex. iPads call themselves Macs.
+  document.documentElement.classList.add(
+    /android/i.test(navigator.userAgent) ? 'fx-android'
+    : /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'fx-ios'
+    : 'fx-other');
+</script>
 </head>
 <body class="pg-flex">
 {% include "_nav.html" %}
@@ -29,23 +42,24 @@
   <h1>Flex</h1>
   {% if synced_at %}<p class="muted">Last checked: {{ synced_at|when }}</p>{% endif %}
 
-  {% if code %}
-  <div class="fx-card">
-    <h2>Type this code in the Ragra Flex app</h2>
-    <div class="fx-code">{{ code }}</div>
-    <p>Open the app, tap <b>Link Ragra</b> and type it. It works once, for 10 minutes.</p>
-  </div>
-  {% endif %}
-
-  {% if not data.marks and not data.transcript %}
-  <div class="fx-card">
+  {% set has_data = data.marks or data.transcript %}
+  {% if not has_data %}
+  <div class="fx-card on-android">
     <h2>Connect your Flex</h2>
-    <ol>
-      <li>On an Android phone, {% if flex_app_available() %}<a href="/static/ragra-flex.apk" download>download the Ragra Flex app</a>{% else %}install the Ragra Flex app{% endif %}.</li>
-      <li>Get a code below and type it in the app under <b>Link Ragra</b>.</li>
-      <li>In the app, tap <b>Connect Flex</b> and sign in on the Flex page.</li>
-    </ol>
-    <p>Your Flex password stays between you and Flex. Ragra stores your marks and grades so it can show them here.</p>
+    <p class="fx-missing" hidden>The Ragra Flex app is not on this phone yet, or needs an update. Install it, come back here, then tap <b>Connect Flex</b>.</p>
+    {% if flex_app_available() %}<p><b>1.</b> <a href="/static/ragra-flex.apk?v=3" download="ragra-flex.apk">Install the Ragra Flex app</a> (only once)</p>
+    <p><b>2.</b> Connect and sign in to Flex</p>{% endif %}
+    <button type="button" class="go" data-connect>Connect Flex</button>
+    <p class="fx-error" role="alert" hidden></p>
+    <p class="muted">Your Flex password stays between you and Flex. Ragra stores your marks and grades so it can show them here.</p>
+  </div>
+  <div class="fx-card on-ios">
+    <h2>Flex on iPhone</h2>
+    <p>Connecting Flex needs an Android phone for now. Everything else in Ragra works here.</p>
+  </div>
+  <div class="fx-card on-other">
+    <h2>Connect your Flex</h2>
+    <p>Open this page on your Android phone to connect. Your marks will then show here too.</p>
   </div>
   {% else %}
   <div class="fx-bar">
@@ -88,9 +102,14 @@
   </div>
   {% endif %}
 
+  {% if has_data %}
+  <div class="on-android">
+    <p class="fx-missing" hidden>The Ragra Flex app is not on this phone yet, or needs an update. <a href="/static/ragra-flex.apk?v=3" download="ragra-flex.apk">Install it</a>, come back here, then tap <b>Connect again</b>.</p>
+    <p class="fx-error" role="alert" hidden></p>
+  </div>
+  {% endif %}
   <div class="fx-bar">
-    <form method="post" action="/flex/pair"><input type="hidden" name="csrf_token" value="{{ _tok }}">
-      <button type="submit" class="go">{{ 'Link another phone' if linked else 'Get a code' }}</button></form>
+    {% if has_data %}<button type="button" class="on-android" data-connect>Connect again</button>{% endif %}
     {% if linked or data %}
     <form method="post" action="/flex/delete" onsubmit="return confirm('Delete your Flex marks from Ragra and unlink the phone?')">
       <input type="hidden" name="csrf_token" value="{{ _tok }}">
@@ -99,6 +118,31 @@
   </div>
 </div>
 <script>
+(function () {
+  function show(selector, text) {
+    document.querySelectorAll(selector).forEach(function (p) { if (text) p.textContent = text; p.hidden = false; });
+  }
+  // The browser comes back here when the app is missing or too old to open.
+  if (/[?&]app=missing/.test(location.search)) show('.fx-missing');
+  document.querySelectorAll('[data-connect]').forEach(function (b) {
+    b.onclick = function () {
+      b.disabled = true;
+      fetch('/flex/connect', { method: 'POST', headers: { 'X-CSRF-Token': '{{ _tok }}' } })
+        .then(function (r) { if (!r.ok) throw r; return r.json(); })
+        .then(function (d) {
+          // Back from the app: show the new marks.
+          document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState === 'visible') location.replace('/flex');
+          });
+          location.href = 'intent://connect?code=' + encodeURIComponent(d.code) +
+            '#Intent;scheme=ragraflex;package=pk.ragra.flex;S.browser_fallback_url=' +
+            encodeURIComponent(location.origin + '/flex?app=missing') + ';end';
+        })
+        .catch(function () { show('.fx-error', 'Could not start. Check your internet and try again.'); })
+        .then(function () { b.disabled = false; });
+    };
+  });
+})();
 (function () {
   document.querySelectorAll('[data-tab]').forEach(function (b) {
     b.onclick = function () {
