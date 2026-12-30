@@ -39,3 +39,11 @@ def test_pages_are_sent_small_and_in_one_piece(tmp_path):
     assert "window.ragraPoll = function" in page.text
     assert "<script src=" not in page.text
     assert "content-encoding" not in client.get("/tasks", headers={"Accept-Encoding": "identity"}).headers
+
+
+def test_phone_bar_has_home_in_the_middle_and_chat_in_the_menu(tmp_path):
+    bar = _client(tmp_path).get("/tasks").text.split('<nav class="hm-nav')[1].split("</nav>")[0]
+    places, menu = bar.split("<details")
+    order = [places.index(f'href="{path}"') for path in ("/tasks", "/deadlines", "/", "/account")]
+    assert order == sorted(order)
+    assert 'href="/chat"' not in places and 'href="/chat"' in menu

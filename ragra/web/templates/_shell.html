@@ -83,7 +83,6 @@
     body:has(> .hm-top) { padding: 20px 14px 110px; }
     .hm-top { display: flex; margin: -20px -14px 4px; padding: 20px 14px 10px; height: auto; background: rgba(236,240,254,.88); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
     .hm-nav { display: flex; }
-    .hm-nav.has-account-menu { display: grid; grid-template-columns: repeat(3, minmax(0, 2fr)) 52px repeat(2, minmax(0, 3fr)); }
   }
   @media (max-width: 360px) {
     body:has(> .hm-top) { padding: 14px 10px 104px; }
@@ -213,21 +212,21 @@
 })();
 </script>
 <nav class="hm-nav{% if _u %} has-account-menu{% endif %}" aria-label="Main">
-  <a href="/" {% if _p == '/' or _p.startswith('/announcements') or _p.startswith('/overview') %}class="on"{% endif %}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
-  <a href="/chat" {% if _p.startswith('/chat') %}class="on"{% endif %}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.7A8.4 8.4 0 1 1 21 11.5z"/></svg>Chat</a>
+  {# Five equal places with Home in the middle; Chat lives in the menu. #}
   <a href="/tasks" {% if _p.rstrip('/') == '/tasks' %}class="on"{% endif %}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>Tasks</a>
+  <a href="/deadlines" {% if _p.startswith('/deadlines') or _p.startswith('/missed') %}class="on"{% endif %}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Deadlines</a>
+  <a href="/" {% if _p == '/' or _p.startswith('/announcements') or _p.startswith('/overview') %}class="hm-home on"{% else %}class="hm-home"{% endif %}><span class="hm-home-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Home</a>
+  <a href="/account" {% if _p.startswith('/account') %}class="on"{% endif %}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Profile</a>
   {% if _u %}
   {% from "_account_actions.html" import actions %}
-  <details class="hm-account-menu{% if _p.startswith('/deliveries') or _p.startswith('/contact') %} on{% endif %}">
-    <summary aria-label="Account menu">
+  <details class="hm-account-menu{% if _p.startswith(('/chat', '/flex', '/deliveries', '/contact')) %} on{% endif %}">
+    <summary>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-      Menu
+      Menu<span class="nb" hidden></span>
     </summary>
-    <div class="hm-account-popover"><a href="/flex"{% if _p.startswith('/flex') %} class="on" aria-current="page"{% endif %}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16M9 15v-4M14 15V8M19 15v-6"/></svg>Flex marks</a>{{ actions(csrf_token_for(request), _p) }}</div>
+    <div class="hm-account-popover"><a href="/chat" {% if _p.startswith('/chat') %} class="on" aria-current="page"{% endif %}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.7A8.4 8.4 0 1 1 21 11.5z"/></svg>Chat<span class="nb" hidden></span></a><a href="/flex"{% if _p.startswith('/flex') %} class="on" aria-current="page"{% endif %}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16M9 15v-4M14 15V8M19 15v-6"/></svg>Flex marks</a>{{ actions(csrf_token_for(request), _p) }}</div>
   </details>
   {% endif %}
-  <a href="/deadlines" {% if _p.startswith('/deadlines') or _p.startswith('/missed') %}class="on"{% endif %}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Deadlines</a>
-  <a href="/account" {% if _p.startswith('/account') %}class="on"{% endif %}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Profile</a>
 </nav>
 {% if _u %}
 <script>

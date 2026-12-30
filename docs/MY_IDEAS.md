@@ -229,11 +229,17 @@ Measured: server 35-75 ms per signed-in page; the wait is the trip user -> Verce
 ## Classroom decides what is done; old work hidden (2026-12-28)
 Each sync reads the student's own submissions (`ragra/sync/submissions.py`): TURNED_IN/RETURNED = done and reminders cancelled, taken back = open again. Classroom work shows "Check submission" (`POST /tasks/{id}/check`) instead of "Mark as done"; the manual button returns only when Classroom cannot be read. Missed work already past its deadline when first seen, and news posted more than 7 days before, are hidden (`?all=1` shows them; nothing deleted) and get no new calendar events. Work with no due date is not hidden. Not yet proven against a real Classroom account.
 
-## One-button Connect Flex (2026-12-31, NOT committed or deployed)
+## One-button Connect Flex (deployed 2026-12-31)
 A friend got confused by two installs plus a code. Now the Flex tab has one **Connect Flex** button (Android) that opens
 the app through an `intent://` link carrying the one-time code; the app shows the Ragra account to confirm, the user signs in
 to Flex, and the app closes back to Ragra. No code to type (`/flex/pair` is gone, `/flex/connect` and `/flex/app/account` are new).
 iPhone: the tab only says connecting needs an Android phone. The iPhone Shortcut idea was dropped as too confusing.
-App 1.1 (versionCode 3) built at `ragra/web/static/ragra-flex.apk`. Deploy the site and APK together: 1.0 has no link to open, and
-the new page has no code for it (people already linked on 1.0 keep syncing). Hold the app's headline for the log.
+App 1.1 (versionCode 3) built at `ragra/web/static/ragra-flex.apk`. People already linked on 1.0 keep syncing, but need 1.1 to connect again.
+Live runs `e0359c3`. Rollback image `ragra-reminder-app:before-20261230-213110`, DB copy `~/Ragra-Reminder/backups/ragra-20261230-213110.db`,
+old APK `~/backups/ragra-flex-1.0.apk` on the server. Hold the app's headline for the log.
 Tested on the emulator with a pretend Flex. Still to do: a real phone with Chrome, and a real Flex account.
+
+## Phone bottom bar and Contact page (deployed 2026-12-31)
+Bottom bar is five equal places: Tasks, Deadlines, Home (raised, centre), Profile, Menu. Chat moved into Menu, with the unread
+count on both. Contact us now uses the shared list-page look (`_ui.html`) instead of its own.
+Rollback image `ragra-reminder-app:before-20261230-213916`, DB copy `~/Ragra-Reminder/backups/ragra-20261230-213916.db`.
