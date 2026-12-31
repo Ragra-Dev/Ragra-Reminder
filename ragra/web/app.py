@@ -540,6 +540,23 @@ def create_app(
             media_type="application/manifest+json",
         )
 
+    @app.get("/.well-known/assetlinks.json")
+    def asset_links():
+        """Tells Android that the Ragra app belongs to this site, so it shows the
+        site full screen. The fingerprint is of the key android/flex-test/build.sh signs with."""
+        from fastapi.responses import JSONResponse
+
+        return JSONResponse([{
+            "relation": ["delegate_permission/common.handle_all_urls"],
+            "target": {
+                "namespace": "android_app", "package_name": "pk.ragra.flex",
+                "sha256_cert_fingerprints": [
+                    "CD:49:AC:96:13:58:A0:CF:15:F9:63:76:66:31:CF:48:"
+                    "2C:1E:00:33:82:4C:DF:D9:1D:69:7F:11:D1:8C:41:E4"
+                ],
+            },
+        }])
+
     @app.get("/sw.js")
     def service_worker():
         """Served from the root so its scope covers the whole app."""

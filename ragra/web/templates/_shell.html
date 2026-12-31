@@ -231,6 +231,19 @@
 <script>
 (function () {
   var menu = document.querySelector('.hm-account-menu');
+  // The phone's Back button closes the open menu instead of leaving the page.
+  if (menu && window.CloseWatcher) {
+    var watcher = null;
+    menu.addEventListener('toggle', function () {
+      if (menu.open && !watcher) {
+        watcher = new CloseWatcher();
+        watcher.onclose = function () { watcher = null; menu.open = false; };
+      } else if (!menu.open && watcher) {
+        watcher.destroy();
+        watcher = null;
+      }
+    });
+  }
   document.addEventListener('click', function (event) {
     if (menu.open && !menu.contains(event.target)) menu.open = false;
   });

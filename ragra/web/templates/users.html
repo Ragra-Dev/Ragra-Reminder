@@ -12,6 +12,7 @@
   .us-nums strong { display: block; font-size: 1.8rem; line-height: 1.2; }
   .us-nums span, .us .note { color: #4F5F88; font-size: .88rem; }
   .us .note { margin: 0; }
+  .us h2 { margin: 8px 0 0; font-size: 1.05rem; }
   .us-table { overflow-x: auto; }
   .us table { width: 100%; border-collapse: collapse; font-size: .9rem; }
   .us th, .us td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #e8eef8; white-space: nowrap; }
@@ -30,6 +31,13 @@
     <div class="us-card"><strong>{{ month }}</strong><span>Visited in 30 days</span></div>
     <div class="us-card"><strong>{{ new_week }}</strong><span>Joined in 7 days</span></div>
   </div>
+  <h2>Devices, last 30 days</h2>
+  {% if devices %}<div class="us-nums us-devices">
+    {% for d in devices %}<div class="us-card"><strong>{{ d.people }}</strong><span>{{ d.device }}</span></div>
+    {% endfor %}
+  </div>{% endif %}
+  <p class="note">People on each device, counted from 31 Dec 2026. Someone who uses a phone and a laptop counts in both. Most iPads show up as Mac.</p>
+  <h2>People</h2>
   <div class="us-card us-table">
     <table>
       <thead><tr><th>Name</th><th>Last visit</th><th>Joined</th><th>Days active (30)</th></tr></thead>

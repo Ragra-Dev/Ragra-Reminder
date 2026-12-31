@@ -159,33 +159,28 @@
     <div id="push-card">
       <div class="pf-line"><div class="pf-tx"><b>Phone notifications</b><small id="push-status" role="status">Checking&hellip;</small></div>
         <button type="button" id="push-on" class="pf-primary" hidden>Turn on</button>
+        <button type="button" id="push-how" class="pf-primary" data-ragra-install hidden>Show how</button>
       </div>
       <div class="pf-body" id="push-more" hidden>
-        <p class="hint" id="push-help" hidden>On iPhone, add Ragra to your Home Screen, then open it from there to turn on alerts.</p>
         <div class="pf-controls">
           <button type="button" id="push-test" class="btn-ghost" hidden>Send a test</button>
           <button type="button" id="push-off" class="btn-ghost" hidden>Turn off</button>
         </div>
       </div>
     </div>
-    <details class="pf-disclosure" id="email-reminders">
-      <summary class="pf-line"><span class="pf-tx"><b>Email reminders</b><small>{{ 'On' if preferences.email_enabled else 'Off' }}{% if preferences.email_enabled and preferences.email_to %} &middot; {{ preferences.email_to }}{% endif %}</small></span></summary>
+    {# Email reminders are off the site for now; the sending code stays, so a saved address is carried along.
+       Hermes only works for Ragra running on its owner's computer, so nobody else is asked about it. #}
+    {% if viewer_is_owner(request) or preferences.hermes_enabled or preferences.hermes_target %}
+    <details class="pf-disclosure" id="hermes-reminders">
+      <summary class="pf-line"><span class="pf-tx"><b>Hermes</b><small>{{ 'On' if preferences.hermes_enabled else 'Off' }} &middot; Only you see this</small></span></summary>
       <form class="pf-body" method="post" action="/account/notifications">
         <input type="hidden" name="csrf_token" value="{{ csrf_token_for(request) }}">
-        <label class="pf-check"><input type="checkbox" id="email_enabled" name="email_enabled" value="1" {% if preferences.email_enabled %}checked{% endif %}> Send me email reminders</label>
-        {% if preferences.email_to %}
-        <p class="hint">Saved email: {{ preferences.email_to }}</p>
-        <input type="hidden" name="email_to" value="{{ preferences.email_to }}">
-        <label>Change email <input type="text" name="email_change" inputmode="email" placeholder="you@example.com" autocomplete="email"></label>
-        {% else %}
-        <label>Email address <input type="text" name="email_to" inputmode="email" placeholder="you@example.com" autocomplete="email"></label>
-        {% endif %}
+        {% if preferences.email_enabled %}<input type="hidden" name="email_enabled" value="1">{% endif %}
+        {% if preferences.email_to %}<input type="hidden" name="email_to" value="{{ preferences.email_to }}">{% endif %}
         {% if preferences.whatsapp_enabled %}<input type="hidden" name="whatsapp_enabled" value="1">{% endif %}
         {% if preferences.whatsapp_to %}<input type="hidden" name="whatsapp_to" value="{{ preferences.whatsapp_to }}">{% endif %}
         {% if preferences.telegram_enabled %}<input type="hidden" name="telegram_enabled" value="1">{% endif %}
-        {# Hermes only works for Ragra running on its owner's computer, so nobody else is asked about it. #}
-        {% if viewer_is_owner(request) or preferences.hermes_enabled or preferences.hermes_target %}
-        <label class="pf-check"><input type="checkbox" id="hermes_enabled" name="hermes_enabled" value="1" {% if preferences.hermes_enabled %}checked{% endif %}> Also send through Hermes (Ragra on your own computer)</label>
+        <label class="pf-check"><input type="checkbox" id="hermes_enabled" name="hermes_enabled" value="1" {% if preferences.hermes_enabled %}checked{% endif %}> Send through Hermes (Ragra on your own computer)</label>
         {% if preferences.hermes_target %}
         <p class="hint">Saved Hermes target: {{ preferences.hermes_target }}</p>
         <input type="hidden" name="hermes_target" value="{{ preferences.hermes_target }}">
@@ -193,10 +188,10 @@
         {% else %}
         <label>Hermes target <input type="text" name="hermes_target" placeholder="whatsapp:+92..."></label>
         {% endif %}
-        {% endif %}
         <button type="submit" class="pf-primary">Save</button>
       </form>
     </details>
+    {% endif %}
     </div>
   </section>
 
@@ -365,8 +360,7 @@
 (function () {
   var TOKEN = {{ csrf_token_for(request)|tojson }};
   var st = document.getElementById('push-status'), on = document.getElementById('push-on'),
-      off = document.getElementById('push-off'), test = document.getElementById('push-test'),
-      help = document.getElementById('push-help');
+      off = document.getElementById('push-off'), test = document.getElementById('push-test');
   var applicationKey;
   function api(url, body) {
     return fetch(url, { method: 'POST', credentials: 'same-origin',
@@ -379,13 +373,19 @@
   }
   function show(msg, canOn, canOff) {
     st.textContent = msg; on.hidden = !canOn; off.hidden = !canOff; test.hidden = !canOff;
-    document.getElementById('push-more').hidden = !canOff && help.hidden;
+    document.getElementById('push-more').hidden = !canOff;
   }
   function requireSuccess(response) {
     if (!response.ok) throw new Error(response.error || 'Could not update notifications.');
   }
   if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
-    help.hidden = false; show('This browser cannot show notifications.', false, false); return;
+    // An iPhone or iPad only offers notifications once Ragra is on its Home Screen.
+    var appleApp = navigator.standalone === true;
+    show(window.ragraNeedsHomeScreen ? 'First add Ragra to your Home Screen, then open it from there.'
+      : appleApp ? 'Update to iOS 16.4 or newer to get notifications.'
+      : 'This browser cannot show notifications.', false, false);
+    document.getElementById('push-how').hidden = !window.ragraNeedsHomeScreen;
+    return;
   }
   function refresh() {
     return fetch('/push/key', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (k) {

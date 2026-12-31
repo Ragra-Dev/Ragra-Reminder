@@ -3,12 +3,17 @@
   .ragra-installed [data-ragra-install], #install-bar button[hidden] { display: none !important; }
   [data-ragra-install] img { border-radius: 5px; }
   #install-bar { position: fixed; z-index: 1000; left: 12px; right: 12px; top: calc(10px + env(safe-area-inset-top));
-    max-width: 420px; margin: 0 auto; display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 12px;
+    max-width: 420px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 10px 10px 12px;
     background: #fff; color: #0F1E45; border: 1px solid #D6E2F8; border-radius: 14px;
     box-shadow: 0 8px 24px rgba(15,30,69,.18); font-size: 14px; line-height: 1.35; }
   #install-bar img { width: 36px; height: 36px; border-radius: 8px; flex: none; }
   #install-bar span { flex: 1; min-width: 0; }
-  #install-bar b { display: block; }
+  #install-bar > span b { display: block; }
+  #install-steps { flex: 0 0 100%; box-sizing: border-box; margin: 0; padding: 2px 8px 6px 26px; font-size: 15px; line-height: 1.45; }
+  #install-steps[hidden] { display: none; }
+  #install-steps li { margin: 0 0 8px; padding-left: 4px; }
+  #install-steps li:last-child { margin: 0; }
+  #install-steps svg { width: 18px; height: 18px; vertical-align: -3px; color: #2563EB; }
   #install-bar button { flex: none; border: 0; border-radius: 9px; cursor: pointer; font: inherit; font-weight: 600; }
   #install-go { background: #2563EB; color: #fff; padding: 8px 14px; }
   #install-close { background: none; color: #4F5F88; padding: 6px 8px; font-size: 20px; line-height: 1; }
@@ -16,6 +21,11 @@
 <script>
 (function () {
   var KEY = "ragra-install-closed";
+  // The Android app names itself as the first page's referrer; remember it for this window.
+  try {
+    if (document.referrer.indexOf("android-app://pk.ragra.flex") === 0) sessionStorage.setItem("ragra-app", "1");
+    if (sessionStorage.getItem("ragra-app")) document.documentElement.classList.add("in-app");
+  } catch (e) {}
   if (window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true) {
     document.documentElement.classList.add("ragra-installed");
     return;
@@ -35,7 +45,7 @@
     bar.setAttribute("aria-label", "Install Ragra");
     bar.innerHTML = '<img src="/static/icons/icon-192.png?v=5" alt=""><span><b>Install Ragra</b><span id="install-copy" role="status"></span></span>' +
       '<button type="button" id="install-go">Install</button>' +
-      '<button type="button" id="install-close" aria-label="Close">&times;</button>';
+      '<button type="button" id="install-close" aria-label="Close">&times;</button><ol id="install-steps" hidden></ol>';
     document.body.appendChild(bar);
     bar.querySelector("#install-close").onclick = function () {
       remember();
@@ -50,7 +60,10 @@
   function showInstructions(trigger) {
     var bar = getBanner();
     returnFocus = trigger || returnFocus;
-    bar.querySelector("#install-copy").textContent = HOW;
+    bar.querySelector("#install-copy").textContent = STEPS.length > 1 ? "On your " + DEVICE + ":" : "";
+    var list = bar.querySelector("#install-steps");
+    list.innerHTML = STEPS.map(function (step) { return "<li>" + step + "</li>"; }).join("");
+    list.hidden = false;
     bar.querySelector("#install-go").hidden = true;
     bar.querySelector("#install-close").focus();
   }
@@ -72,14 +85,26 @@
     getBanner().querySelector("#install-copy").textContent = TEXT;
   }
 
-  // iPhone and iPad have no install prompt, so Install explains the steps.
-  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
-    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  var android = /android/i.test(navigator.userAgent);
-  var HOW = ios ? "Tap your browser’s Share button (tap ••• first if you don’t see it), scroll down, then “Add to Home Screen”."
-    : android ? "Open the browser menu ⋮, then “Add to Home screen”."
-    : "Use the install icon in the address bar, or the browser menu.";
-  var TEXT = "Get reminders from your home screen.";
+  // Only the steps for the device in hand. iPhone and iPad never offer an
+  // install prompt; an iPad calls itself a Mac, so touch gives it away.
+  var ua = navigator.userAgent;
+  var ipad = /ipad/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var ios = ipad || /iphone|ipod/i.test(ua);
+  var android = /android/i.test(ua);
+  var mac = !ios && /macintosh/i.test(ua);
+  // Pages opened inside Instagram, Facebook and the like cannot be installed.
+  var inApp = /FBAN|FBAV|Instagram/.test(ua) || (android && /; wv\)/.test(ua)) || (ios && !/safari/i.test(ua));
+  var DEVICE = ipad ? "iPad" : ios ? "iPhone" : android ? "Android phone" : mac ? "Mac" : /windows/i.test(ua) ? "Windows PC" : "computer";
+  var SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>';
+  var STEPS = inApp ? ["Open this app’s menu (••• or ⋮).", "Tap <b>Open in " + (ios ? "Safari" : "browser") + "</b>.", "Install Ragra from there."]
+    : ios ? ["Tap <b>Share</b> " + SHARE + " (if you don’t see it, tap ••• first).", "Scroll down and tap <b>Add to Home Screen</b>.", "Tap <b>Add</b>, then open Ragra from your Home Screen."]
+    : android ? ["Open the browser menu (⋮ or ☰).", "Tap <b>Add to Home screen</b> or <b>Install app</b>.", "Tap <b>Install</b> or <b>Add</b>."]
+    : /firefox/i.test(ua) ? ["Open Ragra in <b>Chrome</b> or <b>Edge</b>.", "Click <b>Install</b> there."]
+    : mac && !/chrome|edg/i.test(ua) ? ["In the menu bar, click <b>File</b>.", "Click <b>Add to Dock</b>.", "Click <b>Add</b>."]
+    : ["Click the install icon at the right end of the address bar. If it isn’t there, open the browser menu and look for <b>Install</b>.", "Click <b>Install</b>."];
+  var TEXT = ios ? "Needed for notifications on " + DEVICE + "." : android ? "Get reminders from your home screen." : "Opens in its own window, like an app.";
+  // Profile's notifications row needs to know when installing comes first.
+  window.ragraNeedsHomeScreen = ios && !inApp;
 
   // Chrome, Edge, Samsung Internet. Chrome may hold this event back until the
   // page has been used for a while, so the banner does not wait for it.

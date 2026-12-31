@@ -442,7 +442,7 @@ def _post(client, **data):
     return client.post("/account/notifications", data={"csrf_token": token, **data}, follow_redirects=False)
 
 
-def test_a_whatsapp_number_is_saved_as_digits_and_shown_as_saved(account, db_path):
+def test_a_whatsapp_number_is_saved_as_digits_and_carried_along(account, db_path):
     client, uid = account
 
     assert _post(client, whatsapp_enabled="1", whatsapp_to="+92 300 1234567").status_code == 303
@@ -450,6 +450,11 @@ def test_a_whatsapp_number_is_saved_as_digits_and_shown_as_saved(account, db_pat
     with connect_closing(db_path) as conn:
         row = conn.execute("SELECT * FROM notification_preferences WHERE user_id = ?", (uid,)).fetchone()
     assert (row["whatsapp_enabled"], row["whatsapp_to"]) == (1, "923001234567")
+    assert 'action="/account/notifications"' not in client.get("/account").text
+
+    with connect_closing(db_path) as conn:
+        conn.execute("UPDATE notification_preferences SET hermes_target = 'whatsapp:1' WHERE user_id = ?", (uid,))
+        conn.commit()
     page = client.get("/account").text
     assert 'id="whatsapp_enabled_ui"' not in page
     assert 'type="hidden" name="whatsapp_enabled" value="1"' in page

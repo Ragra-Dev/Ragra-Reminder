@@ -111,11 +111,11 @@ def test_the_page_shows_this_users_own_saved_notification_destination(client, db
     with connect_closing(db_path) as conn:
         save_preferences(
             conn, user_id=alice,
-            preferences=NotificationPreferences(email_enabled=True, email_to="alice@example.com"),
+            preferences=NotificationPreferences(hermes_enabled=True, hermes_target="whatsapp:alice"),
         )
 
     body = client.get("/account").text
-    assert "alice@example.com" in body
+    assert "whatsapp:alice" in body
 
 
 def test_the_page_reports_credential_status_without_ever_printing_a_credential(client):
@@ -527,26 +527,24 @@ def test_a_channel_left_switched_off_gets_no_welcome(client, spy, alice):
 # ---------------------------------------------------------------------------
 
 
-def test_a_saved_address_is_shown_as_saved_with_a_change_option(client, db_path, alice):
+def test_email_reminders_are_not_offered(client, alice):
+    body = client.get("/account").text
+
+    assert "Phone notifications" in body
+    assert "Email reminders" not in body and 'name="email_to"' not in body
+    assert "email a week" not in client.get("/welcome").text
+    assert "reminders by email" not in client.get("/privacy").text
+
+
+def test_saving_hermes_keeps_an_address_saved_earlier(client, db_path, alice):
     with connect_closing(db_path) as conn:
         save_preferences(
             conn, user_id=alice,
-            preferences=NotificationPreferences(email_enabled=True, email_to="alice@example.com"),
+            preferences=NotificationPreferences(email_to="alice@example.com", hermes_target="whatsapp:1"),
         )
-
     body = client.get("/account").text
-
-    assert "Saved" in body and "alice@example.com" in body
-    assert "Change email" in body
-    assert 'name="email_change"' in body
-    assert '<input type="text" name="email_to"' not in body  # no empty box asking again
-
-
-def test_a_new_account_is_asked_for_the_address_once(client, alice):
-    body = client.get("/account").text
-
-    assert 'name="email_to"' in body
-    assert "Change email" not in body
+    assert "Change Hermes target" in body
+    assert '<input type="hidden" name="email_to" value="alice@example.com">' in body
 
 
 def test_change_replaces_the_saved_address_and_sends_a_new_welcome(client, db_path, spy, alice):

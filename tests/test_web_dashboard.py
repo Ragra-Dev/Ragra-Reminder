@@ -646,3 +646,27 @@ def test_tapping_a_deadline_opens_its_detail_page_inside_the_deadlines_section(c
 
 def test_deadline_detail_of_a_missing_task_is_a_404(client):
     assert client.get("/deadlines/999999").status_code == 404
+
+
+def test_the_site_names_the_android_app_it_belongs_to(client):
+    """Without this public file Android shows the app with a browser bar on top."""
+    r = client.get("/.well-known/assetlinks.json")
+    assert r.status_code == 200 and r.headers["content-type"].startswith("application/json")
+    target = r.json()[0]["target"]
+    assert target["package_name"] == "pk.ragra.flex"
+    assert len(target["sha256_cert_fingerprints"][0].split(":")) == 32
+
+
+def test_the_no_internet_page_needs_nothing_else_to_load(client):
+    worker = client.get("/sw.js").text
+    assert '"/static/offline.html"' in worker
+    page = client.get("/static/offline.html")
+    assert page.status_code == 200 and "No internet" in page.text
+    assert "src=" not in page.text and "<link" not in page.text  # it is shown when nothing can be fetched
+
+
+def test_flex_page_hides_its_install_steps_inside_the_android_app(client):
+    html = client.get("/flex").text
+    assert "android-app://pk.ragra.flex" in html and "html.in-app .on-web" in html
+    for line in html.splitlines():
+        assert not ("<b>1.</b>" in line or "<b>2.</b>" in line) or 'class="on-web"' in line

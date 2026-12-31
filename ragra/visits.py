@@ -7,8 +7,27 @@ from datetime import datetime, timedelta, timezone
 from ragra.tz import to_local, utc_iso
 
 
-def record(conn, *, user_id: int, now: datetime | None = None) -> None:
+# First match wins: Android also says "Linux", and an iPhone also says "Mac OS X".
+_DEVICES = (
+    ("iphone", "iPhone"), ("ipod", "iPhone"), ("ipad", "iPad"), ("android", "Android"),
+    ("windows", "Windows"), ("macintosh", "Mac"), ("cros", "Chromebook"), ("linux", "Linux"),
+)
+
+
+def device_type(user_agent: str | None) -> str:
+    """The kind of device, and nothing else, from a browser's User-Agent. Most
+    iPads call themselves a Macintosh, so they count as Mac."""
+    text = (user_agent or "").lower()
+    return next((name for word, name in _DEVICES if word in text), "Other")
+
+
+def record(conn, *, user_id: int, device: str = "Other", now: datetime | None = None) -> None:
     now = now or datetime.now(timezone.utc)
+    conn.execute(
+        """INSERT INTO user_devices (user_id, device, last_day) VALUES (?, ?, ?)
+           ON CONFLICT(user_id, device) DO UPDATE SET last_day = excluded.last_day""",
+        (user_id, device, to_local(now).date().isoformat()),
+    )
     conn.execute(
         """INSERT INTO user_visits (user_id, day, pages, last_at) VALUES (?, ?, 1, ?)
            ON CONFLICT(user_id, day) DO UPDATE SET
@@ -36,10 +55,16 @@ def summary(conn, *, now: datetime | None = None) -> dict:
     ).fetchall()]
     people.sort(key=lambda p: p["last_at"] or "", reverse=True)
 
+    devices = [dict(r) for r in conn.execute(
+        """SELECT device, COUNT(*) AS people FROM user_devices WHERE last_day >= ?
+           GROUP BY device ORDER BY people DESC, device""",
+        (since(30),),
+    ).fetchall()]
+
     visited = lambda days: sum((p["last_day"] or "") >= since(days) for p in people)
     week_ago = utc_iso(now - timedelta(days=7))
     return {
-        "people": people, "total": len(people),
+        "people": people, "devices": devices, "total": len(people),
         "today": visited(1), "week": visited(7), "month": visited(30),
         "new_week": sum(p["created_at"] >= week_ago for p in people),
     }

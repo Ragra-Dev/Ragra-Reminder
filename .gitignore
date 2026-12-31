@@ -32,3 +32,4 @@ CLAUDE.md
 # Android test app build output
 android/*/build/
 *.apk
+android/test-pictures/

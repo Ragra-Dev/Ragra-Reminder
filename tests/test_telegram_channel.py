@@ -322,8 +322,14 @@ def test_profile_preserves_linked_telegram_without_offering_controls(account, db
     with connect_closing(db_path) as conn:
         repo.connect_telegram_chat(conn, user_id=uid, chat_id="42")
     page = client.get("/account").text
-    assert 'type="hidden" name="telegram_enabled" value="1"' in page
+    assert 'action="/account/notifications"' not in page  # no form, so nothing can switch it off
     assert 'id="telegram_enabled_ui"' not in page
+
+    # The one form left (Hermes) carries the Telegram switch along when saved.
+    with connect_closing(db_path) as conn:
+        conn.execute("UPDATE notification_preferences SET hermes_target = 'whatsapp:1' WHERE user_id = ?", (uid,))
+        conn.commit()
+    assert 'type="hidden" name="telegram_enabled" value="1"' in client.get("/account").text
 
 
 def test_alerts_go_to_telegram_once_linked(db_path, monkeypatch):

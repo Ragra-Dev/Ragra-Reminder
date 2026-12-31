@@ -49,26 +49,27 @@ public class CheckJob extends JobService {
         String lasted = Flex.lasted(context);
         if (state == Flex.State.SIGNED_IN) {
             Flex.log(context, "signed in (" + lasted + ")");
-            for (String line : Flex.sync(context)) notify(context, line.hashCode(), line, "Open Ragra to see it.");
+            for (String line : Flex.sync(context)) notify(context, line.hashCode(), line, "Tap to see it in Ragra.",
+                    MainActivity.open(context, "/flex"));
         } else if (state == Flex.State.UNKNOWN) {
             Flex.log(context, "could not check");
         } else {
             Flex.log(context, "SIGNED OUT after " + lasted);
             Flex.prefs(context).edit().remove("cookie").apply();
             stop(context);
-            notify(context, ID, "Flex signed out", "Tap to sign in again.");
+            notify(context, ID, "Flex signed out", "Tap to sign in again.",
+                    new Intent(context, FlexActivity.class));
         }
         return state;
     }
 
-    private static void notify(Context context, int id, String title, String text) {
+    private static void notify(Context context, int id, String title, String text, Intent tap) {
         NotificationManager manager = context.getSystemService(NotificationManager.class);
         manager.createNotificationChannel(
                 new NotificationChannel("flex", "Flex updates", NotificationManager.IMPORTANCE_HIGH));
-        PendingIntent open = PendingIntent.getActivity(context, 0,
-                new Intent(context, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
+        PendingIntent open = PendingIntent.getActivity(context, 0, tap, PendingIntent.FLAG_IMMUTABLE);
         manager.notify(id, new Notification.Builder(context, "flex")
-                .setSmallIcon(android.R.drawable.ic_dialog_info)
+                .setSmallIcon(R.drawable.alert)
                 .setContentTitle(title)
                 .setContentText(text)
                 .setStyle(new Notification.BigTextStyle().bigText(text))

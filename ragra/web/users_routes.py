@@ -19,7 +19,10 @@ def register(app, templates, db_path, acting_user, is_owner) -> None:
     def record(request: Request) -> None:
         try:
             with connect_closing(db_path) as conn:
-                visits.record(conn, user_id=acting_user(conn, request))
+                visits.record(
+                    conn, user_id=acting_user(conn, request),
+                    device=visits.device_type(request.headers.get("user-agent")),
+                )
         except Exception as exc:  # noqa: BLE001 - counting must never break a page
             logger.debug("visit not recorded: %s", type(exc).__name__)
 

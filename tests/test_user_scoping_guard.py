@@ -66,6 +66,7 @@ USER_OWNED_TABLES = (
     "feedback",
     "flex_accounts",
     "user_visits",
+    "user_devices",
 )
 
 _TABLE_REFERENCE = re.compile(

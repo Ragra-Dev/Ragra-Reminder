@@ -33,6 +33,39 @@ def test_summary_counts_people_not_page_views(conn):
     assert conn.execute("SELECT MAX(day) FROM user_visits").fetchone()[0] == "2026-12-29"
 
 
+IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1"
+ANDROID = "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36"
+WINDOWS = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
+MAC = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15"
+
+
+def test_device_type_is_read_from_the_browser():
+    got = [visits.device_type(ua) for ua in (IPHONE, ANDROID, WINDOWS, MAC, "Mozilla/5.0 (X11; Linux x86_64)", "curl/8", None)]
+    assert got == ["iPhone", "Android", "Windows", "Mac", "Linux", "Other", "Other"]
+
+
+def test_devices_count_people_not_visits(conn):
+    a = make_user(conn, google_sub="a")
+    b = make_user(conn, google_sub="b")
+    for device in ("Android", "Android", "Windows"):
+        visits.record(conn, user_id=a, device=device, now=NOW)
+    visits.record(conn, user_id=b, device="Android", now=NOW - timedelta(days=5))
+    visits.record(conn, user_id=b, device="iPhone", now=NOW - timedelta(days=40))
+    assert visits.summary(conn, now=NOW)["devices"] == [
+        {"device": "Android", "people": 2}, {"device": "Windows", "people": 1},
+    ]
+
+
+def test_opening_a_page_saves_only_the_device_type(tmp_path):
+    c = _app_client(tmp_path)
+    c.get("/contact", headers={"User-Agent": IPHONE})
+    c.get("/contact", headers={"User-Agent": WINDOWS})
+    with connect_closing(c.db_path) as conn:
+        assert sorted(r["device"] for r in conn.execute("SELECT * FROM user_devices")) == ["Windows", "iPhone"]
+    privacy = c.get("/privacy").text
+    assert "type of device" in privacy
+
+
 def test_only_opened_pages_count(tmp_path):
     c = _app_client(tmp_path)
     c.get("/contact")
@@ -60,3 +93,4 @@ def test_only_the_owner_sees_the_page(tmp_path):
     assert 'href="/users"' in owner.get("/account").text
     page = owner.get("/users")
     assert page.status_code == 200 and "The Owner" in page.text
+    assert "Devices, last 30 days" in page.text

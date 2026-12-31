@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="pk.ragra.flex" android:versionCode="3" android:versionName="1.1">
+    package="pk.ragra.flex" android:versionCode="4" android:versionName="2.0">
 
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
     <uses-permission android:name="android.permission.INTERNET" />
@@ -8,18 +8,33 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <queries>
+        <intent>
+            <action android:name="android.support.customtabs.action.CustomTabsService" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
+        </intent>
+    </queries>
+
     <!-- allowBackup off: the saved Flex session must not leave the phone in a backup. -->
-    <application android:label="Ragra Flex" android:icon="@drawable/icon"
+    <application android:label="Ragra" android:icon="@mipmap/launcher"
         android:allowBackup="false" android:usesCleartextTraffic="false"
-        android:theme="@android:style/Theme.Material.Light.NoActionBar">
-        <activity android:name=".MainActivity" android:exported="true"
-            android:launchMode="singleTask"
-            android:configChanges="orientation|screenSize|keyboardHidden"
-            android:windowSoftInputMode="adjustResize">
+        android:theme="@style/App">
+        <!-- The icon: the Ragra website, full screen. -->
+        <activity android:name=".MainActivity" android:exported="true" android:theme="@style/Splash">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+        </activity>
+        <!-- The Flex sign-in, opened from inside Ragra. -->
+        <activity android:name=".FlexActivity" android:exported="true"
+            android:launchMode="singleTask"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:windowSoftInputMode="adjustResize">
             <!-- The Connect Flex button on Ragra: ragraflex://connect?code=... -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -28,6 +43,17 @@
                 <data android:scheme="ragraflex" android:host="connect" />
             </intent-filter>
         </activity>
+        <!-- The site's alerts, shown under Ragra's own name and icon instead of the browser's. -->
+        <service android:name="com.google.androidbrowserhelper.trusted.DelegationService" android:exported="true">
+            <intent-filter>
+                <action android:name="android.support.customtabs.trusted.TRUSTED_WEB_ACTIVITY_SERVICE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data android:name="android.support.customtabs.trusted.SMALL_ICON" android:resource="@drawable/alert" />
+        </service>
+        <!-- Asks "Allow Ragra to send notifications?" when the site's Turn on button is tapped. -->
+        <activity android:name="com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity"
+            android:exported="false" android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <service android:name=".CheckJob" android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
     </application>

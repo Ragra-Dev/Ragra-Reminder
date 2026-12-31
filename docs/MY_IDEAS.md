@@ -261,7 +261,34 @@ Profile shows Sign out instead of Delete account. Every Sign out button asks "Ar
 Account deletion still works at `/account/delete`, linked from Privacy and Help because the privacy policy promises it.
 
 ## Disconnect for Classroom and Calendar (2026-12-31, deployed)
+Live as commit `08230b4`, together with Sign out. Rollback image `ragra-reminder-app:before-20261231-060033`, database copy `backups/ragra-20261231-060033.db` on the server.
 In Profile a connected service shows Disconnect (asks first), then Connect. "Reconnect" is only for a broken connection.
 It removes Ragra's saved access for that one service (`POST /account/google/disconnect/{service}`); saved work and Google Calendar events stay.
 It does not remove the permission inside the Google account: both services share it, so removing it could stop the other one.
 Decided NOT to do: hide Calendar, an "Add to Google Calendar" button, or text explaining Google's warning.
+
+## Device-aware install, iPhone notifications, device counts (2026-12-31, NOT committed or deployed)
+Install steps (`_install.html`) show only for the device in hand, including iPad, Mac Safari, Firefox and pages opened inside Instagram/Facebook.
+Profile > Phone notifications: iPhone/iPad not yet on the Home Screen says to add it first, with a "Show how" button.
+Owner's Users page: people per device type, last 30 days. Table `user_devices` (migration 0043) keeps type and last day only; privacy page says so. Most iPads count as Mac.
+Not real-phone tested yet. The PostgreSQL schema file has no `user_visits` or `user_devices` table.
+Ideas waiting: "Which university?" choice to hide Flex outside FAST; Google verification before advertising (unverified apps get 100 new users in total).
+
+## Email reminders taken off the site (2026-12-31, NOT committed or deployed)
+Nobody had them on (0 of 10). Removed from Profile, welcome, privacy and terms. The sending code and saved addresses stay, so it can come back.
+Feedback from Contact us still reaches us by email. Finding on live: only 1 of 10 people has phone notifications on, 3 of 10 have no working Classroom.
+Next idea: 3-step setup on Home (connect Classroom, turn on phone alerts, get a test alert). The new product name is being chosen by a friend.
+
+## One Android app (started 2026-12-31, NOT committed, published or deployed)
+`android/flex-test` is becoming the single Ragra app, version 2.0: `MainActivity` (icon) shows the website full screen through Chrome
+(Trusted Web Activity), `FlexActivity` is the old Flex sign-in. Same id `pk.ragra.flex` and same key, so it updates the old Ragra Flex app.
+Full screen on the live site needs `/.well-known/assetlinks.json` (new route in `app.py`) deployed BEFORE the app is given out.
+The site knows it is inside the app (`in-app` class, set in `_install.html` from the first referrer), so the Flex page hides its install steps there.
+Emulator: AVD `ragraphone` in `E:\android-tools\avd` (Android 14 with Chrome), run with `-gpu swiftshader_indirect`; Chrome needs
+`--disable-features=EnableDrDc,Vulkan` there or pages stay blank (emulator only). Pictures: `android/test-pictures/` (not in git).
+Steps: 1 install and open, 2 full screen, 3 moving around, 4 back button, 5 Connect Flex with a pretend Flex (all done on the emulator), 6 notifications and 7 no internet built and tested without the emulator (user asked not to open it). Back closes the open menu (`CloseWatcher` in `_shell.html`, needs a recent Chrome; the emulator's Chrome 113 needs `--enable-blink-features=CloseWatcher`). Then a real phone, then switch Install on Android.
+Alerts in the app use Google's androidbrowserhelper 2.5.0 (`DelegationService`), so they carry Ragra's name and icon. NOT yet seen on a real phone.
+`sw.js` shows `static/offline.html` when a page cannot load; pages themselves are never stored.
+Real app: `android/flex-test/build/ragra.apk` (`build.sh`; `--publish` copies it over `static/ragra-flex.apk`).
+Order: deploy the website part (assetlinks, sw.js) -> try the app on a real phone -> publish the app, change the Flex page wording to "Ragra app"
+and bump `?v=`, point Install on Android to it -> Play Store.
