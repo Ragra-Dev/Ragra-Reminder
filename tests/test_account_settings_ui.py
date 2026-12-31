@@ -586,3 +586,10 @@ def test_the_page_says_so_when_the_server_cannot_send(client, alice):
     )
     assert resp.headers["location"] == "/account?saved=nosend"
     assert "no way to send" in client.get("/account?saved=nosend").text
+
+
+def test_blocked_alerts_in_the_android_app_point_to_the_phone_settings(client):
+    body = client.get("/account").text
+
+    assert "Settings > Apps > Ragra > Notifications" in body
+    assert "Allow notifications for this site in your browser settings." in body

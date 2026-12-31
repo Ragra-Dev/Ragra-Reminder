@@ -282,7 +282,7 @@ Nobody had them on (0 of 10). Removed from Profile, welcome, privacy and terms. 
 Feedback from Contact us still reaches us by email. Finding on live: only 1 of 10 people has phone notifications on, 3 of 10 have no working Classroom.
 Next idea: 3-step setup on Home (connect Classroom, turn on phone alerts, get a test alert). The new product name is being chosen by a friend.
 
-## One Android app (2026-12-31, website part live as `70bf231`, new APK NOT published)
+## One Android app (2026-12-31, website part live as `70bf231`, app 2.0 published as `15d4e5a`)
 `android/flex-test` is becoming the single Ragra app, version 2.0: `MainActivity` (icon) shows the website full screen through Chrome
 (Trusted Web Activity), `FlexActivity` is the old Flex sign-in. Same id `pk.ragra.flex` and same key, so it updates the old Ragra Flex app.
 Full screen on the live site needs `/.well-known/assetlinks.json` (new route in `app.py`) deployed BEFORE the app is given out.
@@ -295,3 +295,6 @@ Alerts in the app use Google's androidbrowserhelper 2.5.0 (`DelegationService`),
 Real app: `android/flex-test/build/ragra.apk` (`build.sh`; `--publish` copies it over `static/ragra-flex.apk`).
 Order: deploy the website part (assetlinks, sw.js) -> try the app on a real phone -> publish the app, change the Flex page wording to "Ragra app"
 and bump `?v=`, point Install on Android to it -> Play Store.
+Published before the real-phone test because the user asked. Install on Android phones now downloads the app (`_install.html`), other devices are unchanged.
+Rollback image `ragra-reminder-app:before-20261231-173049`, DB copy `backups/ragra-20261231-173049.db`, old app `~/backups/ragra-flex-1.1.apk` on the server.
+A phone that has 2.0 cannot go back to 1.1, so fix problems with a higher versionCode (next is 5). Still to prove on a real phone: full screen, alerts, Google sign-in, real Flex.
