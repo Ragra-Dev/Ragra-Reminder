@@ -84,6 +84,9 @@ public class MainActivity extends Activity {
 
     /** Only a path of our own site; anything else opens Home. */
     private static String path(Uri data) {
+        if (data != null && data.toString().startsWith(Flex.RAGRA + "/")) {
+            return data.toString().substring(Flex.RAGRA.length()); // a tapped alert or link
+        }
         String path = data == null || !"ragra".equals(data.getScheme()) ? "/" : data.getSchemeSpecificPart();
         return path != null && path.startsWith("/") && !path.startsWith("//") ? path : "/";
     }
@@ -106,7 +109,11 @@ public class MainActivity extends Activity {
 
     private void openInBrowser(Uri page) {
         try {
-            startActivity(new Intent(Intent.ACTION_VIEW, page));
+            // The selector asks for a browser: Ragra's own links would otherwise come straight back here.
+            Intent view = new Intent(Intent.ACTION_VIEW, page).addCategory(Intent.CATEGORY_BROWSABLE);
+            view.setSelector(new Intent(Intent.ACTION_VIEW, Uri.fromParts("https", "", null))
+                    .addCategory(Intent.CATEGORY_BROWSABLE));
+            startActivity(view);
         } catch (ActivityNotFoundException e) {
             Toast.makeText(this, "Ragra needs a browser such as Chrome", Toast.LENGTH_LONG).show();
         }

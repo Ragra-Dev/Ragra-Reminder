@@ -49,7 +49,7 @@
   <div class="fx-card on-android">
     <h2>Connect your Flex</h2>
     <p class="fx-missing" hidden>The Ragra app is not on this phone yet, or needs an update. Install it, come back here, then tap <b>Connect Flex</b>.</p>
-    {% if flex_app_available() %}<p class="on-web"><b>1.</b> <a href="/static/ragra-flex.apk?v=5" download="ragra.apk">Install the Ragra app</a> (only once)</p>
+    {% if flex_app_available() %}<p class="on-web"><b>1.</b> <a href="/static/ragra-flex.apk?v=6" download="ragra.apk">Install the Ragra app</a> (only once)</p>
     <p class="on-web"><b>2.</b> Connect and sign in to Flex</p>{% endif %}
     <p>Sign in to Flex once and your marks will show here.</p>
     <button type="button" class="go" data-connect>Connect Flex</button>
@@ -107,7 +107,7 @@
 
   {% if has_data %}
   <div class="on-android">
-    <p class="fx-missing" hidden>The Ragra app is not on this phone yet, or needs an update. <a href="/static/ragra-flex.apk?v=5" download="ragra.apk">Install it</a>, come back here, then tap <b>Connect again</b>.</p>
+    <p class="fx-missing" hidden>The Ragra app is not on this phone yet, or needs an update. <a href="/static/ragra-flex.apk?v=6" download="ragra.apk">Install it</a>, come back here, then tap <b>Connect again</b>.</p>
     <p class="fx-error" role="alert" hidden></p>
   </div>
   {% endif %}

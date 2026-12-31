@@ -86,7 +86,7 @@ public class AlertsActivity extends Activity {
 
     private void finishUp() {
         if (isFinishing()) return;
-        if (allowed()) startActivity(MainActivity.open(this, "/account?alerts=on"));
+        if (allowed()) startActivity(MainActivity.open(this, "/account?alerts=ok"));
         finish();
     }
 

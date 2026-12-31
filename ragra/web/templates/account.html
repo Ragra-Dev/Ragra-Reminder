@@ -396,9 +396,11 @@
   if (arrival.has('alerts') || arrival.has('app')) history.replaceState(null, '', location.pathname + location.hash);
   function blocked() {
     if (!inApp) { show('Blocked. Allow notifications for this site in your browser settings.', false, false); return; }
-    // An app from before 2.1 cannot open the question, so the phone sends us back with ?app=old.
-    var old = arrival.get('app') === 'old';
-    show(old ? 'Update the Ragra app once, then tap Allow.' : 'Your phone is blocking alerts from Ragra.', false, false);
+    // Apps before 2.1 cannot open the question (?app=old); 2.1 could, but Chrome ignored the answer (?alerts=on).
+    var old = arrival.get('app') === 'old' || arrival.get('alerts') === 'on';
+    show(old ? 'Update the Ragra app once, then tap Allow.'
+      : arrival.get('alerts') === 'ok' ? 'Allowed on your phone. Close Ragra and open it again to finish.'
+      : 'Your phone is blocking alerts from Ragra.', false, false);
     allow.hidden = old; update.hidden = !old;
   }
   allow.addEventListener('click', function () {
@@ -407,7 +409,7 @@
   });
   update.addEventListener('click', function () {
     var link = document.createElement('a');
-    link.href = '/static/ragra-flex.apk?v=5'; link.download = 'ragra.apk'; link.click();
+    link.href = '/static/ragra-flex.apk?v=6'; link.download = 'ragra.apk'; link.click();
     st.textContent = 'Open ragra.apk when it has downloaded, then tap Update.';
   });
   // Back from the app with alerts allowed: the browser needs a moment to notice, then turn them on.
@@ -456,7 +458,7 @@
       .catch(function () { st.textContent = 'Could not send. Try again.'; })
       .finally(function () { test.disabled = false; });
   });
-  if (inApp && arrival.get('alerts') === 'on') finishAllowing(16); else refresh();
+  if (inApp && arrival.get('alerts') === 'ok') finishAllowing(16); else refresh();
 })();
 </script>
 <script>

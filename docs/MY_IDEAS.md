@@ -299,3 +299,11 @@ Published before the real-phone test because the user asked. Install on Android 
 Rollback image `ragra-reminder-app:before-20261231-173049`, DB copy `backups/ragra-20261231-173049.db`, old app `~/backups/ragra-flex-1.1.apk` on the server.
 A phone that has 2.0 cannot go back to 1.1, so fix problems with a higher versionCode (next is 5). Still to prove on a real phone: full screen, alerts, Google sign-in, real Flex.
 Blocked-alerts message corrected for the app: live as `c4584ac`. Rollback image `ragra-reminder-app:before-20261231-174547`, DB copy `backups/ragra-20261231-174547.db`. First real phone: signed in, no address bar, alerts said Blocked (cause not yet known; may be the old Chrome shortcut).
+
+App 2.1 (versionCode 5) with the Allow button (`AlertsActivity`, `ragraflex://alerts`): live and published as `23a566c`. Older apps get an Update button (`/account?app=old`). Next versionCode is 6; bump `?v=5` in account, flex and _install too.
+Rollback image `ragra-reminder-app:before-20261231-180531`, DB copy `backups/ragra-20261231-180531.db`, old app `~/backups/ragra-2.0.apk` on the server. The Android part has not run on a phone yet.
+
+App 2.2 (versionCode 6): 2.1's Allow did nothing because Chrome only uses the app's alert permission when the app also handles
+`https://ragraa.vercel.app` links (`autoVerify` filter in the manifest). Emulator check on the live site: permission now granted inside the app,
+alerts and a real push come from `pk.ragra.flex`, tapping one opens in the app, Ragra links from other apps open in the app, Google sign-in stays in it.
+Pushes reached the idle emulator late; the server sends them without `Urgency: high` (idea: add it). Next versionCode is 7; bump `?v=6` too.

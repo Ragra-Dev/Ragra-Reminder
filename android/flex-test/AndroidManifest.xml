@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="pk.ragra.flex" android:versionCode="5" android:versionName="2.1">
+    package="pk.ragra.flex" android:versionCode="6" android:versionName="2.2">
 
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
     <uses-permission android:name="android.permission.INTERNET" />
@@ -28,6 +28,14 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Ragra's own links. Chrome gives the site this app's notification permission,
+                 and opens tapped alerts in the app, only when this filter is here. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="ragraa.vercel.app" />
             </intent-filter>
         </activity>
         <!-- The Flex sign-in, opened from inside Ragra. -->
