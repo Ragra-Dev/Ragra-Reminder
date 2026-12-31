@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="pk.ragra.flex" android:versionCode="4" android:versionName="2.0">
+    package="pk.ragra.flex" android:versionCode="5" android:versionName="2.1">
 
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
     <uses-permission android:name="android.permission.INTERNET" />
@@ -41,6 +41,17 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="ragraflex" android:host="connect" />
+            </intent-filter>
+        </activity>
+        <!-- The Allow button for alerts on Ragra's Profile page. -->
+        <activity android:name=".AlertsActivity" android:exported="true"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="ragraflex" android:host="alerts" />
             </intent-filter>
         </activity>
         <!-- The site's alerts, shown under Ragra's own name and icon instead of the browser's. -->

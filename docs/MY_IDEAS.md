@@ -298,3 +298,4 @@ and bump `?v=`, point Install on Android to it -> Play Store.
 Published before the real-phone test because the user asked. Install on Android phones now downloads the app (`_install.html`), other devices are unchanged.
 Rollback image `ragra-reminder-app:before-20261231-173049`, DB copy `backups/ragra-20261231-173049.db`, old app `~/backups/ragra-flex-1.1.apk` on the server.
 A phone that has 2.0 cannot go back to 1.1, so fix problems with a higher versionCode (next is 5). Still to prove on a real phone: full screen, alerts, Google sign-in, real Flex.
+Blocked-alerts message corrected for the app: live as `c4584ac`. Rollback image `ragra-reminder-app:before-20261231-174547`, DB copy `backups/ragra-20261231-174547.db`. First real phone: signed in, no address bar, alerts said Blocked (cause not yet known; may be the old Chrome shortcut).

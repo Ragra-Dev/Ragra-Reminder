@@ -159,6 +159,8 @@
     <div id="push-card">
       <div class="pf-line"><div class="pf-tx"><b>Phone notifications</b><small id="push-status" role="status">Checking&hellip;</small></div>
         <button type="button" id="push-on" class="pf-primary" hidden>Turn on</button>
+        <button type="button" id="push-allow" class="pf-primary" hidden>Allow</button>
+        <button type="button" id="push-update" class="pf-primary" hidden>Update</button>
         <button type="button" id="push-how" class="pf-primary" data-ragra-install hidden>Show how</button>
       </div>
       <div class="pf-body" id="push-more" hidden>
@@ -360,7 +362,8 @@
 (function () {
   var TOKEN = {{ csrf_token_for(request)|tojson }};
   var st = document.getElementById('push-status'), on = document.getElementById('push-on'),
-      off = document.getElementById('push-off'), test = document.getElementById('push-test');
+      off = document.getElementById('push-off'), test = document.getElementById('push-test'),
+      allow = document.getElementById('push-allow'), update = document.getElementById('push-update');
   var applicationKey;
   function api(url, body) {
     return fetch(url, { method: 'POST', credentials: 'same-origin',
@@ -372,7 +375,7 @@
     return Uint8Array.from(s, function (c) { return c.charCodeAt(0); });
   }
   function show(msg, canOn, canOff) {
-    st.textContent = msg; on.hidden = !canOn; off.hidden = !canOff; test.hidden = !canOff;
+    st.textContent = msg; allow.hidden = update.hidden = true; on.hidden = !canOn; off.hidden = !canOff; test.hidden = !canOff;
     document.getElementById('push-more').hidden = !canOff;
   }
   function requireSuccess(response) {
@@ -388,13 +391,36 @@
     return;
   }
   // The Android app follows the phone's own switch for Ragra, not the browser's.
-  var BLOCKED = document.documentElement.classList.contains('in-app')
-    ? 'Blocked on this phone. Open phone Settings > Apps > Ragra > Notifications and turn them on. Then close Ragra and open it again.'
-    : 'Blocked. Allow notifications for this site in your browser settings.';
+  var inApp = document.documentElement.classList.contains('in-app');
+  var arrival = new URLSearchParams(location.search);
+  if (arrival.has('alerts') || arrival.has('app')) history.replaceState(null, '', location.pathname + location.hash);
+  function blocked() {
+    if (!inApp) { show('Blocked. Allow notifications for this site in your browser settings.', false, false); return; }
+    // An app from before 2.1 cannot open the question, so the phone sends us back with ?app=old.
+    var old = arrival.get('app') === 'old';
+    show(old ? 'Update the Ragra app once, then tap Allow.' : 'Your phone is blocking alerts from Ragra.', false, false);
+    allow.hidden = old; update.hidden = !old;
+  }
+  allow.addEventListener('click', function () {
+    location.href = 'intent://alerts#Intent;scheme=ragraflex;package=pk.ragra.flex;S.browser_fallback_url=' +
+      encodeURIComponent(location.origin + '/account?app=old#notifications') + ';end';
+  });
+  update.addEventListener('click', function () {
+    var link = document.createElement('a');
+    link.href = '/static/ragra-flex.apk?v=5'; link.download = 'ragra.apk'; link.click();
+    st.textContent = 'Open ragra.apk when it has downloaded, then tap Update.';
+  });
+  // Back from the app with alerts allowed: the browser needs a moment to notice, then turn them on.
+  function finishAllowing(tries) {
+    if (Notification.permission === 'granted') return refresh().then(function () { if (!on.hidden) on.click(); });
+    if (!tries) return refresh();
+    show('Turning on\u2026', false, false);
+    setTimeout(function () { finishAllowing(tries - 1); }, 500);
+  }
   function refresh() {
     return fetch('/push/key', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (k) {
       if (!k.enabled) { show('Notifications are not set up on this server yet.', false, false); return; }
-      if (Notification.permission === 'denied') { show(BLOCKED, false, false); return; }
+      if (Notification.permission === 'denied') { blocked(); return; }
       applicationKey = b64ToU8(k.key);
       return navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (sub) {
         show(sub ? 'On for this device.' : 'Off for this device.', !sub, !!sub);
@@ -405,7 +431,7 @@
     on.disabled = true;
     Notification.requestPermission().then(function (perm) {
       if (perm !== 'granted') {
-        show(perm === 'denied' ? BLOCKED : 'Tap Turn on, then tap Allow.', perm !== 'denied', false);
+        if (perm === 'denied') blocked(); else show('Tap Turn on, then tap Allow.', true, false);
         return;
       }
       return navigator.serviceWorker.ready.then(function (reg) {
@@ -430,7 +456,7 @@
       .catch(function () { st.textContent = 'Could not send. Try again.'; })
       .finally(function () { test.disabled = false; });
   });
-  refresh();
+  if (inApp && arrival.get('alerts') === 'on') finishAllowing(16); else refresh();
 })();
 </script>
 <script>
