@@ -267,19 +267,22 @@ It removes Ragra's saved access for that one service (`POST /account/google/disc
 It does not remove the permission inside the Google account: both services share it, so removing it could stop the other one.
 Decided NOT to do: hide Calendar, an "Add to Google Calendar" button, or text explaining Google's warning.
 
-## Device-aware install, iPhone notifications, device counts (2026-12-31, NOT committed or deployed)
+Next deploy `70bf231` (three sections below): rollback image `ragra-reminder-app:before-20261231-172302`, DB copy `backups/ragra-20261231-172302.db` on the server.
+When a deploy adds a migration, open one page on one app copy first: two first requests at once gave a single 500 this time.
+
+## Device-aware install, iPhone notifications, device counts (2026-12-31, live as `70bf231`)
 Install steps (`_install.html`) show only for the device in hand, including iPad, Mac Safari, Firefox and pages opened inside Instagram/Facebook.
 Profile > Phone notifications: iPhone/iPad not yet on the Home Screen says to add it first, with a "Show how" button.
 Owner's Users page: people per device type, last 30 days. Table `user_devices` (migration 0043) keeps type and last day only; privacy page says so. Most iPads count as Mac.
 Not real-phone tested yet. The PostgreSQL schema file has no `user_visits` or `user_devices` table.
 Ideas waiting: "Which university?" choice to hide Flex outside FAST; Google verification before advertising (unverified apps get 100 new users in total).
 
-## Email reminders taken off the site (2026-12-31, NOT committed or deployed)
+## Email reminders taken off the site (2026-12-31, live as `70bf231`)
 Nobody had them on (0 of 10). Removed from Profile, welcome, privacy and terms. The sending code and saved addresses stay, so it can come back.
 Feedback from Contact us still reaches us by email. Finding on live: only 1 of 10 people has phone notifications on, 3 of 10 have no working Classroom.
 Next idea: 3-step setup on Home (connect Classroom, turn on phone alerts, get a test alert). The new product name is being chosen by a friend.
 
-## One Android app (started 2026-12-31, NOT committed, published or deployed)
+## One Android app (2026-12-31, website part live as `70bf231`, new APK NOT published)
 `android/flex-test` is becoming the single Ragra app, version 2.0: `MainActivity` (icon) shows the website full screen through Chrome
 (Trusted Web Activity), `FlexActivity` is the old Flex sign-in. Same id `pk.ragra.flex` and same key, so it updates the old Ragra Flex app.
 Full screen on the live site needs `/.well-known/assetlinks.json` (new route in `app.py`) deployed BEFORE the app is given out.

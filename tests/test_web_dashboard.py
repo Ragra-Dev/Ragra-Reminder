@@ -670,3 +670,14 @@ def test_flex_page_hides_its_install_steps_inside_the_android_app(client):
     assert "android-app://pk.ragra.flex" in html and "html.in-app .on-web" in html
     for line in html.splitlines():
         assert not ("<b>1.</b>" in line or "<b>2.</b>" in line) or 'class="on-web"' in line
+
+
+def test_install_on_android_downloads_the_ragra_app_once_it_is_published(client, tmp_path, monkeypatch):
+    import ragra.web.app as web_app
+
+    monkeypatch.setattr(web_app, "_STATIC_DIR", tmp_path)
+    assert "ragra-flex.apk" not in client.get("/flex").text
+    (tmp_path / "ragra-flex.apk").write_bytes(b"app")
+    html = client.get("/flex").text
+    assert 'android && !inApp ? "/static/ragra-flex.apk?v=4"' in html
+    assert "Install the Ragra app" in html and "Ragra Flex app" not in html

@@ -26,7 +26,8 @@
     if (document.referrer.indexOf("android-app://pk.ragra.flex") === 0) sessionStorage.setItem("ragra-app", "1");
     if (sessionStorage.getItem("ragra-app")) document.documentElement.classList.add("in-app");
   } catch (e) {}
-  if (window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true) {
+  if (window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true ||
+      document.documentElement.classList.contains("in-app")) {
     document.documentElement.classList.add("ragra-installed");
     return;
   }
@@ -69,6 +70,14 @@
   }
 
   function install(trigger) {
+    if (apk) {
+      var link = document.createElement("a");
+      link.href = apk;
+      link.download = "ragra.apk";
+      link.click();
+      showInstructions(trigger);
+      return;
+    }
     if (!prompt) {
       showInstructions(trigger);
       return;
@@ -94,10 +103,13 @@
   var mac = !ios && /macintosh/i.test(ua);
   // Pages opened inside Instagram, Facebook and the like cannot be installed.
   var inApp = /FBAN|FBAV|Instagram/.test(ua) || (android && /; wv\)/.test(ua)) || (ios && !/safari/i.test(ua));
+  // Android phones get the Ragra app itself (alerts and Flex included), not a browser shortcut.
+  var apk = android && !inApp ? {{ ("/static/ragra-flex.apk?v=4" if flex_app_available() else "")|tojson }} : "";
   var DEVICE = ipad ? "iPad" : ios ? "iPhone" : android ? "Android phone" : mac ? "Mac" : /windows/i.test(ua) ? "Windows PC" : "computer";
   var SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>';
   var STEPS = inApp ? ["Open this app’s menu (••• or ⋮).", "Tap <b>Open in " + (ios ? "Safari" : "browser") + "</b>.", "Install Ragra from there."]
     : ios ? ["Tap <b>Share</b> " + SHARE + " (if you don’t see it, tap ••• first).", "Scroll down and tap <b>Add to Home Screen</b>.", "Tap <b>Add</b>, then open Ragra from your Home Screen."]
+    : apk ? ["When <b>ragra.apk</b> has downloaded, open it.", "If your phone asks, allow your browser to install apps.", "Tap <b>Install</b> or <b>Update</b>, then open Ragra."]
     : android ? ["Open the browser menu (⋮ or ☰).", "Tap <b>Add to Home screen</b> or <b>Install app</b>.", "Tap <b>Install</b> or <b>Add</b>."]
     : /firefox/i.test(ua) ? ["Open Ragra in <b>Chrome</b> or <b>Edge</b>.", "Click <b>Install</b> there."]
     : mac && !/chrome|edg/i.test(ua) ? ["In the menu bar, click <b>File</b>.", "Click <b>Add to Dock</b>.", "Click <b>Add</b>."]
