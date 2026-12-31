@@ -35,13 +35,23 @@
   box.innerHTML = '<div class="glow"></div><div class="mid"><div class="tile"><img src="/static/icons/ragra-glass-r.png?v=5" alt=""></div>' +
     '<div class="name">Ragra</div><div class="tag">Never Miss What\u2019s Next.</div></div><div class="bar"></div>';
   html.appendChild(box);
-  var start = Date.now(), gone = false;
+  // The animations above do not start when this script runs: they start at the first frame the
+  // browser paints, which on a cold start is a second or more later. Time the hold from that
+  // first frame, or the name and the tagline are faded out before they ever appear.
+  var slow = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var hold = slow ? 600 : 2000; // the last keyframe, the bar, lands at 2.0s
+  var painted = 0, loaded = false, gone = false;
   function finish() {
     if (gone) return; gone = true;
     box.classList.add("done");
     setTimeout(function () { box.remove(); }, 400);
   }
-  window.addEventListener("load", function () { setTimeout(finish, Math.max(0, 1700 - (Date.now() - start))); });
+  function settle() { // both the first frame and load have to be in before the hold is timed
+    if (!painted || !loaded) return;
+    setTimeout(finish, Math.max(0, hold - (Date.now() - painted)));
+  }
+  requestAnimationFrame(function () { painted = Date.now(); settle(); });
+  window.addEventListener("load", function () { loaded = true; settle(); });
   setTimeout(finish, 4500); // never hold the page longer than this
 })();
 </script>
