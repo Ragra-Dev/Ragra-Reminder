@@ -60,7 +60,7 @@ def test_profile_is_short_groups_and_keeps_owner_only_settings_away_from_others(
         uid = make_user(conn, google_sub="profile-reader", display_name="Student")
     sign_in(client, db, user_id=uid)
     html = client.get("/account").text
-    assert re.findall(r'<h2 id="[^"]*">([^<]+)</h2>', html) == ["Google", "Alerts", "My classes", "More"]
+    assert re.findall(r'<h2 id="[^"]*">([^<]+)</h2>', html.split("<main")[1]) == ["Google", "Alerts", "My classes", "More"]
     assert "Hermes target" not in html and 'href="/users"' not in html
     assert "<details open" not in html
 
@@ -84,3 +84,13 @@ def test_home_counts_work_that_is_overdue_but_not_yet_marked_missed(tmp_path):
         conn.commit()
     tile = client.get("/").text.split("hm-tile bad")[1].split("</a>")[0]
     assert "<b>1</b>" in tile and 'href="/deadlines"' in tile
+
+
+def test_profile_offers_sign_out_with_a_question_and_deletion_stays_reachable(tmp_path):
+    client = _client(tmp_path)
+    more = client.get("/account").text.split('id="settings"')[1].split("</section>")[0]
+    assert 'action="/logout"' in more and "/account/delete" not in more
+    for path in ("/account", "/tasks", "/chat"):
+        assert client.get(path).text.count('<dialog id="ask-out"') == 1, path
+    for path in ("/privacy", "/help"):                       # the privacy policy promises it
+        assert 'href="/account/delete"' in client.get(path).text, path

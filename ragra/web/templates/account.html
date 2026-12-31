@@ -24,7 +24,7 @@
   .pf :is(summary, a).pf-line::after { content: ""; flex: none; width: 8px; height: 8px; margin-right: 3px; border: solid #7C8DB5; border-width: 2px 2px 0 0; transform: rotate(45deg); transition: transform .15s ease; }
   .pf summary.pf-line::after { transform: rotate(135deg); }
   .pf details[open] > summary.pf-line::after { transform: rotate(-45deg); }
-  .pf a.pf-line.pf-delete b { color: #B42318; }
+  html body .pf .pf-out { background: #FEF2F2; color: #B42318; box-shadow: none; }
   .pf-body { display: grid; gap: 12px; padding: 4px 16px 18px; }
   .pf .hint { color: #526079; font-size: .85rem; line-height: 1.5; overflow-wrap: anywhere; }
   .pf-me { display: flex; align-items: center; gap: 14px; padding: 16px; }
@@ -78,6 +78,7 @@
   <div class="ui-head"><div><h1>Profile</h1><p>Your account, alerts and classes</p></div></div>
   {% set _saved = request.query_params.get('saved') %}
   {% if _saved == 'welcome' %}<p class="flash ok-flash">&#10003; Saved. A welcome message is on its way.</p>
+  {% elif _saved == 'disconnected' %}<p class="flash ok-flash" role="status">&#10003; Disconnected.</p>
   {% elif _saved == 'nosend' %}<p class="flash warn-flash">Saved, but the server has no way to send yet.</p>
   {% elif _saved == 'notelegram' %}<p class="flash warn-flash">Telegram isn't set up on this server.</p>
   {% elif _saved == 'badnumber' %}<p class="flash warn-flash">Not a valid number. Use e.g. +92 300 1234567.</p>
@@ -106,10 +107,18 @@
         <span class="cstat {{ 'ok' if connected else 'bad' }}">{{ 'Connected' if connected else ('Not connected' if status.state == 'not_connected' else 'Needs reconnecting') }}</span>
         {% if status.detail and not connected %}<p class="hint">{{ status.detail }}</p>{% endif %}
       </div>
+      {% if connected %}
+      <form method="post" action="/account/google/disconnect/{{ service }}" data-ask="Disconnect {{ service | capitalize }}?" data-ask-yes="Disconnect"
+        data-ask-text="{{ 'Ragra will stop finding new work and announcements. What it already found stays.' if service == 'classroom' else 'Ragra will stop adding deadlines to Google Calendar. Events already there stay.' }} You can connect again any time.">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token_for(request) }}">
+        <button type="submit" class="pf-out" aria-label="Disconnect {{ service | capitalize }}">Disconnect</button>
+      </form>
+      {% else %}
       <form method="post" action="/account/google/reconnect/{{ service }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token_for(request) }}">
-        <button type="submit" class="{{ 'btn-ghost' if connected else 'pf-primary' }}" aria-label="{{ action }} {{ service | capitalize }}">{{ action }}</button>
+        <button type="submit" class="pf-primary" aria-label="{{ action }} {{ service | capitalize }}">{{ action }}</button>
       </form>
+      {% endif %}
     </div>
     {% endfor %}
     {% set _missing = permissions | rejectattr('granted') | list | length %}
@@ -263,7 +272,11 @@
         <span class="pf-tx"><b>Chat history</b><small>Remove your messages with Ragra Bot</small></span>
         <button type="submit" class="btn-ghost">Clear</button>
       </form>
-      <a class="pf-line pf-delete" href="/account/delete"><span class="pf-tx"><b>Delete my account</b><small>Removes your account and its data for good</small></span></a>
+      <form class="pf-line" method="post" action="/logout">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token_for(request) }}">
+        <span class="pf-tx"><b>Sign out</b><small>Your data stays saved for next time</small></span>
+        <button type="submit" class="pf-out">Sign out</button>
+      </form>
     </div>
   </section>
 </main>

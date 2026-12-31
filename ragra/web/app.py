@@ -177,6 +177,9 @@ def _classroom_sync_problem(conn, user_id: int) -> dict | None:
     row = repo.get_sync_state(conn, user_id=user_id, source="classroom")
     if row is None or row["status"] != "ERROR" or not row["last_error"]:
         return None
+    health = repo.get_credential_health(conn, user_id=user_id, service="classroom")
+    if health and health["state"] == "not_connected":
+        return None  # disconnected on purpose: nothing is being checked or retried
     err = str(row["last_error"])
     low = err.lower()
     assignments = "coursework sync failed" in low
@@ -667,6 +670,19 @@ def create_app(
             except Exception:  # noqa: BLE001 - never surface an internal error (or a local path) to a browser
                 return PlainTextResponse(_RECONNECT_FAILED, status_code=400)
         return RedirectResponse(url, status_code=303)
+
+    @app.post("/account/google/disconnect/{service}")
+    def google_disconnect(request: Request, service: str):  # CSRF-checked by the middleware above
+        """Forget this account's authorization for one service. Local only:
+        both services share one Google client, so revoking the grant at Google
+        for one could end the other. Tasks and calendar events stay."""
+        if service not in google_reconnect.SERVICES:
+            raise HTTPException(status_code=404)
+        with connect_closing(db_path) as conn:
+            user_id = _acting_user(conn, request)
+            repo.delete_google_credentials(conn, user_id=user_id, service=service)
+            credential_health.record_not_connected(conn, user_id=user_id, service=service)
+        return RedirectResponse("/account?saved=disconnected", status_code=303)
 
     @app.get("/account/google/callback")
     def google_reconnect_callback(request: Request, code: str = "", state: str = "", error: str = ""):

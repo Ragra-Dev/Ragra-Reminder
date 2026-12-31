@@ -530,7 +530,42 @@ def test_profile_shows_green_connected_when_both_google_services_are_healthy(cli
     html = client.get("/account").text
     assert html.count('class="cstat ok">Connected</span>') == 2
     assert 'class="cstat bad"' not in html
-    assert 'aria-label="Reconnect Classroom"' in html and 'aria-label="Reconnect Calendar"' in html
+    assert 'aria-label="Disconnect Classroom"' in html and 'aria-label="Disconnect Calendar"' in html
+    assert "Reconnect" not in html.split('id="google"')[1].split("</section>")[0]
+
+
+def test_disconnect_forgets_one_service_and_offers_connect_again(client):
+    from ragra.adapters import credential_health
+
+    conn = connect(client.db_path)
+    uid = owner_id(conn)
+    for service in ("classroom", "calendar"):
+        repo.store_google_credentials(conn, user_id=uid, service=service, ciphertext=b"x", scopes="s")
+        credential_health.record_success(conn, user_id=uid, service=service)
+    tasks = conn.execute("SELECT COUNT(*) FROM tasks").fetchone()[0]
+    token = client.get("/account").text.split('name="csrf_token" value="')[1].split('"')[0]
+    r = client.post("/account/google/disconnect/calendar", data={"csrf_token": token}, follow_redirects=False)
+    assert r.status_code == 303
+    assert repo.get_google_credentials(conn, user_id=uid, service="calendar") is None
+    assert repo.get_google_credentials(conn, user_id=uid, service="classroom") is not None
+    assert conn.execute("SELECT COUNT(*) FROM tasks").fetchone()[0] == tasks
+    conn.close()
+    html = client.get(r.headers["location"]).text
+    assert "Disconnected." in html
+    assert 'aria-label="Connect Calendar"' in html and 'aria-label="Disconnect Classroom"' in html
+
+    # An old failed check must not keep saying it will retry once disconnected.
+    from ragra.web.app import _classroom_sync_problem
+
+    conn = connect(client.db_path)
+    repo.record_sync_start(conn, user_id=uid, source="classroom")
+    repo.record_sync_error(conn, user_id=uid, source="classroom", error="old failure")
+    conn.commit()
+    assert _classroom_sync_problem(conn, uid) is not None
+    client.post("/account/google/disconnect/classroom", data={"csrf_token": token})
+    assert _classroom_sync_problem(conn, uid) is None
+    conn.close()
+    assert client.post("/account/google/disconnect/other", data={"csrf_token": token}).status_code == 404
 
 
 def test_profile_offers_connect_when_a_service_is_new(client):

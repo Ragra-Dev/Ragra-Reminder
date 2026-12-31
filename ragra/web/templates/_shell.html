@@ -243,6 +243,34 @@
 })();
 </script>
 {% endif %}
+{% if _u %}
+{# Sign out, and any form with data-ask, asks first; without this script the form is simply sent. #}
+<dialog id="ask-out" aria-labelledby="ask-out-title">
+  <h2 id="ask-out-title"></h2>
+  <p></p>
+  <div><button type="button" class="no">Cancel</button><button type="button" class="yes"></button></div>
+</dialog>
+<script>
+(function () {
+  var box = document.getElementById('ask-out'), form = null;
+  document.addEventListener('submit', function (event) {
+    var ask = event.target.dataset, out = event.target.getAttribute('action') === '/logout';
+    if (!(out || ask.ask) || !box.showModal) return;
+    event.preventDefault();
+    form = event.target;
+    box.querySelector('h2').textContent = out ? 'Sign out of Ragra?' : ask.ask;
+    box.querySelector('p').textContent = out ? 'Are you sure? Your data stays saved, and you can sign in again any time.' : ask.askText;
+    box.querySelector('.yes').disabled = false;
+    box.querySelector('.yes').textContent = out ? 'Yes, sign out' : ask.askYes;
+    document.querySelectorAll('.hm-account-menu[open], .dk-menu[open]').forEach(function (menu) { menu.open = false; });
+    box.showModal();
+  });
+  box.querySelector('.no').onclick = function () { box.close(); };
+  box.querySelector('.yes').onclick = function () { this.disabled = true; form.submit(); };
+  box.addEventListener('click', function (event) { if (event.target === box) box.close(); });   // a tap outside
+})();
+</script>
+{% endif %}
 {% set _done = request.cookies.get('rg_done', '') %}
 {% if _done.isdigit() %}
 <div class="rg-undo" id="rg-undo" role="status">

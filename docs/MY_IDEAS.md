@@ -255,3 +255,13 @@ Home "Overdue" now also counts overdue work not yet moved to Missed. Removed `ta
 (checked pixel by pixel). Left alone, nobody links to them: `/overview` and the old pictures in `static/icons` (robot, ragra-bot,
 bot-avatar, logo-mark, logo-96, two team photos).
 Rollback image `ragra-reminder-app:before-20261230-221038`, DB copy `~/Ragra-Reminder/backups/ragra-20261230-221038.db`.
+
+## Sign out in Profile (2026-12-31, deployed)
+Profile shows Sign out instead of Delete account. Every Sign out button asks "Are you sure?" first (`#ask-out` in `_shell.html`).
+Account deletion still works at `/account/delete`, linked from Privacy and Help because the privacy policy promises it.
+
+## Disconnect for Classroom and Calendar (2026-12-31, deployed)
+In Profile a connected service shows Disconnect (asks first), then Connect. "Reconnect" is only for a broken connection.
+It removes Ragra's saved access for that one service (`POST /account/google/disconnect/{service}`); saved work and Google Calendar events stay.
+It does not remove the permission inside the Google account: both services share it, so removing it could stop the other one.
+Decided NOT to do: hide Calendar, an "Add to Google Calendar" button, or text explaining Google's warning.
