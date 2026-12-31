@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="pk.ragra.flex" android:versionCode="7" android:versionName="2.3">
+    package="pk.ragra.flex" android:versionCode="8" android:versionName="2.4">
 
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
     <uses-permission android:name="android.permission.INTERNET" />
@@ -75,5 +75,12 @@
             android:exported="false" android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <service android:name=".CheckJob" android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
+        <!-- Hands the opening screen to the browser, which holds it over the blank page
+             until Ragra has loaded. Nothing else is shared. -->
+        <provider android:name="androidx.core.content.FileProvider"
+            android:authorities="pk.ragra.flex.fileprovider"
+            android:exported="false" android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/filepaths" />
+        </provider>
     </application>
 </manifest>

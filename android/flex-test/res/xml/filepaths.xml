@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The one folder the browser may read: the opening screen handed to it while the page loads. -->
+<paths>
+    <files-path name="twa_splash" path="twa_splash/" />
+</paths>

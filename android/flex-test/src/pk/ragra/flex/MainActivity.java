@@ -10,6 +10,7 @@ import android.content.pm.ResolveInfo;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
+import android.widget.ImageView;
 import android.widget.Toast;
 
 import androidx.browser.customtabs.CustomTabColorSchemeParams;
@@ -20,6 +21,7 @@ import androidx.browser.customtabs.CustomTabsSession;
 import androidx.browser.trusted.TrustedWebActivityIntentBuilder;
 
 import com.google.androidbrowserhelper.trusted.SharedPreferencesTokenStore;
+import com.google.androidbrowserhelper.trusted.splashscreens.PwaWrapperSplashScreenStrategy;
 
 /**
  * The Ragra icon: shows the Ragra website full screen, so every change to the site
@@ -31,8 +33,12 @@ import com.google.androidbrowserhelper.trusted.SharedPreferencesTokenStore;
 public class MainActivity extends Activity {
     private static final int BLUE = Color.rgb(37, 99, 235);
     private static final String CHROME = "com.android.chrome";
+    /** Matches the fade the website's own opening animation ends with. */
+    private static final int FADE_MS = 350;
+    private static final String FILES = "pk.ragra.flex.fileprovider";
 
     private CustomTabsServiceConnection connection;
+    private PwaWrapperSplashScreenStrategy splash;
     private boolean shown;
 
     /** An intent that starts Ragra afresh on one of its own pages. */
@@ -54,12 +60,24 @@ public class MainActivity extends Activity {
             openInBrowser(page);
             return;
         }
+        final TrustedWebActivityIntentBuilder twa = new TrustedWebActivityIntentBuilder(page)
+                .setDefaultColorSchemeParams(new CustomTabColorSchemeParams.Builder()
+                        .setToolbarColor(BLUE).build());
+        // Lend the opening screen to the browser, which keeps it up until the page is ready.
+        // Without it the browser shows a blank white window for as long as the server takes
+        // to answer, in between our opening screen and the site's own one.
+        // The logo alone, centred on the blue: the browser is sent a picture the size of the
+        // drawable, so the full-screen @drawable/splash would arrive as a 120dp square and be
+        // stretched over the whole screen.
+        splash = new PwaWrapperSplashScreenStrategy(
+                this, R.drawable.splash_logo, BLUE, ImageView.ScaleType.CENTER, null, FADE_MS, FILES);
+        splash.onTwaLaunchInitiated(browser, twa);
         connection = new CustomTabsServiceConnection() {
             @Override
             public void onCustomTabsServiceConnected(ComponentName name, CustomTabsClient client) {
                 if (shown || isFinishing()) return;
                 client.warmup(0);
-                CustomTabsSession session = client.newSession(null);
+                final CustomTabsSession session = client.newSession(null);
                 if (session == null) {
                     openInBrowser(page);
                     return;
@@ -69,10 +87,14 @@ public class MainActivity extends Activity {
                 // Only this browser may show alerts in our name.
                 new SharedPreferencesTokenStore(MainActivity.this).setVerifiedProvider(browser, getPackageManager());
                 shown = true;
-                new TrustedWebActivityIntentBuilder(page)
-                        .setDefaultColorSchemeParams(new CustomTabColorSchemeParams.Builder()
-                                .setToolbarColor(BLUE).build())
-                        .build(session).launchTrustedWebActivity(MainActivity.this);
+                // Sends the opening screen over, then launches once the browser has it.
+                splash.configureTwaBuilder(twa, session, new Runnable() {
+                    @Override
+                    public void run() {
+                        if (isFinishing()) return;
+                        twa.build(session).launchTrustedWebActivity(MainActivity.this);
+                    }
+                });
             }
 
             @Override
@@ -133,7 +155,14 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    public void onEnterAnimationComplete() {
+        super.onEnterAnimationComplete();
+        if (splash != null) splash.onActivityEnterAnimationComplete();
+    }
+
+    @Override
     protected void onDestroy() {
+        if (splash != null) splash.destroy();
         if (connection != null) {
             try {
                 unbindService(connection);

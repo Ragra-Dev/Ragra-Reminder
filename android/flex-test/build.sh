@@ -69,6 +69,7 @@ cat > "$out/keep.txt" <<'KEEP'
 # Named only in the manifest.
 -keep class com.google.androidbrowserhelper.trusted.DelegationService { *; }
 -keep class com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity { *; }
+-keep class androidx.core.content.FileProvider { *; }
 -dontobfuscate
 -dontwarn **
 KEEP
