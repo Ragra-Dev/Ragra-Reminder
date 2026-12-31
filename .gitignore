@@ -32,4 +32,6 @@ CLAUDE.md
 # Android test app build output
 android/*/build/
 *.apk
+# Written beside the published APK by build.sh --publish, like the APK itself
+ragra/web/static/ragra-flex.version
 android/test-pictures/

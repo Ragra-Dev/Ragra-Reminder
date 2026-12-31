@@ -1,0 +1,95 @@
+{# Offers the newer Ragra app to a phone running an older one. The bar can be closed, but
+   it is back the next time the app is opened, until the update is installed. Included once
+   from _theme.html, after _install.html, which is what sets the in-app class. #}
+<style>
+  .ragra-outdated [data-ragra-update] { display: flex !important; }
+  [data-ragra-update] { display: none !important; }
+  #update-bar { position: fixed; z-index: 1001; left: 12px; right: 12px; top: calc(10px + env(safe-area-inset-top));
+    max-width: 420px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 10px 10px 12px;
+    background: #fff; color: #0F1E45; border: 1px solid #D6E2F8; border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(15,30,69,.18); font-size: 14px; line-height: 1.35; }
+  #update-bar img { width: 36px; height: 36px; border-radius: 8px; flex: none; }
+  #update-bar > span { flex: 1; min-width: 0; }
+  #update-bar > span b { display: block; }
+  #update-steps { flex: 0 0 100%; box-sizing: border-box; margin: 0; padding: 2px 8px 6px 26px; font-size: 15px; line-height: 1.45; }
+  #update-steps[hidden] { display: none; }
+  #update-steps li { margin: 0 0 8px; padding-left: 4px; }
+  #update-steps li:last-child { margin: 0; }
+  #update-bar button { flex: none; border: 0; border-radius: 9px; cursor: pointer; font: inherit; font-weight: 600; }
+  #update-go { background: #2563EB; color: #fff; padding: 8px 14px; }
+  #update-close { background: none; color: #4F5F88; padding: 6px 8px; font-size: 20px; line-height: 1; }
+</style>
+<script>
+(function () {
+  var PUBLISHED = {{ flex_app_version() | int }};
+  var APK = {{ (("/static/ragra-flex.apk?v=" ~ flex_app_version()) if flex_app_available() else "") | tojson }};
+  var CLOSED = "ragra-update-closed";   // this run of the app only, so the bar comes back
+  var html = document.documentElement;
+
+  // The app puts its own versionCode in the address it opens, as ?appv=. Remember it for
+  // this window, because moving around the site drops the query. Only digits are kept, so
+  // a stray appv= in a shared link cannot pass for a version.
+  var installed = null;
+  try {
+    var sent = new URLSearchParams(location.search).get("appv");
+    if (sent !== null && /^[0-9]+$/.test(sent)) sessionStorage.setItem("ragra-app-version", sent);
+    installed = sessionStorage.getItem("ragra-app-version");
+  } catch (e) {}
+
+  // Only the Android app can be updated this way: a Home Screen shortcut has no APK,
+  // and on the website the install bar already says what to do. An app so old that it
+  // sends no version of its own is out of date by definition.
+  if (!html.classList.contains("in-app") || !PUBLISHED || !APK) return;
+  if (installed !== null && parseInt(installed, 10) >= PUBLISHED) return;
+  html.classList.add("ragra-outdated");
+
+  function download() {
+    var link = document.createElement("a");
+    link.href = APK;
+    link.download = "ragra.apk";
+    link.click();
+  }
+
+  function show() {
+    if (!document.body || document.getElementById("update-bar")) return;
+    try { if (sessionStorage.getItem(CLOSED)) return; } catch (e) {}
+    var bar = document.createElement("div");
+    bar.id = "update-bar";
+    bar.setAttribute("role", "dialog");
+    bar.setAttribute("aria-label", "Update Ragra");
+    bar.innerHTML = '<img src="/static/icons/icon-192.png?v=5" alt=""><span><b>A new Ragra is ready</b>' +
+      '<span id="update-copy" role="status">Update to get the latest Ragra.</span></span>' +
+      '<button type="button" id="update-go">Update</button>' +
+      '<button type="button" id="update-close" aria-label="Close">&times;</button><ol id="update-steps" hidden></ol>';
+    document.body.appendChild(bar);
+    bar.querySelector("#update-close").onclick = function () {
+      try { sessionStorage.setItem(CLOSED, "1"); } catch (e) {}
+      bar.remove();
+    };
+    bar.querySelector("#update-go").onclick = function () { update(bar); };
+  }
+
+  function update(bar) {
+    download();
+    bar = bar || document.getElementById("update-bar");
+    if (!bar) return;
+    bar.querySelector("#update-copy").textContent = "On your Android phone:";
+    var steps = bar.querySelector("#update-steps");
+    steps.innerHTML = ["When <b>ragra.apk</b> has downloaded, open it.",
+      "If your phone asks, allow your browser to install apps.",
+      "Tap <b>Update</b>, then open Ragra again."]
+      .map(function (step) { return "<li>" + step + "</li>"; }).join("");
+    steps.hidden = false;
+    bar.querySelector("#update-go").hidden = true;
+    bar.querySelector("#update-close").focus();
+  }
+
+  // Profile's Update row, and any other button that asks for the update.
+  document.addEventListener("click", function (event) {
+    if (!event.target.closest("[data-ragra-update]")) return;
+    show();
+    update(null);
+  });
+  document.addEventListener("DOMContentLoaded", show);
+})();
+</script>

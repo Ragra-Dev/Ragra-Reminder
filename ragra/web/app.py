@@ -61,6 +61,19 @@ _TEMPLATES_DIR = Path(__file__).parent / "templates"
 _STATIC_DIR = Path(__file__).parent / "static"
 
 
+def _published_app_version(static_dir: Path) -> int:
+    """The versionCode of the published Android app, or 0 if none is published.
+
+    android/flex-test/build.sh --publish writes this file next to the APK. It is
+    read per request, and never raises: an unreadable or missing file means Ragra
+    simply does not offer an update.
+    """
+    try:
+        return int((static_dir / "ragra-flex.version").read_text(encoding="utf-8").strip())
+    except (OSError, ValueError):
+        return 0
+
+
 class NotSignedIn(Exception):
     """No authenticated user for this request.
 
@@ -343,6 +356,11 @@ def create_app(
     # in tests/test_csrf.py fails if a form is written without using it.
     # The download is offered only once the APK has been built (android/flex-test).
     templates.env.globals["flex_app_available"] = lambda: (_STATIC_DIR / "ragra-flex.apk").is_file()
+    # The versionCode of the APK that is published here, written beside it by
+    # android/flex-test/build.sh --publish. It is both the download's cache buster and
+    # what an app on a phone is measured against, so Ragra offers an update only once a
+    # newer app is really there to download. 0 means nothing has been published yet.
+    templates.env.globals["flex_app_version"] = lambda: _published_app_version(_STATIC_DIR)
     # Built into the page: as a separate file it held up everything below it.
     chat_poll_source = (_STATIC_DIR / "chat-poll.js").read_text(encoding="utf-8")
     templates.env.globals["chat_poll_js"] = lambda: chat_poll_source

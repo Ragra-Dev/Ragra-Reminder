@@ -54,7 +54,11 @@ public class MainActivity extends Activity {
             shown = true; // rebuilt underneath the page, which is still there
             return;
         }
-        Uri page = Uri.parse(Flex.RAGRA + path(getIntent().getData()));
+        // ?appv= tells the site which app this is, so it can offer an update when a newer
+        // one has been published. An app too old to send it counts as out of date. Not
+        // ?app=, which the Profile page already uses for the alerts question.
+        Uri page = Uri.parse(Flex.RAGRA + path(getIntent().getData()))
+                .buildUpon().appendQueryParameter("appv", String.valueOf(versionCode())).build();
         String browser = browser();
         if (browser == null) {
             openInBrowser(page);
@@ -102,6 +106,15 @@ public class MainActivity extends Activity {
             }
         };
         if (!CustomTabsClient.bindCustomTabsService(this, browser, connection)) openInBrowser(page);
+    }
+
+    /** This app's versionCode, or 0 if the phone will not say. */
+    private int versionCode() {
+        try {
+            return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
+        } catch (PackageManager.NameNotFoundException e) {
+            return 0; // cannot happen for our own package
+        }
     }
 
     /** Only a path of our own site; anything else opens Home. */

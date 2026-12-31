@@ -93,6 +93,10 @@
       <div class="pf-tx"><b>Ragra on your home screen</b><small>Opens like an app</small></div>
       <button type="button" class="btn-ghost">Install</button>
     </div>
+    <div class="pf-line" data-ragra-update>
+      <div class="pf-tx"><b>A new Ragra is ready</b><small>Update to get the latest Ragra</small></div>
+      <button type="button" class="btn-ghost">Update</button>
+    </div>
   </div>
 
   <section id="google" aria-labelledby="google-heading">
@@ -409,7 +413,7 @@
   });
   update.addEventListener('click', function () {
     var link = document.createElement('a');
-    link.href = '/static/ragra-flex.apk?v=8'; link.download = 'ragra.apk'; link.click();
+    link.href = '/static/ragra-flex.apk?v={{ flex_app_version() }}'; link.download = 'ragra.apk'; link.click();
     st.textContent = 'Open ragra.apk when it has downloaded, then tap Update.';
   });
   // Back from the app with alerts allowed: the browser needs a moment to notice, then turn them on.

@@ -104,7 +104,7 @@
   // Pages opened inside Instagram, Facebook and the like cannot be installed.
   var inApp = /FBAN|FBAV|Instagram/.test(ua) || (android && /; wv\)/.test(ua)) || (ios && !/safari/i.test(ua));
   // Android phones get the Ragra app itself (alerts and Flex included), not a browser shortcut.
-  var apk = android && !inApp ? {{ ("/static/ragra-flex.apk?v=8" if flex_app_available() else "")|tojson }} : "";
+  var apk = android && !inApp ? {{ (("/static/ragra-flex.apk?v=" ~ flex_app_version()) if flex_app_available() else "")|tojson }} : "";
   var DEVICE = ipad ? "iPad" : ios ? "iPhone" : android ? "Android phone" : mac ? "Mac" : /windows/i.test(ua) ? "Windows PC" : "computer";
   var SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>';
   var STEPS = inApp ? ["Open this app’s menu (••• or ⋮).", "Tap <b>Open in " + (ios ? "Safari" : "browser") + "</b>.", "Install Ragra from there."]

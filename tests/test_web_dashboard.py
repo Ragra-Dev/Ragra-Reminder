@@ -678,6 +678,80 @@ def test_install_on_android_downloads_the_ragra_app_once_it_is_published(client,
     monkeypatch.setattr(web_app, "_STATIC_DIR", tmp_path)
     assert "ragra-flex.apk" not in client.get("/flex").text
     (tmp_path / "ragra-flex.apk").write_bytes(b"app")
+    (tmp_path / "ragra-flex.version").write_text("8", encoding="utf-8")
     html = client.get("/flex").text
     assert 'android && !inApp ? "/static/ragra-flex.apk?v=8"' in html
     assert "Install the Ragra app" in html and "Ragra Flex app" not in html
+
+
+def test_the_download_is_stamped_with_the_published_app_version(client, tmp_path, monkeypatch):
+    """The cache buster follows the APK that is really there, so a phone that has the
+    old one is offered the new file and not a copy out of its cache."""
+    import ragra.web.app as web_app
+
+    monkeypatch.setattr(web_app, "_STATIC_DIR", tmp_path)
+    (tmp_path / "ragra-flex.apk").write_bytes(b"app")
+    assert "ragra-flex.apk?v=0" in client.get("/flex").text  # nothing published yet
+    (tmp_path / "ragra-flex.version").write_text("9\n", encoding="utf-8")
+    assert "ragra-flex.apk?v=9" in client.get("/flex").text
+
+
+def test_no_update_is_offered_until_a_newer_app_is_published(client, tmp_path, monkeypatch):
+    """The page must never tell a phone to update to an app that is not on the server:
+    the bar only wakes up for a published version, which build.sh --publish writes."""
+    import ragra.web.app as web_app
+
+    monkeypatch.setattr(web_app, "_STATIC_DIR", tmp_path)
+    assert "var PUBLISHED = 0;" in client.get("/flex").text
+    (tmp_path / "ragra-flex.apk").write_bytes(b"app")
+    (tmp_path / "ragra-flex.version").write_text("9", encoding="utf-8")
+    html = client.get("/flex").text
+    assert "var PUBLISHED = 9;" in html
+    # Closing the bar is remembered for this run of the app only, so it comes back.
+    assert 'sessionStorage.setItem(CLOSED, "1")' in html
+
+
+def test_a_damaged_published_version_file_offers_no_update(client, tmp_path, monkeypatch):
+    import ragra.web.app as web_app
+
+    monkeypatch.setattr(web_app, "_STATIC_DIR", tmp_path)
+    (tmp_path / "ragra-flex.apk").write_bytes(b"app")
+    (tmp_path / "ragra-flex.version").write_text("not a number", encoding="utf-8")
+    assert "var PUBLISHED = 0;" in client.get("/flex").text
+
+
+def test_profile_offers_the_update_next_to_the_install_row(client):
+    html = client.get("/account").text
+    assert "data-ragra-update" in html and "A new Ragra is ready" in html
+
+
+def test_publishing_can_read_the_version_out_of_the_android_manifest():
+    """build.sh --publish greps the versionCode out of the manifest and writes it beside
+    the APK. If the manifest is ever reformatted past that pattern the file would come out
+    empty, and Ragra would quietly stop offering updates, so pin the shape here."""
+    import re
+
+    android = Path(__file__).resolve().parents[1] / "android" / "flex-test"
+    if not android.is_dir():
+        pytest.skip("the Android sources are not deployed with the server")
+    codes = re.findall(
+        r'android:versionCode="(\d+)"', (android / "AndroidManifest.xml").read_text(encoding="utf-8")
+    )
+    assert codes == [codes[0]], "build.sh takes the one match; keep a single versionCode"
+    assert "ragra-flex.version" in (android / "build.sh").read_text(encoding="utf-8")
+
+
+def test_the_app_and_the_page_agree_on_how_a_version_is_reported():
+    """The app says which version it is in ?appv=, and the page reads that name. It must
+    not be ?app=, which the Profile page already uses to mean the alerts question."""
+    android = Path(__file__).resolve().parents[1] / "android" / "flex-test"
+    page = (
+        Path(__file__).resolve().parents[1] / "ragra" / "web" / "templates" / "_update.html"
+    ).read_text(encoding="utf-8")
+    assert 'get("appv")' in page
+    if not android.is_dir():
+        pytest.skip("the Android sources are not deployed with the server")
+    activity = (android / "src" / "pk" / "ragra" / "flex" / "MainActivity.java").read_text(
+        encoding="utf-8"
+    )
+    assert 'appendQueryParameter("appv"' in activity

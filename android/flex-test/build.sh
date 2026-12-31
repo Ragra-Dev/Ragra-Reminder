@@ -88,5 +88,10 @@ rm -f "$out/ragra.apk.idsig"
 echo "Built $out/ragra.apk${test_build:+ (test build)}"
 if [ "${1:-}" = --publish ]; then
   cp "$out/ragra.apk" ../../ragra/web/static/ragra-flex.apk
-  echo "Published to the website folder"
+  # The website reads this to bust the download's cache and to tell a phone running an
+  # older app that there is a newer one. Written only here, so Ragra can never offer an
+  # update that has not been published.
+  sed -n 's/.*android:versionCode="\([0-9]*\)".*/\1/p' AndroidManifest.xml \
+    > ../../ragra/web/static/ragra-flex.version
+  echo "Published to the website folder (version $(cat ../../ragra/web/static/ragra-flex.version))"
 fi
