@@ -1,4 +1,4 @@
-{# Opening animation: plays once when Ragra is opened as an app (Android app or Home Screen), then fades into the page. #}
+{# Opening animation: plays once each time Ragra is opened, in the app and on the website alike, then fades into the page. #}
 <style>
   .rg-open { position: fixed; inset: 0; z-index: 2147483647; visibility: visible; display: grid; place-items: center; overflow: hidden;
     font-family: "Plus Jakarta Sans", system-ui, sans-serif; color: #fff; transition: opacity .35s ease;
@@ -28,8 +28,9 @@
 <script>
 (function () {
   var html = document.documentElement;
-  var asApp = html.classList.contains("in-app") || (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone;
-  try { if (!asApp || sessionStorage.getItem("ragra-opened")) return; sessionStorage.setItem("ragra-opened", "1"); } catch (e) { return; }
+  // Once per visit, wherever Ragra is opened: the app, the Home Screen or the website. Only the
+  // page the visit starts on gets it, so moving around the site afterwards is not interrupted.
+  try { if (sessionStorage.getItem("ragra-opened")) return; sessionStorage.setItem("ragra-opened", "1"); } catch (e) { return; }
   var box = document.createElement("div");
   box.className = "rg-open"; box.setAttribute("aria-hidden", "true");
   box.innerHTML = '<div class="glow"></div><div class="mid"><div class="tile"><img src="/static/icons/ragra-glass-r.png?v=5" alt=""></div>' +

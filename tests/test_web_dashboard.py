@@ -755,3 +755,14 @@ def test_the_app_and_the_page_agree_on_how_a_version_is_reported():
         encoding="utf-8"
     )
     assert 'appendQueryParameter("appv"' in activity
+
+
+def test_the_opening_animation_plays_on_the_website_too():
+    """It used to be held back for the app, so a visitor on the web never saw it. It now
+    plays wherever Ragra is opened, and still only once per visit, so following a link
+    inside the site does not replay it."""
+    opening = (
+        Path(__file__).resolve().parents[1] / "ragra" / "web" / "templates" / "_opening.html"
+    ).read_text(encoding="utf-8")
+    assert "in-app" not in opening, "the animation must not be gated on being in the app"
+    assert 'sessionStorage.getItem("ragra-opened")' in opening
