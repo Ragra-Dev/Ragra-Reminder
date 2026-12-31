@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+ shows this inside a circle (the middle 192 of 288dp): the 120dp tile fits within it uncut. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:width="288dp" android:height="288dp"><shape><solid android:color="#00000000" /></shape></item>
+    <item android:width="120dp" android:height="120dp" android:gravity="center" android:drawable="@drawable/splash_logo" />
+</layer-list>

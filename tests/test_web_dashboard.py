@@ -679,5 +679,5 @@ def test_install_on_android_downloads_the_ragra_app_once_it_is_published(client,
     assert "ragra-flex.apk" not in client.get("/flex").text
     (tmp_path / "ragra-flex.apk").write_bytes(b"app")
     html = client.get("/flex").text
-    assert 'android && !inApp ? "/static/ragra-flex.apk?v=6"' in html
+    assert 'android && !inApp ? "/static/ragra-flex.apk?v=7"' in html
     assert "Install the Ragra app" in html and "Ragra Flex app" not in html
