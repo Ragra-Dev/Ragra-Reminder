@@ -28,6 +28,7 @@ class ClassroomClient(Protocol):
     def list_submissions(self, course_id: str) -> list[dict[str, Any]]: ...
     def list_announcements(self, course_id: str) -> list[dict[str, Any]]: ...
     def list_course_materials(self, course_id: str) -> list[dict[str, Any]]: ...
+    def list_taught_course_ids(self) -> set[str]: ...
 
 
 @dataclass
@@ -145,6 +146,10 @@ def sync_classroom(
         profile = None
         summary.warnings.append(f"relevance disabled this run: profile unavailable ({exc})")
 
+    # Classes this person TEACHES (often a TA), looked up only once Classroom refuses
+    # their assignments: Ragra's student permission cannot read a taught class's work.
+    taught: set[str] | None = None
+
     try:
         courses = client.list_courses()
         for course in courses:
@@ -220,6 +225,14 @@ def sync_classroom(
                         conn, client, user_id, course_id, course["id"], summary, context
                     )
                 except Exception as exc:  # noqa: BLE001 - isolate one source from the others
+                    if source_type == "coursework" and "HTTP 403" in str(exc):
+                        if taught is None:
+                            try:
+                                taught = set(client.list_taught_course_ids())
+                            except Exception:  # noqa: BLE001 - then it stays a normal error
+                                taught = set()
+                        if course["id"] in taught:
+                            continue  # nothing to hand in as the teacher; not an error
                     summary.errors.append(f"{source_type} sync failed for {course_name!r}: {exc}")
 
             # Before anything is judged missed: handed-in work is done.

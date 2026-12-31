@@ -308,3 +308,6 @@ App 2.2 (versionCode 6): 2.1's Allow did nothing because Chrome only uses the ap
 alerts and a real push come from `pk.ragra.flex`, tapping one opens in the app, Ragra links from other apps open in the app, Google sign-in stays in it.
 Pushes reached the idle emulator late; the server sends them without `Urgency: high` (idea: add it). Next versionCode is 7; bump `?v=6` too.
 Live and published as `ca9761b`. Rollback image `ragra-reminder-app:before-20261231-183333`, DB copy `backups/ragra-20261231-183333.db`, old app `~/backups/ragra-2.1.apk` on the server.
+
+Alerts sent with `Urgency: high` (`ragra/adapters/notify.py`): live as `5830ebb`, worker restarted too (it had run 3-day-old code; restart it on deploys that change reminders or alerts). Rollback images `ragra-reminder-app:before-20261231-184345` and `ragra-reminder-app:worker-before-20261231-184345`, DB copy `backups/ragra-20261231-184345.db`.
+Classroom 403 on one class each for users 13 and 14: they are TEACHERS (likely TAs) there, and the student-only assignments permission is refused for a taught class. Sync now skips assignments for taught classes without an error (taught list fetched only after a 403). Announcements and materials still sync. Fixed locally 2027-01-01, not yet committed or deployed.

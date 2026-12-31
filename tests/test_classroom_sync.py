@@ -351,3 +351,39 @@ def test_a_failed_source_never_cancels_tasks_it_could_not_read(conn):
 
     status = conn.execute("SELECT status FROM tasks WHERE source_type = 'coursework'").fetchone()["status"]
     assert status != "CANCELLED"
+
+
+class RefusesAssignmentsIn(FakeClient):
+    """Classroom's answer for a class the person teaches: the student permission cannot read its work."""
+
+    def __init__(self, refused, taught, **kw):
+        super().__init__(**kw)
+        self.refused, self.taught, self.taught_lookups = refused, taught, 0
+
+    def list_course_work(self, course_id):
+        if course_id in self.refused:
+            from ragra.adapters.classroom import ClassroomGoogleError
+            raise ClassroomGoogleError("Google API request failed with HTTP 403: The caller does not have permission")
+        return super().list_course_work(course_id)
+
+    def list_taught_course_ids(self):
+        self.taught_lookups += 1
+        return self.taught
+
+
+def test_a_class_you_teach_skips_assignments_without_an_error(conn):
+    taught = {"id": "ta-class", "name": "IICT", "courseState": "ACTIVE"}
+    news = {"id": "n1", "text": "Lab moved", "creationTime": "2026-08-20T00:00:00Z", "updateTime": "2026-08-20T00:00:00Z",
+            "alternateLink": "https://classroom.google.com/n"}
+    client = RefusesAssignmentsIn({"ta-class"}, {"ta-class"}, courses=[COURSE, taught],
+                                  coursework={"course-1": [ASSIGNMENT_V1]}, announcements={"ta-class": [news]})
+    summary = sync_classroom(conn, client, user_id=owner_id(conn))
+    assert summary.errors == [] and client.taught_lookups == 1
+    assert conn.execute("SELECT COUNT(*) FROM tasks WHERE external_id = 'cw-1'").fetchone()[0] == 1
+    assert conn.execute("SELECT COUNT(*) FROM tasks WHERE external_id = 'n1'").fetchone()[0] == 1
+
+
+def test_a_refused_class_you_study_in_is_still_an_error(conn):
+    client = RefusesAssignmentsIn({"course-1"}, set(), courses=[COURSE])
+    summary = sync_classroom(conn, client, user_id=owner_id(conn))
+    assert len(summary.errors) == 1 and "coursework sync failed for 'OOP'" in summary.errors[0]
