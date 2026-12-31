@@ -1,11 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Opening screen before Android 12: the same blue and rounded logo tile the website animation starts with. -->
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item>
-        <shape>
-            <gradient android:type="radial" android:gradientRadius="70%p" android:centerY="0.4"
-                android:startColor="#3B82F6" android:centerColor="#2563EB" android:endColor="#1E40AF" />
-        </shape>
-    </item>
-    <item android:width="120dp" android:height="120dp" android:gravity="center" android:drawable="@drawable/splash_logo" />
-</layer-list>
+<!-- The opening screen: Ragra's blue, and nothing else. The logo belongs to the website's
+     opening animation, which brings it in once the page is there. Showing it here as well
+     made the app open with the same logo twice. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient android:type="radial" android:gradientRadius="70%p" android:centerY="0.4"
+        android:startColor="#3B82F6" android:centerColor="#2563EB" android:endColor="#1E40AF" />
+</shape>

@@ -69,12 +69,10 @@ public class MainActivity extends Activity {
                         .setToolbarColor(BLUE).build());
         // Lend the opening screen to the browser, which keeps it up until the page is ready.
         // Without it the browser shows a blank white window for as long as the server takes
-        // to answer, in between our opening screen and the site's own one.
-        // The logo alone, centred on the blue: the browser is sent a picture the size of the
-        // drawable, so the full-screen @drawable/splash would arrive as a 120dp square and be
-        // stretched over the whole screen.
+        // to answer, in between our opening screen and the site's own one. Blue only, cropped
+        // to fill: the logo is the website animation's to bring in, once.
         splash = new PwaWrapperSplashScreenStrategy(
-                this, R.drawable.splash_logo, BLUE, ImageView.ScaleType.CENTER, null, FADE_MS, FILES);
+                this, R.drawable.splash_twa, BLUE, ImageView.ScaleType.CENTER_CROP, null, FADE_MS, FILES);
         splash.onTwaLaunchInitiated(browser, twa);
         connection = new CustomTabsServiceConnection() {
             @Override

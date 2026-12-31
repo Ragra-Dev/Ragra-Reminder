@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the browser holds up while the page loads. The same blue as the website's opening
+     animation, so the two meet without a seam, and no logo: the animation brings that in.
+     It needs a size of its own, because the browser is sent a picture the size of the
+     drawable, which is then scaled to cover the screen. A gradient takes that scaling. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <size android:width="240dp" android:height="480dp" />
+    <gradient android:type="radial" android:gradientRadius="70%p" android:centerY="0.4"
+        android:startColor="#3B82F6" android:centerColor="#2563EB" android:endColor="#1E40AF" />
+</shape>

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Android 12+ builds its own opening screen: give it Ragra's blue and the rounded logo tile. -->
+    <!-- Android 12+ builds its own opening screen: give it Ragra's blue, and an empty icon
+         so the logo is the website animation's to bring in, once. -->
     <style name="Splash" parent="App">
         <item name="android:windowBackground">@drawable/splash</item>
         <item name="android:navigationBarColor">@color/blue</item>
