@@ -116,6 +116,16 @@ def test_provider_sends_and_drops_dead_devices(monkeypatch):
     assert result.ok and calls == ["https://p/live", "https://p/dead"] and gone == ["https://p/dead"]
 
 
+def test_provider_sends_alerts_as_urgent(monkeypatch):
+    import pywebpush
+
+    sent = []
+    monkeypatch.setattr(pywebpush, "webpush", lambda subscription_info, data, **kw: sent.append(kw))
+    WebPushProvider(private_key="k", subject="mailto:a@b.c", subscriptions=(("https://p/one", "x", "y"),)).send(
+        Notification(text="hi", category="Deadline", link_path="/tasks/3"))
+    assert sent and sent[0]["headers"] == {"Urgency": "high"}
+
+
 def test_provider_fails_when_every_device_is_gone(monkeypatch):
     import pywebpush
 

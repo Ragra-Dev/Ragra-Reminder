@@ -307,3 +307,4 @@ App 2.2 (versionCode 6): 2.1's Allow did nothing because Chrome only uses the ap
 `https://ragraa.vercel.app` links (`autoVerify` filter in the manifest). Emulator check on the live site: permission now granted inside the app,
 alerts and a real push come from `pk.ragra.flex`, tapping one opens in the app, Ragra links from other apps open in the app, Google sign-in stays in it.
 Pushes reached the idle emulator late; the server sends them without `Urgency: high` (idea: add it). Next versionCode is 7; bump `?v=6` too.
+Live and published as `ca9761b`. Rollback image `ragra-reminder-app:before-20261231-183333`, DB copy `backups/ragra-20261231-183333.db`, old app `~/backups/ragra-2.1.apk` on the server.

@@ -435,6 +435,8 @@ class WebPushProvider:
                     vapid_private_key=self.private_key,
                     vapid_claims={"sub": self.subject},
                     ttl=86400,
+                    # Without this, a sleeping phone may hold a reminder back for minutes.
+                    headers={"Urgency": "high"},
                     timeout=20,
                 )
                 sent += 1
