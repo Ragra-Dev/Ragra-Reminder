@@ -1,0 +1,47 @@
+{# Opening animation: plays once when Ragra is opened as an app (Android app or Home Screen), then fades into the page. #}
+<style>
+  .rg-open { position: fixed; inset: 0; z-index: 2147483647; visibility: visible; display: grid; place-items: center; overflow: hidden;
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif; color: #fff; transition: opacity .35s ease;
+    background: radial-gradient(120% 80% at 50% 38%, #3B82F6 0%, #2563EB 45%, #1E40AF 100%); }
+  .rg-open.done { opacity: 0; pointer-events: none; }
+  .rg-open .glow { position: absolute; width: 340px; height: 340px; border-radius: 50%; top: 22%; left: 50%; margin-left: -170px; opacity: 0;
+    background: radial-gradient(circle, rgba(96,165,250,.55), transparent 65%); animation: rg-breathe 2.4s ease-in-out .6s infinite; }
+  .rg-open .mid { position: relative; display: flex; flex-direction: column; align-items: center; margin-top: -8vh; }
+  .rg-open .tile { position: relative; width: 120px; height: 120px; border-radius: 30px; overflow: hidden; background: #0057E0;
+    box-shadow: 0 18px 40px rgba(15,23,42,.38), 0 0 0 1px rgba(255,255,255,.25); animation: rg-pop .7s cubic-bezier(.2,1.4,.4,1) both; }
+  .rg-open .tile img { display: block; width: 100%; height: 100%; transform: translateY(100%); animation: rg-up .75s cubic-bezier(.2,1,.3,1) .35s forwards; }
+  .rg-open .tile::after { content: ""; position: absolute; inset: 0; transform: translateX(-120%);
+    background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.45) 50%, transparent 70%); animation: rg-shine .8s ease-in-out 1.1s forwards; }
+  .rg-open .name { margin-top: 22px; font-size: 34px; font-weight: 800; letter-spacing: -.5px; opacity: 0; animation: rg-rise .5s ease-out 1.25s forwards; }
+  .rg-open .tag { margin-top: 6px; font-size: 14px; font-weight: 500; color: rgba(255,255,255,.82); opacity: 0; animation: rg-rise .5s ease-out 1.45s forwards; }
+  .rg-open .bar { position: absolute; bottom: 12%; width: 120px; height: 4px; border-radius: 4px; background: rgba(255,255,255,.22); overflow: hidden;
+    opacity: 0; animation: rg-rise .4s ease-out 1.6s forwards; }
+  .rg-open .bar::after { content: ""; position: absolute; inset: 0; width: 40%; border-radius: 4px; background: #fff; animation: rg-slide 1.1s ease-in-out 1.6s infinite; }
+  @keyframes rg-pop { from { transform: scale(.4) rotate(-8deg); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes rg-up { to { transform: none; } }
+  @keyframes rg-shine { to { transform: translateX(120%); } }
+  @keyframes rg-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @keyframes rg-breathe { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+  @keyframes rg-slide { from { transform: translateX(-110%); } to { transform: translateX(260%); } }
+  @media (prefers-reduced-motion: reduce) { .rg-open * { animation-duration: .01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; } }
+</style>
+<script>
+(function () {
+  var html = document.documentElement;
+  var asApp = html.classList.contains("in-app") || (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone;
+  try { if (!asApp || sessionStorage.getItem("ragra-opened")) return; sessionStorage.setItem("ragra-opened", "1"); } catch (e) { return; }
+  var box = document.createElement("div");
+  box.className = "rg-open"; box.setAttribute("aria-hidden", "true");
+  box.innerHTML = '<div class="glow"></div><div class="mid"><div class="tile"><img src="/static/icons/ragra-glass-r.png?v=5" alt=""></div>' +
+    '<div class="name">Ragra</div><div class="tag">Never Miss What\u2019s Next.</div></div><div class="bar"></div>';
+  html.appendChild(box);
+  var start = Date.now(), gone = false;
+  function finish() {
+    if (gone) return; gone = true;
+    box.classList.add("done");
+    setTimeout(function () { box.remove(); }, 400);
+  }
+  window.addEventListener("load", function () { setTimeout(finish, Math.max(0, 1700 - (Date.now() - start))); });
+  setTimeout(finish, 4500); // never hold the page longer than this
+})();
+</script>
