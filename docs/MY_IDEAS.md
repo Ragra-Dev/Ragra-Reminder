@@ -375,6 +375,12 @@ that are not obvious and cost a run each:
 Restart **both** `app` and `app-secondary`; they share the image. The worker runs its own image and is left alone
 unless reminders or alerts changed.
 
+### First real-phone check (2027-01-02)
+The opening animation **plays correctly in a phone browser on a real Android** - the first thing here confirmed
+off the emulator. Still unproven on a real phone: everything that needs app 2.4 (no white flash, one opening
+screen), the update banner (needs the `.version` file on the server), alerts, Google sign-in and a real Flex
+account. Note that on app 2.3 plus the new site the logo appears twice; that is expected until 2.4 ships.
+
 ### Where to pick up
 1. Website is deployed (see above). Left to do: **publish app 2.4** on the machine with the signing key
    (`./build.sh --publish`), then copy **both** `ragra-flex.apk` and `ragra-flex.version` to the server. Until
