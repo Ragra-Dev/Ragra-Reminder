@@ -381,6 +381,30 @@ off the emulator. Still unproven on a real phone: everything that needs app 2.4 
 screen), the update banner (needs the `.version` file on the server), alerts, Google sign-in and a real Flex
 account. Note that on app 2.3 plus the new site the logo appears twice; that is expected until 2.4 ships.
 
+### Handoff to the other laptop (2027-01-02)
+Work continues on the **other laptop**, which holds both the APK signing key and the Azure SSH key.
+**`git pull --ff-only` there first** - it is behind; this PC pushed everything up to this note.
+
+What is already done: the website is deployed and live (`d5b1096`), the opening animation is confirmed on a
+real phone browser, and app 2.4 passed all ten emulator checks here.
+
+What is left, in order:
+1. Check the key is the real one before anything else:
+   `keytool -list -v -keystore %USERPROFILE%\.ragra-android\test.keystore -storepass android | findstr SHA256`
+   It must read `CD:49:AC:96:13:58:A0:CF:15:F9:63:76:66:31:CF:48:2C:1E:00:33:82:4C:DF:D9:1D:69:7F:11:D1:8C:41:E4`.
+   If it reads `4B:8F:F0:AE:...` that is a throwaway and the real key is elsewhere - do not publish.
+2. `cd android/flex-test && JAVA_HOME=<jdk17> ANDROID_HOME=<sdk> ./build.sh --publish`
+   (the build needs Windows-style paths, e.g. `C:/...`, or javac cannot find android.jar).
+3. Copy **both** `ragra/web/static/ragra-flex.apk` **and** `ragra-flex.version` to
+   `/home/azureuser/Ragra-Reminder/ragra/web/static/` on the VM. With only the APK the server reports version 0
+   and no phone is offered the update.
+4. Then check on a real phone: no white flash, one opening screen, the Update banner on a phone still on 2.3,
+   alerts, Google sign-in, a real Flex account.
+
+The signing key is the **only copy** and it is not on the server (searched the whole VM: no keystore anywhere),
+and it cannot be recovered from a published APK. If it is lost, nobody with Ragra installed can ever be updated.
+Worth a second copy somewhere safe.
+
 ### Where to pick up
 1. Website is deployed (see above). Left to do: **publish app 2.4** on the machine with the signing key
    (`./build.sh --publish`), then copy **both** `ragra-flex.apk` and `ragra-flex.version` to the server. Until
