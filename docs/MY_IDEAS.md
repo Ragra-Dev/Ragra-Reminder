@@ -385,8 +385,17 @@ account. Note that on app 2.3 plus the new site the logo appears twice; that is 
 The worker had stayed on yesterday's image (`6d014fd9`, built 31 Dec 19:32) while app and app-secondary moved to
 today's (`72af9cc4`), so it was still running old code - including missing `ffb3b18`, the Classroom 403 fix for
 taught classes. `docker compose up -d worker` put it on the same image; rollback tag
-`ragra-reminder-app:worker-before-20270101-191147`. It came back and ran a clean sync cycle with no 403s, though
-users 13 and 14 (the ones that hit it) were not in that cycle, so the fix is not proven yet.
+`ragra-reminder-app:worker-before-20270101-191147`.
+
+**The Classroom 403 fix is confirmed live.** The first cycle after the restart covered users 2, 3, 4, 7, 8, 9, 11,
+12, 13, 14 and 15, so the two accounts that hit it were really included. Both synced clean:
+`[user 13] Classroom sync: 11 course(s)` and the same for user 14, and a grep of the whole log for
+`403|permission|forbidden|error|traceback` came back empty. Taught classes are now skipped for assignments
+instead of erroring.
+
+Seen in passing, neither chased: Calendar reports `skipped` 376 (user 13) and 249 (user 14) with `unchanged` 0,
+which looks like migration 0041's `body_hash` working but suggests the two counters may be labelled confusingly
+in `calendar_sync.py`; and each of the two has one "Repeat alerts: 1 posted in the app (waiting for Received)".
 All services share `image: ragra-reminder-app:latest` in docker-compose.yml, but a container keeps the image it
 was created with: **a rebuild does not move a service you do not name in `docker compose up -d`.** The worker also
 has `stop_grace_period: 2m`, so its restart can be slow.
