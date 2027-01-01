@@ -1,7 +1,7 @@
 # My ideas and where I left off
 
 Read this first when resuming work. Update it at the end of every session.
-Last updated: 2026-12-31
+Last updated: 2027-01-01
 
 ## Hosting decision (2026-12-12)
 Oracle Cloud is NOT possible. Backend goes on **Azure**; a **Vercel** project (`vercel.json`, rewrites to Azure)
@@ -313,3 +313,27 @@ Alerts sent with `Urgency: high` (`ragra/adapters/notify.py`): live as `5830ebb`
 Classroom 403 on one class each for users 13 and 14: they are TEACHERS (likely TAs) there, and the student-only assignments permission is refused for a taught class. Sync now skips assignments for taught classes without an error (taught list fetched only after a 403). Announcements and materials still sync. Fixed locally 2027-01-01, not yet committed or deployed.
 
 Opening animation (`_opening.html`, live as `b27d075`) uses the original big-R logo `ragra-glass-r.png` (user rejected a redrawn logo). App 2.3 (versionCode 7, `b107d4d`): opening screen = rounded logo tile on blue, Android 12+ via `values-v31`. Old app `~/backups/ragra-2.2.apk`, rollback image `ragra-reminder-app:before-20261231-200534`. Next versionCode 8; bump `?v=7`. Not yet seen on a real phone.
+
+## Opening screen finished, update banner, app 2.4 (2027-01-01)
+Five commits on `main` after 2.3; the last two (`f586ede`, `ac046c2`) are **not pushed yet** and none of the five
+is noted as deployed here — check the live commit before the next deploy.
+- `5fbe26c` — the opening animation was being cut off; it now waits for the first painted frame and plays in full.
+- `67b2613` — **app 2.4 (versionCode 8)**: no white flash between the Android opening screen and the site.
+  `MainActivity` holds the splash until the page is ready; `res/xml/filepaths.xml` added.
+- `56f2289` — a phone running an older app now gets an **Update** banner (`_update.html`, route in `app.py`).
+  The APK link version is no longer typed by hand: `flex_app_version()` reads it from the published APK, so
+  `?v=` in account/flex/_install/_update updates itself. Only `AndroidManifest.xml` needs the bump now (next
+  versionCode is 9).
+- `f586ede` — one opening screen instead of two: the Android splash and the web animation no longer both play
+  (`splash_twa.xml`, `values-v31/styles.xml`; the xxxhdpi splash PNG is gone).
+- `ac046c2` — the same opening animation now plays on the website too (`_opening.html`, once per visit via
+  `sessionStorage`, skipped under `prefers-reduced-motion`). Test in `tests/test_web_dashboard.py`.
+- `ffb3b18` — the Classroom 403 fix for taught classes (noted as uncommitted above) **is committed**.
+
+### Where to pick up
+1. Push `f586ede` and `ac046c2`, then deploy the website part and publish app 2.4 (rollback image + DB copy first).
+2. Still never proved on a real phone: full screen, alerts, Google sign-in, real Flex, the opening screen.
+3. Do not run `build.sh --publish` on this Windows PC — the real signing key is not here (throwaway key only).
+4. Older open items unchanged: Postgres port, Gemini free tier + `ragra/config.py` default model, whether the
+   daily brief should list MISSED tasks, the 3-step setup card on Home, "Which university?" to hide Flex
+   outside FAST, Google verification before advertising.
