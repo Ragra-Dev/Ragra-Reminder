@@ -333,6 +333,28 @@ to app mode and had no update banner, so live is older than `56f2289`.
   `sessionStorage`, skipped under `prefers-reduced-motion`). Test in `tests/test_web_dashboard.py`.
 - `ffb3b18` — the Classroom 403 fix for taught classes (noted as uncommitted above) **is committed**.
 
+### Emulator test of 2.4 (2027-01-01, all ten checks passed)
+Built here with the throwaway key and run on AVD `ragraphone` (Android 14, Chrome 113).
+Passed: build (versionCode 8, 107 KB), install, full screen with no address bar, **no white flash**
+(checked frame by frame at 10 fps: the app's blue runs straight into the page's blue), **the logo appears
+once, not twice**, the whole opening animation (tile, logo rising, name, tagline, fade into Home), the
+Update banner, menu + Back (closes only the menu, stays in the app), moving between pages with the banner
+staying dismissed, and the "No internet" page.
+
+How, because it matters for the next test: the live site is older than `5fbe26c`, so **testing the animation
+against live shows the old cut-off one** - my first recording died after 0.8 s with the logo half risen, which
+is the website's age, not a fault in 2.4. So the animation and the banner were tested against a local server
+running the new code, with a test build pointing at it
+(`RAGRA_URL=http://10.0.2.2:9008 ./build.sh`, which `build.sh` refuses to publish), and a pretend
+`static/ragra-flex.version` of 9 so the installed 8 counted as old. The "No internet" page needs the opposite,
+a real https address, because a service worker will not register on plain http.
+Use `adb shell screenrecord` plus an ffmpeg `tile=` sheet, never repeated screencaps.
+**Do not run `adb shell pm clear com.android.chrome` on this AVD** - it killed the emulator (which also died
+once on its own).
+
+This is why the website must be deployed before the app is published: 2.4 on the old site gives a truncated
+animation and no update banner.
+
 ### Where to pick up
 1. Deploy the website part (rollback image + DB copy first), then publish app 2.4. No migration in these
    commits, and nothing that touches reminders or alerts, so the worker needs no restart. The deploy cannot
