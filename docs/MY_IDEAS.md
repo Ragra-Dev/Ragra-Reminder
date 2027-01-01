@@ -315,15 +315,18 @@ Classroom 403 on one class each for users 13 and 14: they are TEACHERS (likely T
 Opening animation (`_opening.html`, live as `b27d075`) uses the original big-R logo `ragra-glass-r.png` (user rejected a redrawn logo). App 2.3 (versionCode 7, `b107d4d`): opening screen = rounded logo tile on blue, Android 12+ via `values-v31`. Old app `~/backups/ragra-2.2.apk`, rollback image `ragra-reminder-app:before-20261231-200534`. Next versionCode 8; bump `?v=7`. Not yet seen on a real phone.
 
 ## Opening screen finished, update banner, app 2.4 (2027-01-01)
-Five commits on `main` after 2.3; the last two (`f586ede`, `ac046c2`) are **not pushed yet** and none of the five
-is noted as deployed here — check the live commit before the next deploy.
+Five commits on `main` after 2.3, all pushed to GitHub on 2027-01-01 (with these notes, `b8e8994`).
+**None of them is deployed**: checked the live site that day and `/welcome` still gated the opening animation
+to app mode and had no update banner, so live is older than `56f2289`.
 - `5fbe26c` — the opening animation was being cut off; it now waits for the first painted frame and plays in full.
 - `67b2613` — **app 2.4 (versionCode 8)**: no white flash between the Android opening screen and the site.
   `MainActivity` holds the splash until the page is ready; `res/xml/filepaths.xml` added.
 - `56f2289` — a phone running an older app now gets an **Update** banner (`_update.html`, route in `app.py`).
-  The APK link version is no longer typed by hand: `flex_app_version()` reads it from the published APK, so
-  `?v=` in account/flex/_install/_update updates itself. Only `AndroidManifest.xml` needs the bump now (next
-  versionCode is 9).
+  The APK link version is no longer typed by hand: `flex_app_version()` reads `static/ragra-flex.version`, which
+  `build.sh --publish` writes from the manifest, so `?v=` in account/flex/_install/_update updates itself. Only
+  `AndroidManifest.xml` needs the bump now (next versionCode is 9). Both the APK and the `.version` file are
+  gitignored, so copy **both** to the server by hand: with only the APK the server reports 0 and offers nobody
+  an update.
 - `f586ede` — one opening screen instead of two: the Android splash and the web animation no longer both play
   (`splash_twa.xml`, `values-v31/styles.xml`; the xxxhdpi splash PNG is gone).
 - `ac046c2` — the same opening animation now plays on the website too (`_opening.html`, once per visit via
@@ -331,7 +334,10 @@ is noted as deployed here — check the live commit before the next deploy.
 - `ffb3b18` — the Classroom 403 fix for taught classes (noted as uncommitted above) **is committed**.
 
 ### Where to pick up
-1. Push `f586ede` and `ac046c2`, then deploy the website part and publish app 2.4 (rollback image + DB copy first).
+1. Deploy the website part (rollback image + DB copy first), then publish app 2.4. No migration in these
+   commits, and nothing that touches reminders or alerts, so the worker needs no restart. The deploy cannot
+   be run from this Windows PC: no SSH key here. Afterwards `curl -s https://ragraa.vercel.app/welcome |
+   grep -c asApp` should say 0.
 2. Still never proved on a real phone: full screen, alerts, Google sign-in, real Flex, the opening screen.
 3. Do not run `build.sh --publish` on this Windows PC — the real signing key is not here (throwaway key only).
 4. Older open items unchanged: Postgres port, Gemini free tier + `ragra/config.py` default model, whether the
