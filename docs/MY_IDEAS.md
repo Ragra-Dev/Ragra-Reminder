@@ -381,6 +381,16 @@ off the emulator. Still unproven on a real phone: everything that needs app 2.4 
 screen), the update banner (needs the `.version` file on the server), alerts, Google sign-in and a real Flex
 account. Note that on app 2.3 plus the new site the logo appears twice; that is expected until 2.4 ships.
 
+### Worker restarted onto the new image (2027-01-01)
+The worker had stayed on yesterday's image (`6d014fd9`, built 31 Dec 19:32) while app and app-secondary moved to
+today's (`72af9cc4`), so it was still running old code - including missing `ffb3b18`, the Classroom 403 fix for
+taught classes. `docker compose up -d worker` put it on the same image; rollback tag
+`ragra-reminder-app:worker-before-20270101-191147`. It came back and ran a clean sync cycle with no 403s, though
+users 13 and 14 (the ones that hit it) were not in that cycle, so the fix is not proven yet.
+All services share `image: ragra-reminder-app:latest` in docker-compose.yml, but a container keeps the image it
+was created with: **a rebuild does not move a service you do not name in `docker compose up -d`.** The worker also
+has `stop_grace_period: 2m`, so its restart can be slow.
+
 ### Handoff to the other laptop (2027-01-02)
 Work continues on the **other laptop**, which holds both the APK signing key and the Azure SSH key.
 **`git pull --ff-only` there first** - it is behind; this PC pushed everything up to this note.
