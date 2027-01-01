@@ -316,8 +316,13 @@ Opening animation (`_opening.html`, live as `b27d075`) uses the original big-R l
 
 ## Opening screen finished, update banner, app 2.4 (2027-01-01)
 Five commits on `main` after 2.3, all pushed to GitHub on 2027-01-01 (with these notes, `b8e8994`).
-**None of them is deployed**: checked the live site that day and `/welcome` still gated the opening animation
-to app mode and had no update banner, so live is older than `56f2289`.
+**Website part deployed 2027-01-01**: live runs `d5b1096` (the pull was `b107d4d..d5b1096`, so live had been five
+commits behind). Rollback image `ragra-reminder-app:before-20270101-185452`, DB copy
+`backups/ragra-20270101-185452.db`. `app` and `app-secondary` both recreated; caddy and the worker left alone,
+as these commits add no migration and do not touch reminders or alerts. Checked after: the `asApp` gate is gone,
+the first-frame fix is in, and the update banner's markup (`update-bar`, `data-ragra-update`, `ragra-outdated`)
+is on the page. **The app itself is still 2.3** - 2.4 has to be built and published on the machine with the
+signing key, and the banner stays invisible until `static/ragra-flex.version` exists there (still 404).
 - `5fbe26c` — the opening animation was being cut off; it now waits for the first painted frame and plays in full.
 - `67b2613` — **app 2.4 (versionCode 8)**: no white flash between the Android opening screen and the site.
   `MainActivity` holds the splash until the page is ready; `res/xml/filepaths.xml` added.
@@ -355,11 +360,25 @@ once on its own).
 This is why the website must be deployed before the app is published: 2.4 on the old site gives a truncated
 animation and no update banner.
 
+### Deploying from the Azure portal, without the SSH key (2027-01-01)
+The SSH key is not on this Windows PC, so this deploy went through **portal.azure.com > the `ragra` VM
+(resource group `ragra-rg`) > Operations > Run command > RunShellScript**, which needs no key. Three things
+that are not obvious and cost a run each:
+- **The database is not a file in the repo.** It lives in the Docker volume `ragra-reminder_ragra-data`, mounted
+  at `/data` in the container. `cp data/ragra.db` fails; `set -e` stopped the first attempt before it changed
+  anything.
+- **Back it up with SQLite, not `cp`.** `/data/ragra.db` has `-wal` and `-shm` beside it, so a file copy can be
+  torn. Use `docker exec ragra-reminder-app-1 python -c "import sqlite3; s=sqlite3.connect('/data/ragra.db');
+  d=sqlite3.connect('/data/_snap.db'); s.backup(d); d.close(); s.close()"`, then `docker cp` it into `backups/`.
+- **Run command runs as root, and git refuses the repo as root** ("dubious ownership"). Wrap the git and compose
+  half in `runuser -l azureuser -c '...'`.
+Restart **both** `app` and `app-secondary`; they share the image. The worker runs its own image and is left alone
+unless reminders or alerts changed.
+
 ### Where to pick up
-1. Deploy the website part (rollback image + DB copy first), then publish app 2.4. No migration in these
-   commits, and nothing that touches reminders or alerts, so the worker needs no restart. The deploy cannot
-   be run from this Windows PC: no SSH key here. Afterwards `curl -s https://ragraa.vercel.app/welcome |
-   grep -c asApp` should say 0.
+1. Website is deployed (see above). Left to do: **publish app 2.4** on the machine with the signing key
+   (`./build.sh --publish`), then copy **both** `ragra-flex.apk` and `ragra-flex.version` to the server. Until
+   that version file exists, no phone is offered the update.
 2. Still never proved on a real phone: full screen, alerts, Google sign-in, real Flex, the opening screen.
 3. Do not run `build.sh --publish` on this Windows PC — the real signing key is not here (throwaway key only).
 4. Older open items unchanged: Postgres port, Gemini free tier + `ragra/config.py` default model, whether the
