@@ -1,7 +1,7 @@
 # My ideas and where I left off
 
 Read this first when resuming work. Update it at the end of every session.
-Last updated: 2027-01-01
+Last updated: 2027-01-02
 
 ## Hosting decision (2026-12-12)
 Oracle Cloud is NOT possible. Backend goes on **Azure**; a **Vercel** project (`vercel.json`, rewrites to Azure)
@@ -321,8 +321,8 @@ commits behind). Rollback image `ragra-reminder-app:before-20270101-185452`, DB 
 `backups/ragra-20270101-185452.db`. `app` and `app-secondary` both recreated; caddy and the worker left alone,
 as these commits add no migration and do not touch reminders or alerts. Checked after: the `asApp` gate is gone,
 the first-frame fix is in, and the update banner's markup (`update-bar`, `data-ragra-update`, `ragra-outdated`)
-is on the page. **The app itself is still 2.3** - 2.4 has to be built and published on the machine with the
-signing key, and the banner stays invisible until `static/ragra-flex.version` exists there (still 404).
+is on the page. **The app itself is still 2.3** - 2.4 is built and signed (see "Where to pick up") but not
+uploaded, and the banner stays invisible until `static/ragra-flex.version` exists there (still 404).
 - `5fbe26c` — the opening animation was being cut off; it now waits for the first painted frame and plays in full.
 - `67b2613` — **app 2.4 (versionCode 8)**: no white flash between the Android opening screen and the site.
   `MainActivity` holds the splash until the page is ready; `res/xml/filepaths.xml` added.
@@ -398,6 +398,8 @@ Work continues on the **other laptop**, which holds both the APK signing key and
 What is already done: the website is deployed and live (`d5b1096`), the opening animation is confirmed on a
 real phone browser, and app 2.4 passed all ten emulator checks here.
 
+**Steps 1 and 2 were done on the laptop on 2027-01-02**; continue from step 3, after a real-phone test.
+
 What is left, in order:
 1. Check the key is the real one before anything else:
    `keytool -list -v -keystore %USERPROFILE%\.ragra-android\test.keystore -storepass android | findstr SHA256`
@@ -416,11 +418,15 @@ and it cannot be recovered from a published APK. If it is lost, nobody with Ragr
 Worth a second copy somewhere safe.
 
 ### Where to pick up
-1. Website is deployed (see above). Left to do: **publish app 2.4** on the machine with the signing key
-   (`./build.sh --publish`), then copy **both** `ragra-flex.apk` and `ragra-flex.version` to the server. Until
-   that version file exists, no phone is offered the update.
+1. Website is deployed (see above). **App 2.4 was built and signed on the laptop on 2027-01-02** (versionCode 8,
+   in `ragra/web/static/`), but is not on the server yet. Left to do: install it over 2.3 on a real phone, then copy
+   **both** `ragra-flex.apk` and `ragra-flex.version` to the server. Until that version file exists there, no phone
+   is offered the update.
 2. Still never proved on a real phone: full screen, alerts, Google sign-in, real Flex, the opening screen.
-3. Do not run `build.sh --publish` on this Windows PC — the real signing key is not here (throwaway key only).
+3. Run `build.sh --publish` only on the **laptop**: its `%USERPROFILE%\.ragra-android\test.keystore` is the real key
+   (`CD:49:AC:96:...:41:E4`, matched to the live `/.well-known/assetlinks.json` on 2027-01-02). The other Windows PC has
+   only a throwaway key (`4B:8F:F0:AE:...`), so never publish from there. On the laptop, build with
+   `JAVA_HOME=E:/android-tools/jdk-17.0.21.1+2` and `ANDROID_HOME=E:/android-tools/sdk`.
 4. Older open items unchanged: Postgres port, Gemini free tier + `ragra/config.py` default model, whether the
    daily brief should list MISSED tasks, the 3-step setup card on Home, "Which university?" to hide Flex
    outside FAST, Google verification before advertising.
