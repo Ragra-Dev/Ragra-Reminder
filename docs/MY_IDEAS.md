@@ -432,8 +432,8 @@ Worth a second copy somewhere safe.
    phone from 2.3 and check it (step 4 of the handoff above).
    Both files are in the server's repo folder and were copied into the running `app` and `app-secondary` with
    `docker compose cp` (no restart). The image was then rebuilt from `d5b1096` and
-   **now holds 2.4 too**, so recreating containers is safe. The running ones, worker included, are still on the previous
-   image (same code); `docker compose up -d app app-secondary worker` moves them when convenient.
+   **now holds 2.4 too**, and `app`, `app-secondary` and `worker` were recreated on it
+   (`45bdafb09e30`) one at a time on 2027-01-02, with no downtime seen. Recreating containers is safe.
    Previous image, with 2.3 inside: `ragra-reminder-app:before-20270101-191705`.
    Backup of 2.3 on the server: `~/backups/ragra-flex-2.3.apk`.
 2. Still never proved on a real phone: full screen, alerts, Google sign-in, real Flex, the opening screen.
