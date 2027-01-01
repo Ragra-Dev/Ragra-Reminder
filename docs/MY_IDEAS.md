@@ -321,8 +321,8 @@ commits behind). Rollback image `ragra-reminder-app:before-20270101-185452`, DB 
 `backups/ragra-20270101-185452.db`. `app` and `app-secondary` both recreated; caddy and the worker left alone,
 as these commits add no migration and do not touch reminders or alerts. Checked after: the `asApp` gate is gone,
 the first-frame fix is in, and the update banner's markup (`update-bar`, `data-ragra-update`, `ragra-outdated`)
-is on the page. **The app itself is still 2.3** - 2.4 is built and signed (see "Where to pick up") but not
-uploaded, and the banner stays invisible until `static/ragra-flex.version` exists there (still 404).
+is on the page. App 2.4 followed on 2027-01-02
+(see "Where to pick up").
 - `5fbe26c` — the opening animation was being cut off; it now waits for the first painted frame and plays in full.
 - `67b2613` — **app 2.4 (versionCode 8)**: no white flash between the Android opening screen and the site.
   `MainActivity` holds the splash until the page is ready; `res/xml/filepaths.xml` added.
@@ -398,7 +398,7 @@ Work continues on the **other laptop**, which holds both the APK signing key and
 What is already done: the website is deployed and live (`d5b1096`), the opening animation is confirmed on a
 real phone browser, and app 2.4 passed all ten emulator checks here.
 
-**Steps 1 and 2 were done on the laptop on 2027-01-02**; continue from step 3, after a real-phone test.
+**Steps 1 to 3 were done on the laptop on 2027-01-02**; only step 4, the real-phone check, is left.
 
 What is left, in order:
 1. Check the key is the real one before anything else:
@@ -418,10 +418,13 @@ and it cannot be recovered from a published APK. If it is lost, nobody with Ragr
 Worth a second copy somewhere safe.
 
 ### Where to pick up
-1. Website is deployed (see above). **App 2.4 was built and signed on the laptop on 2027-01-02** (versionCode 8,
-   in `ragra/web/static/`), but is not on the server yet. Left to do: install it over 2.3 on a real phone, then copy
-   **both** `ragra-flex.apk` and `ragra-flex.version` to the server. Until that version file exists there, no phone
-   is offered the update.
+1. **App 2.4 is live since 2027-01-02** (versionCode 8, built and signed on the laptop). The public download matches the
+   signed file and `ragra-flex.version` returns 8, so older apps are offered the update. Left to do: update a real
+   phone from 2.3 and check it (step 4 of the handoff above).
+   Both files are in the server's repo folder and were copied into the running `app` and `app-secondary` with
+   `docker compose cp` (no restart). **The image still holds 2.3**: run `docker compose build app` before recreating
+   those containers, then `docker compose up -d app app-secondary`, or the site goes back to offering 2.3.
+   Backup of 2.3 on the server: `~/backups/ragra-flex-2.3.apk`.
 2. Still never proved on a real phone: full screen, alerts, Google sign-in, real Flex, the opening screen.
 3. Run `build.sh --publish` only on the **laptop**: its `%USERPROFILE%\.ragra-android\test.keystore` is the real key
    (`CD:49:AC:96:...:41:E4`, matched to the live `/.well-known/assetlinks.json` on 2027-01-02). The other Windows PC has
